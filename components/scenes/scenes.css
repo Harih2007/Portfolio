@@ -1,0 +1,292 @@
+/* ─────────────────────────────────────────────────────────────
+   Project concept scenes — one art direction for all six:
+   near-black panel, acid line art, off-white accents, mono labels.
+   Every loop animates transform / opacity only. Each element's resting
+   style is its "final frame", so reduced motion shows a finished still.
+   ───────────────────────────────────────────────────────────── */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip; /* clip, not hidden: the panel must never become scrollable */
+  background: #0c0c0e;
+}
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(70% 60% at 50% 45%, rgba(198, 241, 53, 0.07), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+.scene svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scene text {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+/* Paused when the panel is off-screen; still when motion is unwelcome. */
+.scene[data-active="false"] * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none !important;
+  }
+}
+
+/* ── Shared ──────────────────────────────────────── */
+.sc-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-ring var(--dur, 4.5s) linear var(--delay, 0s) infinite;
+}
+@keyframes sc-ring {
+  0% { transform: scale(0.08); opacity: 0; }
+  12% { opacity: var(--peak, 0.6); }
+  100% { transform: scale(1); opacity: 0; }
+}
+.sc-pulse {
+  animation: sc-pulse var(--dur, 2.4s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes sc-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ── MANTIS (6s) ─────────────────────────────────── */
+.sc-m-dot {
+  animation: sc-m-dot 6s linear var(--delay, 0s) infinite backwards;
+}
+@keyframes sc-m-dot {
+  0% { opacity: 0; }
+  3%, 62% { opacity: 1; }
+  68%, 100% { opacity: 0; }
+}
+.sc-m-lock {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-m-lock 6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes sc-m-lock {
+  0%, 30% { opacity: 0; transform: scale(1.7); }
+  38%, 88% { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0; transform: scale(1); }
+}
+.sc-m-label {
+  animation: sc-m-label 6s ease-out infinite;
+}
+@keyframes sc-m-label {
+  0%, 42% { opacity: 0; transform: translateY(5px); }
+  50%, 88% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(0); }
+}
+
+/* ── TerraShield (7s) ────────────────────────────── */
+.sc-t-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-t-dot 7s ease-out var(--delay, 0s) infinite backwards;
+}
+@keyframes sc-t-dot {
+  0% { opacity: 0; transform: scale(0); }
+  5% { opacity: 1; transform: scale(1.7); }
+  10%, 58% { opacity: 1; transform: scale(1); }
+  68%, 100% { opacity: 0; transform: scale(1); }
+}
+.sc-t-sweep {
+  animation: sc-t-sweep 7s linear infinite;
+}
+@keyframes sc-t-sweep {
+  from { transform: translateX(-270px); }
+  to { transform: translateX(190px); }
+}
+.sc-t-pin {
+  animation: sc-t-pin 7s cubic-bezier(0.3, 1.5, 0.5, 1) var(--delay, 0s) infinite backwards;
+}
+@keyframes sc-t-pin {
+  0% { opacity: 0; transform: translateY(-20px); }
+  7%, 52% { opacity: 1; transform: translateY(0); }
+  60%, 100% { opacity: 0; transform: translateY(0); }
+}
+
+/* ── RoadVision (8s) ─────────────────────────────── */
+.sc-r-dash {
+  animation: sc-r-dash 2.4s cubic-bezier(0.5, 0, 1, 0.5) var(--delay, 0s) infinite;
+}
+@keyframes sc-r-dash {
+  0% { transform: translate(var(--tx), var(--ty)) scale(0.05); opacity: 0; }
+  18% { opacity: 0.9; }
+  100% { transform: translate(0, 0) scale(1); opacity: 0.9; }
+}
+.sc-r-lock {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-r-lock 8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay, 0s) infinite backwards;
+}
+@keyframes sc-r-lock {
+  0% { opacity: 0; transform: scale(1.9); }
+  5%, 66% { opacity: 1; transform: scale(1); }
+  74%, 100% { opacity: 0; transform: scale(1); }
+}
+.sc-r-tag {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-r-tag 8s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--delay, 0s) infinite backwards;
+}
+@keyframes sc-r-tag {
+  0% { opacity: 0; transform: scaleY(0); }
+  5%, 62% { opacity: 1; transform: scaleY(1); }
+  70%, 100% { opacity: 0; transform: scaleY(1); }
+}
+
+/* ── Seal ────────────────────────────────────────── */
+.sc-s-swim {
+  animation: sc-s-swim var(--dur, 16s) linear var(--delay, 0s) infinite;
+}
+@keyframes sc-s-swim {
+  from { transform: translateX(var(--from)); }
+  to { transform: translateX(var(--to)); }
+}
+.sc-s-bob {
+  animation: sc-s-bob var(--dur, 4s) ease-in-out infinite alternate;
+}
+@keyframes sc-s-bob {
+  from { transform: translateY(-5px); }
+  to { transform: translateY(5px); }
+}
+.sc-s-bubble {
+  animation: sc-s-bubble var(--dur, 7s) linear var(--delay, 0s) infinite;
+}
+@keyframes sc-s-bubble {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 0.5; }
+  100% { transform: translateY(-210px); opacity: 0; }
+}
+
+/* ── VisionSpace (before / after slider) ─────────── */
+.sc-v-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.sc-v-clip {
+  overflow: hidden;
+  overflow: clip;
+  transform: translateX(50%);
+  animation: sc-v-clip 5.5s ease-in-out infinite alternate;
+}
+.sc-v-counter {
+  transform: translateX(-50%);
+  animation: sc-v-counter 5.5s ease-in-out infinite alternate;
+}
+.sc-v-slider {
+  transform: translateX(50%);
+  animation: sc-v-clip 5.5s ease-in-out infinite alternate;
+}
+@keyframes sc-v-clip {
+  from { transform: translateX(22%); }
+  to { transform: translateX(78%); }
+}
+@keyframes sc-v-counter {
+  from { transform: translateX(-22%); }
+  to { transform: translateX(-78%); }
+}
+
+/* ── Faber (9s) ──────────────────────────────────── */
+.sc-f-fade {
+  animation: sc-f-fade 9s linear infinite;
+}
+@keyframes sc-f-fade {
+  0% { opacity: 0; }
+  4%, 93% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+.sc-f-frame {
+  animation: sc-f-frame 9s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes sc-f-frame {
+  0%, 7% { transform: scale(0.02); }
+  30%, 100% { transform: scale(1); }
+}
+.sc-f-c1 {
+  animation: sc-f-c1 9s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes sc-f-c1 {
+  0%, 7% { transform: translate(-134px, -90px); }
+  30% { transform: translate(0, 0); }
+  38%, 100% { transform: translate(16px, 22px); }
+}
+.sc-f-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.sc-f-bar1 { animation: sc-f-bar1 9s ease-out infinite; }
+.sc-f-bar2 { animation: sc-f-bar2 9s ease-out infinite; }
+.sc-f-bar3 { animation: sc-f-bar3 9s ease-out infinite; }
+@keyframes sc-f-bar1 {
+  0%, 36% { transform: scaleX(0); }
+  43%, 100% { transform: scaleX(1); }
+}
+@keyframes sc-f-bar2 {
+  0%, 44% { transform: scaleX(0); }
+  51%, 100% { transform: scaleX(1); }
+}
+@keyframes sc-f-bar3 {
+  0%, 52% { transform: scaleX(0); }
+  58%, 100% { transform: scaleX(1); }
+}
+.sc-f-c3 {
+  animation: sc-f-c3 9s ease-out infinite;
+}
+@keyframes sc-f-c3 {
+  0%, 30% { transform: translate(70px, 60px); opacity: 0; }
+  36% { transform: translate(-84px, -28px); opacity: 1; }
+  43% { transform: translate(-14px, -28px); }
+  44% { transform: translate(-84px, -15px); }
+  51% { transform: translate(16px, -15px); }
+  52% { transform: translate(-84px, -3px); }
+  58%, 100% { transform: translate(0, -3px); opacity: 1; }
+}
+.sc-f-drag {
+  animation: sc-f-drag 9s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes sc-f-drag {
+  0%, 16% { transform: translate(-24px, 104px); }
+  44%, 100% { transform: translate(0, 0); }
+}
+.sc-f-off {
+  opacity: 0;
+  animation: sc-f-off 9s linear infinite;
+}
+@keyframes sc-f-off {
+  0%, 60% { opacity: 1; }
+  64%, 100% { opacity: 0; }
+}
+.sc-f-on {
+  animation: sc-f-on 9s linear infinite;
+}
+@keyframes sc-f-on {
+  0%, 60% { opacity: 0; }
+  64%, 100% { opacity: 1; }
+}
+.sc-f-ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-f-ripple 9s ease-out infinite;
+}
+@keyframes sc-f-ripple {
+  0%, 60% { transform: scale(0); opacity: 0; }
+  63% { opacity: 0.8; }
+  76%, 100% { transform: scale(1); opacity: 0; }
+}

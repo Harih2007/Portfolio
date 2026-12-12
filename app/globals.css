@@ -1,0 +1,351 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #0a0a0b;
+  --color-paper: #f2f2f0;
+  --color-muted: #8a8a93;
+  --color-acid: #c6f135;
+  --color-hairline: rgba(255, 255, 255, 0.08);
+  --font-display: var(--font-clash), "Arial Black", sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  background: #0a0a0b;
+  color-scheme: dark;
+}
+
+body {
+  background: #0a0a0b;
+  color: #f2f2f0;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: #c6f135;
+  color: #0a0a0b;
+}
+
+:focus-visible {
+  outline: 2px solid #c6f135;
+  outline-offset: 3px;
+}
+
+/* Lenis recommendations */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* ── Mono meta label ─────────────────────────────── */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── Film grain ──────────────────────────────────── */
+.grain {
+  position: fixed;
+  inset: -100px;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 0.9s steps(4) infinite;
+}
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-40px, 24px); }
+  50% { transform: translate(24px, -32px); }
+  75% { transform: translate(-16px, -24px); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grain { animation: none; }
+}
+
+/* ── Blueprint grid (hero) ───────────────────────── */
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 20%, transparent 75%);
+}
+
+/* ═══ Living backgrounds ═══════════════════════════
+   Alive when you look for it, invisible when you read.
+   Transform / opacity only. Loops pause off-screen via
+   [data-active] and stop entirely under reduced motion. */
+
+.ambient[data-active="false"],
+.ambient[data-active="false"] * {
+  animation-play-state: paused !important;
+}
+
+/* ── Global aurora ───────────────────────────────── */
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+.aurora-a {
+  left: 2%;
+  top: 4%;
+  width: 62%;
+  height: 58%;
+  background: radial-gradient(closest-side, rgba(198, 241, 53, 0.06), transparent);
+  animation: aurora-a 34s ease-in-out infinite alternate;
+}
+.aurora-b {
+  right: 0;
+  top: 30%;
+  width: 56%;
+  height: 60%;
+  background: radial-gradient(closest-side, rgba(198, 241, 53, 0.05), transparent);
+  animation: aurora-b 41s ease-in-out infinite alternate;
+}
+.aurora-c {
+  left: 22%;
+  bottom: 0;
+  width: 60%;
+  height: 50%;
+  background: radial-gradient(closest-side, rgba(198, 241, 53, 0.04), transparent);
+  animation: aurora-c 47s ease-in-out infinite alternate;
+}
+@keyframes aurora-a {
+  from { transform: translate3d(-6%, -4%, 0) scale(1); }
+  to { transform: translate3d(14%, 10%, 0) scale(1.2); }
+}
+@keyframes aurora-b {
+  from { transform: translate3d(8%, 8%, 0) scale(1.15); }
+  to { transform: translate3d(-14%, -10%, 0) scale(0.95); }
+}
+@keyframes aurora-c {
+  from { transform: translate3d(-10%, 6%, 0) scale(0.95); }
+  to { transform: translate3d(12%, -8%, 0) scale(1.15); }
+}
+
+/* ── About: parallax blueprint grid ──────────────── */
+.parallax-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 256px 256px, 256px 256px, 64px 64px, 64px 64px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, black 15%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, black 15%, transparent 78%);
+}
+
+/* ── Hobby particle fields ───────────────────────── */
+/* Faded at both ends so neighbouring themes cross-fade while scrolling. */
+.hobby-field {
+  mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+}
+
+/* ── Skills: dot grid ────────────────────────────── */
+.dot-grid {
+  mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+}
+
+/* ── Hackathons / contact: radar ─────────────────── */
+.radar {
+  border-radius: 9999px;
+  mask-image: radial-gradient(closest-side, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, black 40%, transparent 100%);
+}
+.radar-range,
+.radar-sweep,
+.radar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+}
+.radar-range {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)) center / 100% 1px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)) center / 1px 100% no-repeat,
+    repeating-radial-gradient(circle closest-side, transparent 0 24.6%, rgba(255, 255, 255, 0.06) 24.6% 25%);
+}
+.radar-sweep {
+  background: conic-gradient(from 0deg, rgba(198, 241, 53, 0.085), transparent 24%, transparent);
+  will-change: transform;
+  animation: radar-sweep 11s linear infinite;
+}
+.radar-ring {
+  border: 1px solid rgba(198, 241, 53, 0.4);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: radar-ring 8s linear infinite;
+}
+@keyframes radar-sweep {
+  to { transform: rotate(360deg); }
+}
+@keyframes radar-ring {
+  0% { transform: scale(0.1); opacity: 0; }
+  12% { opacity: 0.55; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob,
+  .radar-sweep,
+  .radar-ring {
+    animation: none;
+  }
+  .radar-sweep {
+    opacity: 0.6;
+  }
+}
+
+/* ── Outlined marquee text ───────────────────────── */
+.text-outline {
+  -webkit-text-stroke: 1.5px rgba(242, 242, 240, 0.55);
+  color: transparent;
+}
+
+.text-outline-acid {
+  -webkit-text-stroke: 2px #c6f135;
+  color: transparent;
+}
+
+/* ── Hero avatar ─────────────────────────────────── */
+/* The cutout is cropped at the chest: dissolve it into the hero instead. */
+.avatar-fade {
+  mask-image: linear-gradient(to bottom, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 88%, transparent 100%);
+}
+.avatar-float {
+  animation: avatar-float 6s ease-in-out infinite;
+}
+@keyframes avatar-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.6%); }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .avatar-float { animation: none; }
+}
+
+/* ── Pulsing status dot ──────────────────────────── */
+.pulse-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #c6f135;
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #c6f135;
+  animation: pulse-ring 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(3); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot::after { animation: none; }
+}
+
+/* ── Hackathon row sweep ─────────────────────────── */
+.row-sweep {
+  position: relative;
+  isolation: isolate;
+}
+.row-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #c6f135;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.row-sweep:hover::before {
+  transform: scaleY(1);
+  transform-origin: top;
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-sweep::before { transition: none; }
+}
+
+/* ── Skill pill fill ─────────────────────────────── */
+.pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #c6f135;
+  transform: translateY(101%);
+  transition: transform 0.3s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.pill:hover {
+  color: #0a0a0b;
+  border-color: #c6f135;
+}
+.pill:hover::before {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill, .pill::before { transition: none; }
+}
+
+/* ── Scroll indicator line ───────────────────────── */
+.scroll-line {
+  position: relative;
+  width: 1px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.scroll-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 40%;
+  background: #c6f135;
+  animation: scroll-drip 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes scroll-drip {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(260%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-line::after { animation: none; }
+}
+
+/* ── Terminal caret ──────────────────────────────── */
+.caret::after {
+  content: "▋";
+  color: #c6f135;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caret::after { animation: none; }
+}
