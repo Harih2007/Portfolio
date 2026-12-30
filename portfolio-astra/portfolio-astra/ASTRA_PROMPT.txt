@@ -1,0 +1,25 @@
+Build my portfolio redesign exactly as below. Use your imagination for implementation, do not ask tech choices. Perfect polish, mobile + desktop, no clustered sections, no certificates section.
+
+THEME: Reference https://adamperlis.com/ for colors only: white background, black text, gray secondary, light gray hairlines. Light/dark toggle, dark is inverted black/white/gray. Borrow designs only, every color follows this theme. Sketchy paper-cut feeling throughout.
+
+HERO: Reference https://www.bhavyadhanwani.dev/ layout. Huge HARI behind center portrait assets/hero-sketchy-strawhat.webp, Portfolio © 2026, Hariharan G V small, cybersecurity/CVE hunter/AI builder line. Fixed wavy ribbon behind portrait. Only HARI letters bend/stretch when touched/hovered, ribbon does not bend. Menu: Work, Skills, Hackathons, About, Experience, Contact.
+
+PROJECTS: Semicircle scroll wheel, projects rotate/reveal as scroll. Order: TerraShield, RoadVision, Seal, Faber, VisionSpace, Reclaim, Mantis. Use assets/ hero images same names. Hero image alone is not clear, so on hover show animated vector explanation over it, moving dotted paths/scanning/labels appearing, like assets/hover-mantis-reference.png and assets/hover-roadvision-reference.png, in theme style, not static. View/click goes to matching GitHub repo under https://github.com/Harih2007 (Reclaim live https://reclaim-chi-orcin.vercel.app). One-line explanation each project.
+
+CVE: One Piece wanted posters, clean lots of white space, reveal one by one on scroll. Side small explanation + VulnCheck link each: CVE-2026-151423 Wiredoor High 8.6, CVE-2026-152637 GoDoxy High 8.6, CVE-2026-160576 Posta SMTP credential disclosure, no severity claim for Posta.
+
+HACKATHONS: Story-so-far winding timeline, alternating sides, line/text gray to black on scroll, recolored theme. Include Clash of Commits win, Cyberthon Top 5, HackZ, Defy, TN Police, ANDROFORGE, CADDATHON.
+
+EDUCATION/EXPERIENCE: Train journey chronological. Starts education SRMIST Ramapuram B.Tech CSE Cybersecurity, old train, smoothly transforms to bullet train entering experience: Synvexis Frontend Intern Jun 2026, Algorand Blockchain Club Vice President, HighOnAI Operations Associate Nov 2026. Recolored theme, not colorful.
+
+SKILLS: Big full-screen spiral gallery like assets/skills-spiral-reference.jpg, skill logos in circles spiraling around center text, scroll rotates. Hover logo zooms in and shows name, not move to center. Skills: Python, JavaScript, TypeScript, Java, React, Node.js, Tailwind, Three.js, Computer Vision/YOLO, Cybersecurity, Web3/Algorand, Figma/UI-UX, Git/GitHub, Supabase.
+
+HOBBIES: Expanding columns like assets/hobbies-reference.png. Huge HOBBIES, numbered panels Chess, Badminton, Video Editing, Anime, UI/UX Design. Hover/click panel expands wide with list+image+description, others narrow.
+
+ABOUT/CONTACT: About torn notebook page, short honest. Contact footer huge HARI with straw hat over letter A, email hariharan070620@gmail.com, GitHub, LinkedIn https://www.linkedin.com/in/hariharan-g-v/
+
+Check every section visually, no overlap, no fake numbers, no invented claims.
+
+EXPERIENCE: No lag, buttery smooth transitions and scroll animations everywhere, 60fps feeling, no jank, no sudden jumps, sections reveal smoothly, hover/scroll animations fluid on desktop and mobile, fast loading, images optimized, reduced-motion respected.
+
+RESUME/CONTACT: Resume button in menu/hero/contact downloading assets/resume.pdf. Contact section clear: email hariharan070620@gmail.com, GitHub https://github.com/Harih2007, LinkedIn https://www.linkedin.com/in/hariharan-g-v/, resume download, huge HARI footer straw hat over A.

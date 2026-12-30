@@ -1,0 +1,309 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import Lenis from "lenis";
+
+export const clamp = (n: number) => Math.max(0, Math.min(1, n));
+const ease = (t: number) => 1 - (1 - t) ** 4;
+let engine: Lenis | undefined;
+function travel(y: number, duration = 0.48) {
+  if (engine) engine.scrollTo(y, { duration, easing: ease });
+  else
+    window.scrollTo({
+      top: y,
+      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+}
+function metrics(section: HTMLElement) {
+  const steps = Number(section.dataset.steps);
+  const start = section.getBoundingClientRect().top + scrollY;
+  const distance =
+    section.offsetHeight - section.firstElementChild!.clientHeight;
+  return { start, end: start + distance, step: distance / steps, steps };
+}
+export function useNavigation() {
+  useEffect(() => {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const header = document.querySelector("header")!;
+    const areas = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-steps]"),
+    );
+    const reverseAreas = [...areas].reverse();
+    let lastScroll = scrollY,
+      lastTime = 0,
+      lockedUntil = 0,
+      lastDirection = 0,
+      delta = 0;
+    function update() {
+      const y = Math.max(0, scrollY);
+      if (guard !== undefined && (y - guard) * swipeDir >= 0) {
+        const to = guard;
+        guard = undefined;
+        window.scrollTo({ top: to, behavior: "instant" });
+      }
+      if (Math.abs(y - lastScroll) > 5 || y < 50) {
+        header.classList.toggle("away", y > 75 && y > lastScroll);
+        header.classList.toggle("raised", y > 20);
+        lastScroll = y;
+      }
+    }
+    // Stop at each end of a scene before stepping through the items.
+    function destination(direction: number, amount: number, y = scrollY) {
+      for (const area of direction < 0 ? reverseAreas : areas) {
+        const { start, end, step, steps } = metrics(area);
+        if (y < start - 2) {
+          if (direction === 1 && y + amount >= start - 2) return start;
+          continue;
+        }
+        if (y > end + 2) {
+          if (direction === -1 && y - amount <= end + 2) return end;
+          continue;
+        }
+        const i = Math.round((y - start) / step);
+        if (i + direction >= 0 && i + direction <= steps)
+          return start + step * (i + direction);
+      }
+    }
+    function key(e: KeyboardEvent) {
+      if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      const direction = ["ArrowDown", "PageDown", "ArrowRight"].includes(e.key)
+        ? 1
+        : ["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)
+          ? -1
+          : 0;
+      if (!direction || e.defaultPrevented) return;
+      const next = destination(
+        direction,
+        e.key.startsWith("Page") ? innerHeight : 0,
+      );
+      if (next !== undefined) {
+        e.preventDefault();
+        if (!e.repeat) travel(next);
+      }
+    }
+    // Once a phone swipe begins on a stop, consume only that swipe. Outside
+    // the scene the browser keeps normal scrolling and pinch zoom.
+    let startY = 0,
+      touchOrigin = 0,
+      swiping = false,
+      stepped = false,
+      guard: number | undefined,
+      swipeDir = 0;
+    function begin(e: TouchEvent) {
+      startY = e.touches[0].clientY;
+      touchOrigin = scrollY;
+      guard = undefined;
+      swipeDir = 0;
+      stepped = false;
+      swiping =
+        e.touches.length === 1 &&
+        !header.contains(e.target as Node) &&
+        areas.some((area) => {
+          const { start, end } = metrics(area);
+          return scrollY >= start - 2 && scrollY <= end + 2;
+        });
+    }
+    function move(e: TouchEvent) {
+      if (e.touches.length !== 1 || header.contains(e.target as Node)) return;
+      const dy = startY - e.touches[0].clientY;
+      if (!swiping) {
+        if (!swipeDir) {
+          swipeDir = Math.sign(dy);
+          guard = destination(swipeDir, Infinity);
+        }
+        return;
+      }
+      if (stepped) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      const target = destination(Math.sign(dy), innerHeight + 4, touchOrigin);
+      if (target === undefined) {
+        swiping = false;
+        swipeDir = Math.sign(dy);
+        guard = destination(swipeDir, Infinity);
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      if (Math.abs(dy) < 16) return;
+      stepped = true;
+      // Native momentum may already own this swipe. Clamp it to the
+      // original stop's neighbour even if later moves can't be cancelled.
+      swipeDir = Math.sign(dy);
+      guard = target;
+      if (e.cancelable) travel(target);
+      else update();
+    }
+    function nativeWheel(event: WheelEvent) {
+      if (engine || event.ctrlKey || !event.deltaY) return;
+      const direction = Math.sign(event.deltaY);
+      const next = destination(direction, Math.abs(event.deltaY));
+      if (next === undefined) return;
+      event.preventDefault();
+      if (performance.now() < lockedUntil && lastDirection === direction)
+        return;
+      lastDirection = direction;
+      lockedUntil = performance.now() + 360;
+      travel(next);
+    }
+    function init() {
+      engine?.destroy();
+      engine = undefined;
+      if (reduced.matches || matchMedia("(pointer:coarse)").matches) return;
+      engine = new Lenis({
+        autoRaf: true,
+        lerp: 0.135,
+        virtualScroll: ({ event, deltaY }) => {
+          if (event.type !== "wheel" || !deltaY || event.ctrlKey) return true;
+          const now = performance.now(),
+            direction = Math.sign(deltaY),
+            elapsed = now - lastTime;
+          if (direction !== lastDirection || elapsed > 150) delta = 0;
+          lastTime = now;
+          if (now < lockedUntil && direction === lastDirection) {
+            event.preventDefault();
+            return false;
+          }
+          lastDirection = direction;
+          const amount =
+            Math.abs(deltaY) +
+            Math.abs((engine?.targetScroll ?? scrollY) - scrollY);
+          const next = destination(direction, amount);
+          if (next === undefined) return true;
+          event.preventDefault();
+          delta += Math.abs(deltaY);
+          if (delta >= 18) {
+            lockedUntil = now + 590;
+            delta = 0;
+            travel(next);
+          }
+          return false;
+        },
+      });
+    }
+    function navigate(event: MouseEvent) {
+      guard = undefined;
+      if (
+        event.button ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>(
+        'a[href^="#"]',
+      );
+      if (!link) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      travel(target.getBoundingClientRect().top + scrollY, 1.12);
+    }
+    function clearGuard() {
+      guard = undefined;
+    }
+    init();
+    window.addEventListener("scrollend", clearGuard);
+    window.addEventListener("wheel", nativeWheel, { passive: false });
+    window.addEventListener("touchstart", begin, { passive: true });
+    window.addEventListener("touchmove", move, { passive: false });
+    update();
+    reduced.addEventListener("change", init);
+    document.addEventListener("click", navigate);
+    window.addEventListener("keydown", key);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", nativeWheel);
+      window.removeEventListener("scrollend", clearGuard);
+      window.removeEventListener("touchstart", begin);
+      window.removeEventListener("touchmove", move);
+      engine?.destroy();
+      engine = undefined;
+      reduced.removeEventListener("change", init);
+      document.removeEventListener("click", navigate);
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("scroll", update);
+    };
+  }, []);
+}
+
+type StageProps = {
+  id: string;
+  count: number;
+  title: string;
+  children: (active: number) => ReactNode;
+};
+export function Stage({ id, count, title, children }: StageProps) {
+  const root = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const el = root.current!;
+    let bounds = metrics(el);
+    let frame = 0,
+      previous = -1;
+    function update() {
+      frame = 0;
+      const { start, step } = bounds;
+      const index = Math.max(
+        0,
+        Math.min(count - 1, Math.round((scrollY - start) / step)),
+      );
+      if (index !== previous) {
+        previous = index;
+        setActive(index);
+      }
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new ResizeObserver(() => {
+      bounds = metrics(el);
+      onScroll();
+    });
+    observer.observe(document.body);
+    observer.observe(el);
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [count]);
+  return (
+    <section
+      id={id}
+      className="scene"
+      ref={root}
+      data-steps={count - 1}
+      style={{ "--steps": count - 1 } as CSSProperties}
+    >
+      <div className="stick">
+        <h2>{title}</h2>
+        {children(active)}
+        <div className="pager">
+          <span>
+            0{active + 1} <i>/</i> 0{count}
+          </span>
+        </div>
+      </div>
+      {Array.from({ length: count }, (_, i) => (
+        <span
+          className="stop"
+          key={i}
+          style={{ top: "calc(var(--stride) * " + i + ")" }}
+        />
+      ))}
+    </section>
+  );
+}

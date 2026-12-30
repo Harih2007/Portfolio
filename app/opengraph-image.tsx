@@ -23,8 +23,8 @@ export default function OgImage() {
           <span style={{ color: "#8A8A93", fontSize: 24, letterSpacing: 4 }}>
             HARIHARAN G V
           </span>
-          <span style={{ color: "#C6F135", fontSize: 24, letterSpacing: 4 }}>
-            SRMIST &apos;28
+          <span style={{ color: "#fff", fontSize: 24, letterSpacing: 4 }}>
+            PORTFOLIO © 2026
           </span>
         </div>
         <div
@@ -38,13 +38,13 @@ export default function OgImage() {
           }}
         >
           HAR
-          <span style={{ color: "#C6F135" }}>I</span>
+          <span style={{ color: "#fff" }}>I</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <span style={{ color: "#F2F2F0", fontSize: 28, letterSpacing: 3 }}>
-            CYBERSECURITY ENGINEER &amp; BUILDER
+            CYBERSECURITY • CVE HUNTER • AI BUILDER
           </span>
-          <span style={{ color: "#8A8A93", fontSize: 24 }}>13.0827° N, 80.2707° E</span>
+          <span style={{ color: "#8A8A93", fontSize: 24 }}>SRMIST</span>
         </div>
       </div>
     ),
