@@ -22,7 +22,17 @@ function counts(marks: Set<string>) {
   points[8] = points.filter((v, i) => v === badges[i][3]).length;
   return points;
 }
-const symbols = [
+export function collected() {
+  try {
+    const marks = new Set<string>(
+      JSON.parse(localStorage.getItem(key) ?? "[]"),
+    );
+    return counts(marks).flatMap((v, i) => (v === badges[i][3] ? [i] : []));
+  } catch {
+    return [];
+  }
+}
+export const symbols = [
   "M6 23Q7 4 20 6T34 23M6 23Q-3 32 20 32T34 23Q20 28 6 23M7 18Q20 22 33 18",
   "M4 20A16 16 0 1 0 36 20A16 16 0 1 0 4 20M13 27L17 17L28 12L23 23ZM17 17L23 23",
   "M12 26L8 23V13L15 6H25L32 13V23L28 26V33H12ZM15 16V19M25 16V19M17 33V28M23 33V28",

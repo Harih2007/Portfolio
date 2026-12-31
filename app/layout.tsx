@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./motion.css";
 import "./voyage.css";
+import "./folio.css";
 
 const clash = localFont({
   src: [

@@ -4,7 +4,7 @@ import { Walker } from "./map";
 import { sound } from "./foley";
 import { useRead } from "./events";
 
-const stops = [
+export const stops = [
   ["SRMIST Ramapuram", "B.Tech CSE · Cybersecurity", "Education", "Aug 2024"],
   ["Synvexis", "Frontend Intern", "Experience", "Jun 2026"],
   ["Algorand Blockchain Club", "Vice President", "Experience", ""],

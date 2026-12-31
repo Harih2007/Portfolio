@@ -15,7 +15,11 @@ export function switchTheme(button: HTMLElement) {
       localStorage.theme = dark ? "dark" : "light";
     } catch {}
   };
-  if (calm() || !document.startViewTransition) {
+  if (
+    calm() ||
+    document.documentElement.classList.contains("lightweight") ||
+    !document.startViewTransition
+  ) {
     flip();
     return;
   }
@@ -31,9 +35,25 @@ export function switchTheme(button: HTMLElement) {
     .then(() => {
       document.documentElement.animate(
         {
-          clipPath: [0, radius].map(
-            (r) => "circle(" + r + "px at " + x + "px " + y + "px)",
-          ),
+          clipPath: [0, 0.14, 0.41, 0.77, 1.16].map((fraction) => {
+            const points = Array.from({ length: 48 }, (_, i) => {
+              const a = (i * Math.PI) / 24;
+              const r =
+                radius *
+                fraction *
+                (1 +
+                  0.055 * Math.sin(5 * a + fraction) +
+                  0.036 * Math.cos(9 * a - fraction * 2) +
+                  0.02 * Math.sin(13 * a));
+              return (
+                (x + Math.cos(a) * r).toFixed(1) +
+                "px " +
+                (y + Math.sin(a) * r).toFixed(1) +
+                "px"
+              );
+            });
+            return "polygon(" + points.join(",") + ")";
+          }),
         },
         {
           duration: 550,

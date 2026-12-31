@@ -1,5 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { Sheet, tick } from "./studio";
+import { Skull } from "./drawings";
+import { record } from "./events";
 import { Arrow } from "./art";
 import { Pal } from "./pal";
 // UTC dates from the CVE record metadata. No estimates of report or remediation dates.
@@ -9,51 +11,91 @@ const dates = [
   ["27", "27", "28"],
 ];
 export function Timeline({
-  index,
-  item,
+  index: initial,
+  records,
   origin,
   close,
 }: {
   index: number;
-  item: string[];
+  records: string[][];
   origin: DOMRect;
   close: () => void;
 }) {
+  const [index, select] = useState(initial);
+  const item = records[index];
   const id = "CVE-2026-" + item[1];
   return (
-    <Sheet title={id + " timeline"} origin={origin} close={close}>
-      <small>{id} · Public record</small>
-      <h2>{item[0]}</h2>
-      <p>{item[2]}</p>
-      <ol className="records">
-        {["CVE ID reserved", "Record published", "Record updated"].map(
-          (event, j) => (
-            <li key={event}>
-              <time dateTime={"2026-12-" + dates[index][j]}>
-                {dates[index][j]} Dec 2026
-              </time>
-              <strong>{event}</strong>
-            </li>
-          ),
-        )}
-      </ol>
-      <div className="study-links">
-        <a
-          className="pill"
-          target="_blank"
-          rel="noreferrer"
-          href={"https://www.cve.org/CVERecord?id=" + id}
-        >
-          CVE record <Arrow />
-        </a>
-        <a
-          className="pill"
-          target="_blank"
-          rel="noreferrer"
-          href={"https://www.vulncheck.com/advisories/" + item[3]}
-        >
-          VulnCheck <Arrow />
-        </a>
+    <Sheet title="CVE case files" origin={origin} close={close}>
+      <div className="case-board">
+        <small>Research archive · Public records</small>
+        <div className="case-pins">
+          <svg
+            viewBox="0 0 600 64"
+            preserveAspectRatio="none"
+            fill="none"
+            stroke="#a35338"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            {[100, 300, 500].map((x) => (
+              <path key={x} d={"M" + x + " 7 Q" + x + " 45 300 62"} />
+            ))}
+          </svg>
+          {records.map(([name], i) => (
+            <button
+              key={name}
+              aria-pressed={index === i}
+              onClick={() => {
+                select(i);
+                record("cve" + i);
+                tick("stamp");
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <article key={id} aria-live="polite" className="case-doc">
+          <div className="case-portrait">
+            <Skull index={index} />
+            <span>File 0{index + 1}</span>
+          </div>
+          <small>
+            {id} · High {index === 2 ? "7.1" : "8.6"}
+          </small>
+          <h2>{item[0]}</h2>
+          <p>{item[2]}</p>
+          <ol className="records">
+            {["CVE ID reserved", "Record published", "Record updated"].map(
+              (event, j) => (
+                <li key={event}>
+                  <time dateTime={"2026-12-" + dates[index][j]}>
+                    {dates[index][j]} Dec 2026
+                  </time>
+                  <strong>{event}</strong>
+                </li>
+              ),
+            )}
+          </ol>
+          <div className="study-links">
+            <a
+              className="pill"
+              target="_blank"
+              rel="noreferrer"
+              href={"https://www.cve.org/CVERecord?id=" + id}
+            >
+              CVE record <Arrow />
+            </a>
+            <a
+              className="pill"
+              target="_blank"
+              rel="noreferrer"
+              href={"https://www.vulncheck.com/advisories/" + item[3]}
+            >
+              VulnCheck <Arrow />
+            </a>
+          </div>
+        </article>
       </div>
     </Sheet>
   );

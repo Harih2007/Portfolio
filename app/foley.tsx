@@ -92,9 +92,13 @@ function stop() {
   voices.clear();
   played.clear();
 }
-function playNative(kind: Effect) {
+async function playNative(kind: Effect) {
   const player = element(kind);
-  player.volume = gain;
+  try {
+    player.volume = gain;
+  } catch {
+    /* system-controlled media volume */
+  }
   player.currentTime = 0;
   return player.play();
 }
@@ -135,12 +139,19 @@ export function SoundSwitch() {
     setLevel(n);
     gain = n / 100;
     if (ctx && bus) bus.gain.setTargetAtTime(gain, ctx.currentTime, 0.012);
-    for (const player of media.values()) player.volume = gain;
+    for (const player of media.values()) {
+      try {
+        player.volume = gain;
+      } catch {
+        /* system-controlled media volume */
+      }
+    }
     try {
       localStorage.hariVolume = String(n);
     } catch {}
   }
   function blocked() {
+    attempt.current++;
     stop();
     setOn(false);
     fail(true);
@@ -159,6 +170,14 @@ export function SoundSwitch() {
     } catch {
       if (id !== attempt.current) return;
       prepare();
+      // Allow the bundled buffer to finish decoding if native media is blocked.
+      for (
+        let i = 0;
+        i < 20 && id === attempt.current && ctx && !buffers.has("preview");
+        i++
+      )
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      if (id !== attempt.current) return;
       if (!playBuffer("preview")) {
         blocked();
         return;
@@ -239,12 +258,16 @@ export function SoundSwitch() {
       if (!document.hidden && ctx && ctx.state !== "running")
         void ctx.resume().catch(() => {});
     }
+    document.addEventListener("keydown", resume);
+    document.addEventListener("touchend", resume, { passive: true });
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pageshow", resume);
     document.addEventListener("pointerover", over, { passive: true });
     document.addEventListener("pointerdown", unlock, { passive: true });
     document.addEventListener("click", click);
     return () => {
+      document.removeEventListener("keydown", resume);
+      document.removeEventListener("touchend", resume);
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pageshow", resume);
       document.removeEventListener("pointerover", over);

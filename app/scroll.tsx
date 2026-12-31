@@ -90,6 +90,7 @@ export function useNavigation() {
     }
     function key(e: KeyboardEvent) {
       if (
+        !!document.querySelector(".underside.pinned") ||
         e.ctrlKey ||
         e.altKey ||
         e.metaKey ||
@@ -124,8 +125,16 @@ export function useNavigation() {
       stepped = false,
       guard: number | undefined,
       swipeDir = 0;
+    let usingTool = false;
     function begin(e: TouchEvent) {
-      if (document.querySelector("dialog[open]")) return;
+      usingTool =
+        !!(e.target as Element).closest("[data-tool],dialog,.mixer") ||
+        !!document.querySelector(".underside.pinned");
+      if (usingTool || document.querySelector("dialog[open]")) {
+        guard = undefined;
+        swiping = false;
+        return;
+      }
       startY = e.touches[0].clientY;
       touchOrigin = scrollY;
       guard = undefined;
@@ -140,6 +149,7 @@ export function useNavigation() {
     }
     function move(e: TouchEvent) {
       if (
+        usingTool ||
         e.touches.length !== 1 ||
         header.contains(e.target as Node) ||
         document.querySelector("dialog[open]")
@@ -157,7 +167,10 @@ export function useNavigation() {
         if (e.cancelable) e.preventDefault();
         return;
       }
-      const target = destination(Math.sign(dy), innerHeight + 4, touchOrigin);
+      if (!dy) return;
+      // At a chapter's outer edge return control to native scrolling instead of
+      // treating the first stop in the next chapter as a neighbouring item.
+      const target = destination(Math.sign(dy), 0, touchOrigin);
       if (target === undefined) {
         swiping = false;
         swipeDir = Math.sign(dy);
@@ -200,7 +213,8 @@ export function useNavigation() {
         autoRaf: true,
         lerp: 0.135,
         virtualScroll: ({ event, deltaY }) => {
-          if (document.querySelector("dialog[open]")) return false;
+          if (document.querySelector("dialog[open],.underside.pinned"))
+            return false;
           if (event.type !== "wheel" || !deltaY || event.ctrlKey) return true;
           const now = performance.now(),
             direction = Math.sign(deltaY),

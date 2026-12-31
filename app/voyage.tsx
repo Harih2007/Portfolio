@@ -19,6 +19,33 @@ export function Voyage() {
         nav.hardwareConcurrency <= 4 ||
         nav.connection?.saveData === true,
     );
+    // Sample only while the viewport is moving. Avoid switching quality on a
+    // single late frame, and keep the lighter mode for this visit.
+    let last = 0,
+      late = 0,
+      samples = 0,
+      frame = 0;
+    function sample(now: number) {
+      frame = 0;
+      const dt = now - last;
+      last = now;
+      if (dt > 105) {
+        late = samples = 0;
+        return;
+      }
+      if (dt > 24) late++;
+      if (++samples < 36) return;
+      if (late >= 13) {
+        html.classList.add("lightweight");
+        window.removeEventListener("scroll", moving);
+      }
+      samples = late = 0;
+    }
+    function moving() {
+      if (!frame && !motion.matches) frame = requestAnimationFrame(sample);
+    }
+    if (!html.classList.contains("lightweight"))
+      window.addEventListener("scroll", moving, { passive: true });
     let release: (() => void) | undefined;
     function configure() {
       release?.();
@@ -41,6 +68,8 @@ export function Voyage() {
     document.addEventListener("pointerup", buzz, { passive: true });
     return () => {
       release?.();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", moving);
       html.classList.remove("moving-art");
       motion.removeEventListener("change", configure);
       document.removeEventListener("pointerup", buzz);

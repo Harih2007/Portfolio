@@ -21,7 +21,9 @@ import {
 import { Collection } from "./collection";
 import { record, useRead } from "./events";
 import { Pal } from "./pal";
-import { Tilt, Timeline, Postcard } from "./paper";
+import { Guide, desk } from "./guide";
+import { Margin } from "./pad";
+import { Timeline, Postcard } from "./paper";
 import { orbitPassage } from "./passage";
 import { Voyage } from "./voyage";
 const Playground = lazy(() => import("./playground"));
@@ -39,30 +41,19 @@ function Resume() {
   );
 }
 function Header() {
-  const [open, toggle] = useState(false);
   return (
-    <header
-      className={open ? "expanded" : ""}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") toggle(false);
-      }}
-    >
-      <a className="brand" href="#home" onClick={() => toggle(false)}>
+    <header>
+      <a className="brand" href="#home">
         <Hat /> HARI
       </a>
-      <nav className={open ? "open" : ""}>
+      <nav aria-label="Main">
         {["Work", "Skills", "Hackathons", "About", "Experience", "Contact"].map(
           (name) => (
-            <a
-              key={name}
-              href={"#" + name.toLowerCase()}
-              onClick={() => toggle(false)}
-            >
+            <a key={name} href={"#" + name.toLowerCase()}>
               {name}
             </a>
           ),
         )}
-        <Tilt />
       </nav>
       <SoundSwitch />
       <button
@@ -99,12 +90,24 @@ function Header() {
       </button>
       <Resume />
       <button
-        className="menu"
-        aria-expanded={open}
-        aria-label="Menu"
-        onClick={() => toggle(!open)}
+        className="menu index-trigger"
+        aria-label="Open chapter index"
+        aria-haspopup="dialog"
+        onClick={() => desk("index")}
       >
-        {open ? "×" : "☰"}
+        <span>Index</span>
+        <svg
+          width="23"
+          height="22"
+          viewBox="0 0 24 22"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M2 5H21M2 11H16M2 17H21" />
+        </svg>
       </button>
     </header>
   );
@@ -233,7 +236,7 @@ function Posters({ active }: { active: number }) {
         <h3>{cves[active][0]}</h3>
         <p>{cves[active][2]}</p>
         <div className="advisory">
-          <button onClick={(e) => expand(e.currentTarget)}>Timeline +</button>
+          <button onClick={(e) => expand(e.currentTarget)}>Case file +</button>
           <a
             href={"https://www.vulncheck.com/advisories/" + cves[active][3]}
             target="_blank"
@@ -246,7 +249,7 @@ function Posters({ active }: { active: number }) {
           <Timeline
             origin={origin}
             index={active}
-            item={cves[active]}
+            records={cves}
             close={() => open(null)}
           />
         )}
@@ -539,12 +542,28 @@ const events = [
     "Won the Web Development track prize at VIT Chennai with Faber, a collaborative design tool.",
   ],
 ];
+function HandTitle({ text }: { text: string }) {
+  return (
+    <h2 className="hand-title" aria-label={text}>
+      {text.split(" ").map((word, i) => (
+        <span key={word} aria-hidden="true">
+          {i ? " " : ""}
+          {word.split("").map((letter, j) => (
+            <i key={j} style={{ "--n": j + i * 3 } as React.CSSProperties}>
+              {letter}
+            </i>
+          ))}
+        </span>
+      ))}
+    </h2>
+  );
+}
 function Story() {
   const path =
     "M25 0C25 50 175 50 175 100S25 150 25 200S175 250 175 300S25 350 25 400";
   return (
     <section id="hackathons" className="space">
-      <h2>Hackathons</h2>
+      <HandTitle text="Hackathons" />
       <svg
         className="cloud-map"
         aria-hidden="true"
@@ -589,6 +608,7 @@ function About() {
   const [secret, show] = useState(false);
   return (
     <section id="about">
+      <Margin />
       <svg
         className="journal-line"
         aria-hidden="true"
@@ -652,7 +672,7 @@ function About() {
           </svg>
         </div>
         <article>
-          <h2>About me</h2>
+          <HandTitle text="About me" />
           <p>
             I'm Hari, a third-year cybersecurity student at SRMIST Ramapuram and
             a <mark>polyglot in the making</mark>. I build secure applications,
@@ -786,8 +806,13 @@ function Contact() {
   }
   return (
     <footer id="contact">
-      <h2>Get in touch</h2>
+      <HandTitle text="Get in touch" />
       <Postcard email={email} />
+      <aside className="footer-extras">
+        <button onClick={() => desk("print")}>Take a souvenir</button>
+        <button onClick={() => desk("making")}>How it’s made</button>
+        <button onClick={() => desk("quick")}>Quick view</button>
+      </aside>
       <div>
         <span className="mail-line">
           <svg
@@ -1109,6 +1134,7 @@ export default function Page() {
       <Progress />
       <Voyage />
       <Collection />
+      <Guide records={cves} email={email} skills={skills} />
       <main>
         <Hero />
         <Work />
