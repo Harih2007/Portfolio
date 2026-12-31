@@ -87,7 +87,7 @@ function Landscape() {
             "translate(" + x + " 300) scale(" + (0.65 + (i % 3) * 0.17) + ")"
           }
           d="M0 0V-43M-27 -17L-11 -47L-22 -44L-8 -70L-16 -66L0 -106L16 -66L8 -70L22 -44L11 -47L27 -17Z"
-          fill="var(--paper)"
+          fill="#82a79a"
         />
       ))}
       <rect
@@ -109,25 +109,25 @@ function Sky() {
     <>
       <defs>
         <linearGradient id="day" x2="0" y2="1">
-          <stop stopColor="#dedede" />
-          <stop offset=".86" stopColor="#fff" />
+          <stop stopColor="#accfe4" />
+          <stop offset=".86" stopColor="#fff4d8" />
         </linearGradient>
         <linearGradient id="evening" x2="0" y2="1">
-          <stop stopColor="#171717" />
-          <stop offset=".45" stopColor="#454545" />
-          <stop offset=".85" stopColor="#f4f4f4" />
+          <stop stopColor="#625f82" />
+          <stop offset=".45" stopColor="#d9917b" />
+          <stop offset=".85" stopColor="#ffdea3" />
         </linearGradient>
         <linearGradient id="night" x2="0" y2="1">
-          <stop stopColor="#090909" />
-          <stop offset="1" stopColor="#424242" />
+          <stop stopColor="#121b35" />
+          <stop offset="1" stopColor="#465b7b" />
         </linearGradient>
         <linearGradient id="shade" x2="0" y2="1">
-          <stop stopColor="#111" stopOpacity=".88" />
-          <stop offset="1" stopColor="#222" stopOpacity=".42" />
+          <stop stopColor="#11223c" stopOpacity=".88" />
+          <stop offset="1" stopColor="#203750" stopOpacity=".42" />
         </linearGradient>
         <radialGradient id="sunlight">
           <stop stopColor="white" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff4d8" stopOpacity="0" />
         </radialGradient>
         <clipPath id="mountain-mask">
           <path d="M-320 226L-80 120L0 170L110 64L215 156L266 132L386 218L645 95L758 160L903 45L1032 150L1106 113L1204 177L1321 70L1450 166L1620 66L1620 300H-320Z" />
@@ -159,13 +159,13 @@ function Sky() {
         />
         <g className="sun-orbit" transform="translate(605 112)">
           <circle r="115" fill="url(#sunlight)" />
-          <circle r="38" stroke="#8a8a8a" strokeWidth="2" fill="#fff" />
+          <circle r="38" stroke="#cb873e" strokeWidth="2" fill="#ffdb7c" />
           {Array.from({ length: 16 }, (_, i) => (
             <path
               key={i}
               d="M0 49V57"
               transform={"rotate(" + i * 22.5 + ")"}
-              stroke="#8a8a8a"
+              stroke="#cb873e"
               strokeWidth="2"
             />
           ))}
@@ -301,14 +301,14 @@ const Train = memo(function Train() {
           {[255, 333, 411, 489].map((x) => (
             <Wheel key={x} x={x} y={261} r={38} />
           ))}
-          <g className="rod">
+          <g className="rod" fill="#c46c46">
             <path d="M253 254H489Q499 261 489 268H253Q245 261 253 254Z" />
             {[255, 333, 411, 489].map((x) => (
               <circle key={x} cx={x} cy="261" r="3" />
             ))}
           </g>
         </g>
-        <g className="express-details">
+        <g className="express-details" fill="#a5cddb">
           <path fill="currentColor" d="M6 218H413L445 239H6Z" />
           {Array.from({ length: 12 }, (_, i) => (
             <rect
@@ -332,7 +332,7 @@ const Train = memo(function Train() {
             strokeWidth="2.5"
             fill="none"
           />
-          <path fill="currentColor" d="M7 266H430Q561 268 660 279L632 284H7Z" />
+          <path fill="#497a95" d="M7 266H430Q561 268 660 279L632 284H7Z" />
           <path d="M602 253L633 259" strokeWidth="5" />
           <path d="M11 194H379M169 256H308M18 256H148" strokeWidth="1.8" />
         </g>

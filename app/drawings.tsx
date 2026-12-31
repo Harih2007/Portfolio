@@ -60,6 +60,33 @@ export function Sketch({ i }: { i: number }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      <g stroke="none">
+        {i === 0 && <>
+          <path fill="#d58b4c" d="M78 165H222L212 143H88ZM96 142Q147 99 100 84L132 59L126 37L175 55Q211 86 196 142Z" />
+          <path fill="#ffda92" d="M96 142Q147 99 100 84L132 59L126 37L166 52Q192 72 172 109L158 87L112 96Q148 110 118 142Z" />
+        </>}
+        {i === 1 && <>
+          <path fill="#9ee3d3" d="M139 98C80 40 186 -8 208 44C228 91 165 124 139 98Z"/>
+          <path fill="#ff7952" d="M67 155L103 119L118 134L82 170ZM212 140Q194 153 211 162L223 157Z"/>
+          <path fill="#ffe18b" d="M212 140L203 130L248 113L223 157Z"/>
+        </>}
+        {i === 2 && <>
+          <path fill="#99b9fa" d="M66 73H234V165H66Z"/>
+          <path fill="#ffda75" d="M66 72L60 47L222 11L228 36ZM66 73H234V96H66Z"/>
+          <path fill="#ff7357" d="M137 109L168 130L137 149Z"/>
+        </>}
+        {i === 3 && <>
+          <path fill="#ffdfc9" d="M26 45L270 24L260 149L36 170Z"/>
+          <path fill="#9173c6" d="M26 45L270 24L266 51L220 74L237 31L167 89L190 31L108 96L150 35L67 104L94 40L31 96Z"/>
+          <path fill="#5bbec9" d="M79 105C72 151 110 157 111 111Q96 98 79 105M192 101C190 143 226 141 226 89Q207 90 192 101"/>
+        </>}
+        {i === 4 && <>
+          <path fill="#f5edf9" d="M65 26H234V149H65Z"/>
+          <path fill="#b794f3" d="M65 26H234V52H65Z"/>
+          <path fill="#73d6be" d="M81 67H142V128H81Z"/>
+          <path fill="#ff7e60" d="M182 111L196 168L208 148L231 142Z"/>
+        </>}
+      </g>
       <path d={sketches[i]} strokeWidth="4" />
       <path
         d={sketches[i]}
