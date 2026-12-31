@@ -22,6 +22,7 @@ import { Collection } from "./collection";
 import { record, useRead } from "./events";
 import { Pal } from "./pal";
 import { Tilt, Timeline, Postcard } from "./paper";
+import { orbitPassage } from "./passage";
 import { Voyage } from "./voyage";
 const Playground = lazy(() => import("./playground"));
 
@@ -588,6 +589,24 @@ function About() {
   const [secret, show] = useState(false);
   return (
     <section id="about">
+      <svg
+        className="journal-line"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path pathLength="1" strokeDasharray="1" />
+        <g>
+          <path
+            pathLength="1"
+            strokeDasharray="1"
+            d="M-28 7Q-31 -21 -4 -21Q26 -23 28 6Q58 13 26 19Q-14 26 -39 16Q-51 10 -28 7Q-4 18 28 6M-28 1Q0 12 27 0M-14 -14l-6 9m13 -10 -5 11m-11 -8 14 6M35 -14l9 -10m-2 20 14 -4"
+          />
+        </g>
+      </svg>
       <div className="notebook">
         <div className="leaf" aria-hidden="true" />
         <div className="binding" aria-hidden="true" />
@@ -860,6 +879,7 @@ function useScrollArt() {
       skillsHeight = 0,
       roadTop = 0,
       roadHeight = 0;
+    const passage = orbitPassage(orbit, road);
     let stride = 0,
       prevCount = -1;
     let marks: string[] = [];
@@ -872,6 +892,7 @@ function useScrollArt() {
       roadTop = b.top + scrollY;
       roadHeight = b.height;
       size = orbit.clientWidth;
+      passage.measure();
       const svg = ink.ownerSVGElement!;
       const width = svg.clientWidth,
         height = svg.clientHeight,
@@ -955,31 +976,36 @@ function useScrollArt() {
           bottom: roadTop + roadHeight - scrollY,
           height: roadHeight,
         };
-      if (a.bottom > 0 && a.top < h) {
+      const seen = a.bottom > 0 && a.top < h;
+      orbit.style.visibility = seen ? "" : "hidden";
+      if (seen) {
         const p = clamp((h - a.top) / (a.height + h)),
           spin = reduced.matches ? 0 : (p - 0.5) * 340;
         const zoom = reduced.matches ? 1 : 0.84 + 0.16 * Math.sin(Math.PI * p);
         const stretch = Math.min(1.38, (w * 0.96) / size);
         const vertical = Math.max(1, Math.min(1.42, (h * 0.83) / size));
         const radians = (spin * Math.PI) / 180;
-        const guide = orbit.firstElementChild as SVGSVGElement;
-        guide.style.transform =
-          "scale(" +
-          zoom * stretch +
-          "," +
-          zoom * vertical +
-          ") rotate(" +
-          spin +
-          "deg)";
+        const pose = passage.frame(
+          scrollY,
+          reduced.matches,
+          radians,
+          zoom * stretch,
+          zoom * vertical,
+        );
         planets.forEach((node, i) => {
           const { angle, r, x, y } = positions[i];
           const a = angle + radians,
             radius = ((r * size) / 100) * zoom;
           const dx = radius * Math.cos(a) * stretch,
             dy = radius * Math.sin(a) * vertical;
-          const left = dx - (size * x) / 100,
-            top = dy - (size * y) / 100;
-          const scale = zoom * (i < 3 ? 0.94 : 1 + 0.042 * Math.cos(a));
+          const point = pose(i, dx, dy);
+          const left = point.x - (size * x) / 100,
+            top = point.y - (size * y) / 100;
+          node.style.opacity = point.opacity === 1 ? "" : String(point.opacity);
+          node.style.setProperty("--logo", String(point.logo));
+          node.style.pointerEvents = point.logo < 0.9 ? "none" : "";
+          const scale =
+            point.size * zoom * (i < 3 ? 0.94 : 1 + 0.042 * Math.cos(a));
           node.style.transform =
             "translate3d(calc(-50% + " +
             left +

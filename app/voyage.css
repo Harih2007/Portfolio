@@ -179,223 +179,190 @@ header.away:not(:focus-within) .level {
     right: -105px;
   }
 }
-/* Timed from scroll progress at the eight seams. */
-.seams {
+
+/* Scroll choreography. Keep the sticky stops and their heights intact. Only
+   the drawings can cross their section boundary. */
+.journal-line {
+  display: none;
+}
+.moving-art main {
+  overflow: clip;
+}
+.moving-art #home,
+.moving-art :is(#work, #research, #skills, #experience) .stick,
+.moving-art .orbit .guide {
+  overflow: visible;
+}
+.moving-art :is(#home, #about, #hackathons, #hobbies, #skills),
+.moving-art .scene .stick {
+  border-bottom-color: transparent;
+}
+.moving-art #home .ribbon {
+  z-index: 2;
   pointer-events: none;
+}
+.moving-art #home .portrait {
+  z-index: 3;
+  opacity: var(--hero-exit, 1);
+}
+.moving-art #home :is(.hello, .stars, .breeze) {
+  z-index: 4;
+  opacity: var(--asides, 1);
+}
+.moving-art #home .intro {
+  z-index: 4;
+}
+.moving-art #work .wheel,
+.moving-art .research,
+.moving-art .rail,
+.moving-art .hobbies > div,
+.moving-art #work h2,
+.moving-art #research h2,
+.moving-art #skills h2,
+.moving-art #hackathons h2,
+.moving-art #experience h2,
+.moving-art #hobbies h2,
+.moving-art .airmail :is(g, path) {
+  animation: none;
+}
+.moving-art #work h2 {
+  opacity: var(--work-title, 1);
+  transform: translateY(calc((1 - var(--work-title, 1)) * 24px));
+}
+.moving-art .wheel {
+  opacity: var(--wheel-in, 1);
+}
+.moving-art .wheel > :is(.dial, .arc, .ratchet, .pal),
+.moving-art .wheel .near .neighbour {
+  opacity: var(--wheel-out, 1);
+}
+.moving-art .wheel .near .shot {
+  opacity: calc(var(--wheel-out, 1) * 0.65);
+}
+.moving-art .wheel .phone-shot.active .shot {
+  transform: var(--front, none);
+  visibility: var(--front-visible, visible);
+  transform-origin: 50% 50%;
+  transition: none;
+}
+.moving-art :is(#work .pager, #work .caption, .wheel .phone-shot.active .hint) {
+  opacity: var(--wheel-out, 1) !important;
+}
+.moving-art .deck {
+  transform: var(--back, none);
+  transform-origin: 50% 50%;
+  opacity: var(--paper-out, 1);
+}
+.moving-art .deck > :is(.clothesline, .pal),
+.moving-art .deck .peg {
+  opacity: var(--stack-in, 1);
+}
+.moving-art .deck .poster:is([data-depth="1"], [data-depth="2"]) {
+  opacity: var(--stack-in, 1);
+}
+.moving-art #research :is(h2, .pager) {
+  opacity: calc(var(--research-in, 1) * var(--research-out, 1));
+  translate: 0 calc((1 - var(--research-in, 1)) * 16px);
+}
+.moving-art #research .finding {
+  opacity: calc(var(--research-in, 1) * var(--research-out, 1)) !important;
+}
+.moving-art .planet:before {
+  content: "";
   position: absolute;
-  inset: 0 0 auto;
-  z-index: 5;
+  inset: 0;
+  background: var(--ink);
+  border-radius: 50%;
+  opacity: calc(1 - var(--logo, 1));
+  pointer-events: none;
 }
-.seam {
-  visibility: hidden;
+.moving-art .planet button {
+  opacity: var(--logo, 1);
+}
+.moving-art #hackathons h2 {
+  opacity: var(--map-in, 1);
+  transform: translateY(calc(24px * (1 - var(--map-in, 1))));
+}
+.moving-art .journal-line {
+  display: block;
   position: absolute;
-  width: min(83vw, 41svh, 575px);
-  height: min(7.5svh, 84px);
-  margin: 0 auto;
-  inset-inline: 0;
-  overflow: hidden;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
 }
-.seam[style] {
-  visibility: visible;
+.moving-art .notebook .leaf {
+  animation: none;
+  transform-origin: left center;
+  opacity: calc(0.24 + 0.76 * var(--open-book, 1));
+  transform: perspective(1700px)
+    rotateY(calc(-56deg * (1 - var(--open-book, 1))));
 }
-.seam,
-.seam
-  :is(
-    .ribbon-arc,
-    .wheel-ticks,
-    .fold-in,
-    .fold-out,
-    .drawn,
-    .undraw,
-    .scatter,
-    .dots,
-    .lines,
-    .ties,
-    .reveal-hobbies,
-    .run-by,
-    .glider
-  ) {
-  animation: seam-fade 1s linear var(--phase, 0s) both paused;
-  transform-origin: center;
-  transform-box: view-box;
+.moving-art .notebook .binding {
+  opacity: var(--open-book, 1);
 }
-.seam .ribbon-arc {
-  animation-name: arc-shape;
+.moving-art .notebook .scraps {
+  animation: none;
+  opacity: var(--open-book, 1);
+  transform: translateY(calc(-20px * (1 - var(--open-book, 1))))
+    rotate(calc(9deg * (1 - var(--open-book, 1))));
 }
-.seam .wheel-ticks,
-.seam .fold-in {
-  animation-name: paper-in;
+.moving-art .train .track > :not(:first-child) {
+  opacity: var(--timber, 1);
 }
-.seam .fold-out {
-  animation-name: paper-out;
+.moving-art #experience :is(h2, .pager, .station, .stations) {
+  opacity: calc(var(--journey-in, 1) * var(--journey-out, 1)) !important;
 }
-.seam .drawn,
-.seam .undraw {
-  stroke-dasharray: 1;
-  animation-name: seam-draw;
+.moving-art .rail {
+  opacity: var(--rail-out, 1);
 }
-.seam .undraw {
-  animation-direction: reverse;
+.moving-art .train > :is(.journey-sky, .depart) {
+  opacity: var(--rail-in, 1);
 }
-.seam .scatter {
-  animation-name: scatter;
+.moving-art .train > .boarding {
+  opacity: var(--rail-in, 1);
 }
-.seam .dots {
-  animation-name: ink-dots;
+.moving-art #hobbies h2 {
+  clip-path: inset(-8% var(--title-wipe, 0%) -8% -3%);
 }
-.seam .lines {
-  animation-name: notebook;
+.moving-art #hobbies .serve {
+  opacity: var(--sport, 1);
 }
-.seam .ties {
-  animation-name: rail-ties;
+.moving-art #hobbies > div {
+  clip-path: inset(-6px calc((1 - var(--spread, 1)) * 100% - 6px) -6px -6px);
 }
-.seam .reveal-hobbies {
-  animation-name: train-reveal;
+.moving-art #hobbies button {
+  --pop: clamp(0, calc(2.5 * var(--spread, 1) - var(--lag, 0)), 1);
+  translate: 0 calc((1 - var(--pop)) * 28px);
+  opacity: var(--pop);
 }
-.seam .run-by {
-  animation-name: express;
+.moving-art #hobbies button:nth-child(2) {
+  --lag: 0.35;
 }
-.seam .glider {
-  animation-name: seam-plane;
+.moving-art #hobbies button:nth-child(3) {
+  --lag: 0.7;
 }
-@keyframes seam-fade {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  19%,
-  74% {
-    opacity: 0.88;
-  }
+.moving-art #hobbies button:nth-child(4) {
+  --lag: 1.05;
 }
-@keyframes arc-shape {
-  0%,
-  12% {
-    d: path("M34 53C132 -20 165 80 250 49S365 1 466 53");
-    transform: scaleX(1.4);
-  }
-  65%,
-  100% {
-    d: path("M34 75C132 75 165 9 250 9S365 75 466 75");
-    transform: scaleX(1);
-  }
+.moving-art #hobbies button:nth-child(5) {
+  --lag: 1.4;
 }
-@keyframes paper-in {
-  0%,
-  44% {
-    transform: rotate(-12deg) scaleX(0.01);
-    opacity: 0;
-  }
-  49% {
-    opacity: 1;
-  }
-  71%,
-  100% {
-    transform: rotate(4deg) scaleX(1);
-    opacity: 1;
-  }
+.moving-art .airmail {
+  z-index: 2;
 }
-@keyframes paper-out {
-  0%,
-  16% {
-    transform: rotate(-5deg);
+@media (max-width: 760px) {
+  .moving-art #hobbies > div {
+    clip-path: none;
   }
-  45%,
-  100% {
-    transform: rotate(-12deg) scaleX(0.01);
-    opacity: 0;
+  .moving-art #hobbies button {
+    translate: calc((1 - var(--pop)) * 28px) 0;
   }
-}
-@keyframes seam-draw {
-  0%,
-  14% {
-    stroke-dashoffset: 1;
-  }
-  81%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes scatter {
-  0%,
-  20% {
-    opacity: 1;
-  }
-  46%,
-  100% {
-    transform: scale(0.65);
-    opacity: 0;
-  }
-}
-@keyframes ink-dots {
-  0%,
-  18% {
-    opacity: 0;
-    transform: scale(0.09);
-  }
-  40% {
-    opacity: 1;
-  }
-  85%,
-  100% {
-    opacity: 0;
-    transform: scale(1.14);
-  }
-}
-@keyframes notebook {
-  0% {
-    transform: scaleY(0.45);
-  }
-  60% {
-    transform: scaleY(1);
-  }
-}
-@keyframes rail-ties {
-  0%,
-  20% {
-    opacity: 0;
-    transform: translateX(-22px);
-  }
-  60%,
-  100% {
-    opacity: 0.35;
-    transform: translateX(0);
-  }
-}
-@keyframes train-reveal {
-  0%,
-  40% {
-    clip-path: inset(0 100% 0 0);
-  }
-  74%,
-  100% {
-    clip-path: inset(0);
-  }
-}
-@keyframes express {
-  0% {
-    transform: translateX(-70px);
-  }
-  100% {
-    transform: translateX(810px);
-  }
-}
-@keyframes seam-plane {
-  0% {
-    transform: translate(-28px, 74px);
-  }
-  33% {
-    transform: translate(119px, 39px) rotate(36deg);
-  }
-  48% {
-    transform: translate(231px, 69px) rotate(-8deg);
-  }
-  65% {
-    transform: translate(331px, 62px) rotate(10deg);
-  }
-  87%,
-  100% {
-    transform: translate(490px, 16px);
+  .moving-art #hobbies button:nth-child(n) {
+    --lag: 0;
   }
 }
 /* The walker */
@@ -1141,7 +1108,6 @@ header.away:not(:focus-within) .level {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .seams,
   .overture {
     display: none !important;
   }
