@@ -10,7 +10,7 @@ import Lenis from "lenis";
 export const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (t: number) => 1 - (1 - t) ** 4;
 let engine: Lenis | undefined;
-function travel(y: number, duration = 0.48) {
+export function travel(y: number, duration = 0.48) {
   if (engine) engine.scrollTo(y, { duration, easing: ease });
   else
     window.scrollTo({
@@ -34,7 +34,15 @@ export function useNavigation() {
     const areas = Array.from(
       document.querySelectorAll<HTMLElement>("[data-steps]"),
     );
-    const reverseAreas = [...areas].reverse();
+    // Read layout only when dimensions change, outside the wheel and touch handlers.
+    let stops = areas.map(metrics);
+    let reverseStops = [...stops].reverse();
+    const sizes = new ResizeObserver(() => {
+      stops = areas.map(metrics);
+      reverseStops = [...stops].reverse();
+    });
+    sizes.observe(document.body);
+    areas.forEach((area) => sizes.observe(area));
     let lastScroll = scrollY,
       lastTime = 0,
       lockedUntil = 0,
@@ -55,8 +63,9 @@ export function useNavigation() {
     }
     // Stop at each end of a scene before stepping through the items.
     function destination(direction: number, amount: number, y = scrollY) {
-      for (const area of direction < 0 ? reverseAreas : areas) {
-        const { start, end, step, steps } = metrics(area);
+      for (const { start, end, step, steps } of direction < 0
+        ? reverseStops
+        : stops) {
         if (y < start - 2) {
           if (direction === 1 && y + amount >= start - 2) return start;
           continue;
@@ -71,16 +80,27 @@ export function useNavigation() {
       }
     }
     function key(e: KeyboardEvent) {
-      if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
-      const direction = ["ArrowDown", "PageDown", "ArrowRight"].includes(e.key)
-        ? 1
-        : ["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)
-          ? -1
-          : 0;
+      if (
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        document.querySelector("dialog[open]") ||
+        (e.target as HTMLElement)?.closest?.("input,textarea,select")
+      )
+        return;
+      const space =
+        e.key === " " && !(e.target as HTMLElement)?.closest?.("button,a");
+      const direction =
+        space || ["ArrowDown", "PageDown", "ArrowRight"].includes(e.key)
+          ? 1
+          : ["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)
+            ? -1
+            : 0;
       if (!direction || e.defaultPrevented) return;
       const next = destination(
         direction,
-        e.key.startsWith("Page") ? innerHeight : 0,
+        space || e.key.startsWith("Page") ? innerHeight : 0,
       );
       if (next !== undefined) {
         e.preventDefault();
@@ -96,6 +116,7 @@ export function useNavigation() {
       guard: number | undefined,
       swipeDir = 0;
     function begin(e: TouchEvent) {
+      if (document.querySelector("dialog[open]")) return;
       startY = e.touches[0].clientY;
       touchOrigin = scrollY;
       guard = undefined;
@@ -104,13 +125,17 @@ export function useNavigation() {
       swiping =
         e.touches.length === 1 &&
         !header.contains(e.target as Node) &&
-        areas.some((area) => {
-          const { start, end } = metrics(area);
+        stops.some(({ start, end }) => {
           return scrollY >= start - 2 && scrollY <= end + 2;
         });
     }
     function move(e: TouchEvent) {
-      if (e.touches.length !== 1 || header.contains(e.target as Node)) return;
+      if (
+        e.touches.length !== 1 ||
+        header.contains(e.target as Node) ||
+        document.querySelector("dialog[open]")
+      )
+        return;
       const dy = startY - e.touches[0].clientY;
       if (!swiping) {
         if (!swipeDir) {
@@ -141,7 +166,13 @@ export function useNavigation() {
       else update();
     }
     function nativeWheel(event: WheelEvent) {
-      if (engine || event.ctrlKey || !event.deltaY) return;
+      if (
+        engine ||
+        event.ctrlKey ||
+        !event.deltaY ||
+        document.querySelector("dialog[open]")
+      )
+        return;
       const direction = Math.sign(event.deltaY);
       const next = destination(direction, Math.abs(event.deltaY));
       if (next === undefined) return;
@@ -160,13 +191,16 @@ export function useNavigation() {
         autoRaf: true,
         lerp: 0.135,
         virtualScroll: ({ event, deltaY }) => {
+          if (document.querySelector("dialog[open]")) return false;
           if (event.type !== "wheel" || !deltaY || event.ctrlKey) return true;
           const now = performance.now(),
             direction = Math.sign(deltaY),
             elapsed = now - lastTime;
           if (direction !== lastDirection || elapsed > 150) delta = 0;
           lastTime = now;
-          if (now < lockedUntil && direction === lastDirection) {
+          const momentum =
+            elapsed < 65 && now - lockedUntil < 350 && Math.abs(deltaY) < 12;
+          if ((now < lockedUntil || momentum) && direction === lastDirection) {
             event.preventDefault();
             return false;
           }
@@ -200,12 +234,13 @@ export function useNavigation() {
       const link = (event.target as Element).closest<HTMLAnchorElement>(
         'a[href^="#"]',
       );
-      if (!link) return;
+      if (!link || event.defaultPrevented) return;
       const target = document.getElementById(link.hash.slice(1));
       if (!target) return;
       event.preventDefault();
       if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-      travel(target.getBoundingClientRect().top + scrollY, 1.12);
+      const destinationY = target.getBoundingClientRect().top + scrollY;
+      travel(destinationY, 1.12);
     }
     function clearGuard() {
       guard = undefined;
@@ -221,6 +256,7 @@ export function useNavigation() {
     window.addEventListener("keydown", key);
     window.addEventListener("scroll", update, { passive: true });
     return () => {
+      sizes.disconnect();
       window.removeEventListener("wheel", nativeWheel);
       window.removeEventListener("scrollend", clearGuard);
       window.removeEventListener("touchstart", begin);

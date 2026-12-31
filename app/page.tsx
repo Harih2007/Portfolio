@@ -1,10 +1,24 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Hat, Word, Ribbon, Stars, Arrow } from "./art";
 import { Skull, Sketch } from "./drawings";
 import { Stage, clamp, useNavigation } from "./scroll";
 import { Journey } from "./rail";
-import Work from "./work";
+import Work, { CaseStudy, projects } from "./work";
+import { Walker, Landmark, MapClouds } from "./map";
+import {
+  Portrait,
+  Progress,
+  SoundSwitch,
+  switchTheme,
+  tick,
+  magnet,
+  release,
+  launch,
+  useStudio,
+  Sheet,
+} from "./studio";
+const Playground = lazy(() => import("./playground"));
 
 const email = "hariharan070620@gmail.com";
 function Resume() {
@@ -43,15 +57,11 @@ function Header() {
           ),
         )}
       </nav>
+      <SoundSwitch />
       <button
         className="theme"
         aria-label="Toggle light or dark mode"
-        onClick={() => {
-          const dark = document.documentElement.classList.toggle("dark");
-          try {
-            localStorage.theme = dark ? "dark" : "light";
-          } catch {}
-        }}
+        onClick={(e) => switchTheme(e.currentTarget)}
       >
         <svg
           className="sun"
@@ -100,15 +110,9 @@ function Hero() {
           <Word interactive />
         </h1>
         <Ribbon />
-        <div className="portrait">
-          <img
-            fetchPriority="high"
-            src="/assets/hero-sketchy-strawhat.webp"
-            alt="Sketch of Hariharan in a straw hat"
-          />
-        </div>
+        <Portrait />
         <div className="hello">
-          Hey, I’m Hari!
+          <span>Hey, I’m Hari!</span>
           <svg
             viewBox="0 0 120 60"
             fill="none"
@@ -116,7 +120,10 @@ function Hero() {
             strokeWidth="2.4"
             strokeLinecap="round"
           >
-            <path d="M5 6Q31 53 60 25C73 4 39 12 55 33Q74 53 113 41L99 36M113 41L103 52" />
+            <path
+              pathLength="1"
+              d="M5 6Q31 53 60 25C73 4 39 12 55 33Q74 53 113 41L99 36M113 41L103 52"
+            />
           </svg>
         </div>
         <Stars />
@@ -154,45 +161,72 @@ const cves = [
   ],
 ];
 
+function Posters({ active }: { active: number }) {
+  const [flipped, set] = useState(false);
+  const deck = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    set(false);
+    if (deck.current?.closest(".in-view")) tick("stamp");
+  }, [active]);
+  return (
+    <div className="research">
+      <div className="deck" ref={deck}>
+        <svg
+          className="clothesline"
+          viewBox="0 0 400 60"
+          aria-hidden="true"
+          fill="none"
+          stroke="#a68152"
+          strokeWidth="3"
+        >
+          <path d="M1 9Q192 48 399 9" />
+          <path strokeDasharray="2 5" stroke="#5b412c" d="M1 9Q192 48 399 9" />
+        </svg>
+        {cves.map(([name, id], i) => (
+          <article
+            key={id}
+            className={"poster" + (active === i && flipped ? " lifted" : "")}
+            onClick={() => {
+              if (active === i) {
+                set(!flipped);
+                tick("paper");
+              }
+            }}
+            aria-hidden={i !== active}
+            data-depth={Math.max(-1, i - active)}
+            style={{ zIndex: 3 - i }}
+          >
+            <i className="peg" aria-hidden="true" />
+            <strong>WANTED</strong>
+            <Skull index={i} />
+            <b>DEAD OR ALIVE</b>
+            <h3>{name}</h3>
+            <span>✦　MARINE　✦</span>
+          </article>
+        ))}
+      </div>
+      <div className="finding" key={active} aria-live="polite">
+        <small key={"stamp" + active}>
+          CVE-2026-{cves[active][1]}
+          <b>High · {active === 2 ? "7.1" : "8.6"}</b>
+        </small>
+        <h3>{cves[active][0]}</h3>
+        <p>{cves[active][2]}</p>
+        <a
+          href={"https://www.vulncheck.com/advisories/" + cves[active][3]}
+          target="_blank"
+          rel="noreferrer"
+        >
+          VulnCheck <Arrow />
+        </a>
+      </div>
+    </div>
+  );
+}
 function Research() {
   return (
     <Stage id="research" count={3} title="CVE findings">
-      {(active) => (
-        <div className="research">
-          <div className="deck">
-            {cves.map(([name, id], i) => (
-              <article
-                key={id}
-                className="poster"
-                aria-hidden={i !== active}
-                data-depth={Math.max(-1, i - active)}
-                style={{ zIndex: 3 - i }}
-              >
-                <strong>WANTED</strong>
-                <Skull index={i} />
-                <b>DEAD OR ALIVE</b>
-                <h3>{name}</h3>
-                <span>✦　MARINE　✦</span>
-              </article>
-            ))}
-          </div>
-          <div className="finding" key={active} aria-live="polite">
-            <small>
-              CVE-2026-{cves[active][1]}
-              <b>High · {active === 2 ? "7.1" : "8.6"}</b>
-            </small>
-            <h3>{cves[active][0]}</h3>
-            <p>{cves[active][2]}</p>
-            <a
-              href={"https://www.vulncheck.com/advisories/" + cves[active][3]}
-              target="_blank"
-              rel="noreferrer"
-            >
-              VulnCheck <Arrow />
-            </a>
-          </div>
-        </div>
-      )}
+      {(active) => <Posters active={active} />}
     </Stage>
   );
 }
@@ -232,13 +266,95 @@ function spiral(i: number) {
   return { angle, r, x: r * Math.cos(angle), y: r * Math.sin(angle) };
 }
 const positions = skills.map((_, i) => spiral(i));
+const skillColors = [
+  "#3577ab",
+  "#e3ae0c",
+  "#3178c6",
+  "#df6538",
+  "#36b1da",
+  "#59a744",
+  "#16b8dc",
+  "#888",
+  "#00b5d4",
+  "#2476ba",
+  "#888",
+  "#ed685a",
+  "#888",
+  "#39b784",
+  "#559acf",
+  "#477da1",
+  "#e9b832",
+  "#ff6633",
+  "#247db5",
+  "#2388ec",
+  "#f2971b",
+  "#46a146",
+  "#cf5552",
+];
+const groups = [
+  [0, 8, 22, 14],
+  [1, 2, 4, 5, 6, 7, 11],
+  [9, 16, 17, 18],
+  [3, 14, 16, 12, 19],
+  [5, 13, 15, 20, 21],
+  [10, 1, 2, 12],
+];
+// Only reference implementations supported by repository data.
+const workLinks: Record<number, number[]> = {
+  0: [1, 2, 4],
+  1: [6, 3, 4],
+  2: [0],
+  4: [0, 3, 4],
+  5: [3],
+  6: [3, 4],
+  7: [4],
+  8: [1, 2, 6],
+  12: [0, 1, 2, 3, 4, 5, 6],
+  13: [0],
+  15: [0],
+  19: [3],
+  22: [1, 2, 4],
+};
 function Skills() {
   const [picked, pick] = useState(-1);
+  const [hover, highlight] = useState(-1);
+  const [study, open] = useState<{ index: number; origin: DOMRect } | null>(
+    null,
+  );
+  const focus = hover >= 0 ? hover : picked;
+  const neighbors = groups.filter((group) => group.includes(focus)).flat();
+  const linked = [...new Set(neighbors)].filter((j) => j !== focus);
+  const color = skillColors[focus] || "var(--ink)";
+  const related = workLinks[picked];
+  const extra =
+    picked === 10
+      ? ["#experience", "Algorand Blockchain Club"]
+      : picked === 11
+        ? ["#hobbies", "UI/UX playground"]
+        : [9, 17, 18].includes(picked)
+          ? ["#research", "CVE findings"]
+          : null;
+  function dismiss() {
+    pick(-1);
+    highlight(-1);
+  }
+
   return (
-    <section id="skills">
+    <section
+      id="skills"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && !study) dismiss();
+      }}
+      onClick={(e) => {
+        if (!(e.target as Element).closest("button,a,dialog")) dismiss();
+      }}
+    >
       <div className="stick">
         <h2>Skills</h2>
-        <div className="orbit">
+        <div
+          className="orbit"
+          style={{ "--accent": color } as React.CSSProperties}
+        >
           <svg className="guide" viewBox="0 0 100 100" aria-hidden="true">
             <polyline
               fill="none"
@@ -253,6 +369,27 @@ function Skills() {
                 },
               ).join(" ")}
             />
+            {focus >= 0 && (
+              <g
+                className="links"
+                key={focus}
+                fill="none"
+                stroke={color}
+                strokeWidth=".25"
+                strokeDasharray=".62 .72"
+              >
+                {linked.map((j) => {
+                  const a = positions[focus],
+                    b = positions[j];
+                  return (
+                    <path
+                      key={j}
+                      d={`M${50 + a.x} ${50 + a.y}Q${50 + (a.x + b.x) * 0.7} ${50 + (a.y + b.y) * 0.7} ${50 + b.x} ${50 + b.y}`}
+                    />
+                  );
+                })}
+              </g>
+            )}
           </svg>
           {skills.map((s, i) => {
             const x = 50 + positions[i].x,
@@ -261,13 +398,22 @@ function Skills() {
               <div
                 key={s}
                 className="planet"
+                data-linked={linked.includes(i) || undefined}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") highlight(i);
+                }}
+                onPointerLeave={() => highlight(-1)}
                 style={{ left: x.toFixed(3) + "%", top: y.toFixed(3) + "%" }}
               >
                 <button
                   aria-label={s}
                   aria-pressed={i === picked}
-                  onClick={() => pick(picked === i ? -1 : i)}
-                  onBlur={() => pick(-1)}
+                  onClick={() => {
+                    pick(picked === i ? -1 : i);
+                    tick();
+                  }}
+                  onPointerMove={magnet}
+                  onPointerLeave={release}
                 >
                   {i === 9 ? (
                     <svg
@@ -287,6 +433,45 @@ function Skills() {
             );
           })}
         </div>
+        {picked >= 0 && (
+          <aside className="skill-note" key={picked}>
+            <button aria-label="Clear skill" onClick={dismiss}>
+              ×
+            </button>
+            <strong>{skills[picked]}</strong>
+            {related ? (
+              related.map((index) => (
+                <button
+                  key={index}
+                  onClick={(e) =>
+                    open({
+                      index,
+                      origin: e.currentTarget.getBoundingClientRect(),
+                    })
+                  }
+                >
+                  {projects[index][0]} ↗
+                </button>
+              ))
+            ) : extra ? (
+              <a href={extra[0]} onClick={dismiss}>
+                {extra[1]} ↗
+              </a>
+            ) : (
+              <a
+                href={
+                  "https://github.com/Harih2007?tab=repositories&q=" +
+                  encodeURIComponent(skills[picked])
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                Find on GitHub ↗
+              </a>
+            )}
+          </aside>
+        )}
+        {study && <CaseStudy {...study} close={() => open(null)} />}
       </div>
     </section>
   );
@@ -325,8 +510,17 @@ function Story() {
   return (
     <section id="hackathons" className="space">
       <h2>Hackathons</h2>
+      <svg
+        className="cloud-map"
+        aria-hidden="true"
+        fill="none"
+        viewBox="-45 -49 93 60"
+      >
+        <MapClouds />
+      </svg>
       <div className="road">
         <svg
+          className="route"
           viewBox="0 0 200 400"
           preserveAspectRatio="none"
           stroke="currentColor"
@@ -336,19 +530,19 @@ function Story() {
         >
           <path d={path} />
           <path className="ink" d={path} pathLength="1" strokeDasharray="1" />
-          <circle
-            className="lead"
-            r="7"
-            fill="var(--paper)"
-            stroke="var(--ink)"
-            strokeWidth="4"
-          />
+          <g className="prints" fill="var(--ink)" stroke="none">
+            <path />
+          </g>
+          <g className="traveler">
+            <Walker />
+          </g>
         </svg>
-        {events.map(([name, date, result, detail]) => (
+        {events.map(([name, date, result, detail], i) => (
           <article key={name}>
+            <Landmark i={i} />
             <small>{date}</small>
             <h3>{name}</h3>
-            <em>{result}</em>
+            <em className="result">{result}</em>
             <p>{detail}</p>
           </article>
         ))}
@@ -357,12 +551,13 @@ function Story() {
   );
 }
 function About() {
+  const [secret, show] = useState(false);
   return (
     <section id="about">
       <div className="notebook">
         <div className="leaf" aria-hidden="true" />
         <div className="binding" aria-hidden="true" />
-        <div className="scraps" aria-hidden="true">
+        <div className="scraps">
           <div className="photo">
             <img
               src="/assets/hero-sketchy-strawhat.webp"
@@ -372,7 +567,22 @@ function About() {
             <em>Hariharan G V</em>
           </div>
           <Stars />
-          <Hat />
+          <button
+            className="secret-hat"
+            aria-label="Reveal a note"
+            aria-pressed={secret}
+            onClick={() => {
+              show(!secret);
+              tick("paper");
+            }}
+          >
+            <Hat />
+          </button>
+          {secret && (
+            <em className="secret-note" role="status">
+              <span lang="ja">また明日！</span>See you tomorrow!
+            </em>
+          )}
           <svg
             viewBox="0 0 260 64"
             className="flourish"
@@ -391,11 +601,12 @@ function About() {
           <h2>About me</h2>
           <p>
             I'm Hari, a third-year cybersecurity student at SRMIST Ramapuram and
-            a polyglot in the making. I build secure applications, from AI
-            systems that read number plates and find objects by voice to tools
-            that hunt real vulnerabilities. Three CVEs in, hackathons most
-            weekends, always building the next thing. Off screen: anime,
-            learning Japanese, 1150-rated chess, badminton and video editing.
+            a <mark>polyglot in the making</mark>. I build secure applications,
+            from AI systems that read number plates and find objects by voice to
+            tools that hunt real vulnerabilities. <mark>Three CVEs</mark> in,
+            hackathons most weekends, always building the next thing. Off
+            screen: anime, learning Japanese, 1150-rated chess, badminton and
+            video editing.
           </p>
           <blockquote>
             “As long as I live, there are infinite chances.”
@@ -434,8 +645,9 @@ const hobbies = [
 ];
 function Hobbies() {
   const [active, set] = useState(0);
+  const [game, play] = useState<{ i: number; origin: DOMRect } | null>(null);
   return (
-    <section className="hobbies space">
+    <section className="hobbies space" id="hobbies">
       <h2>Hobbies</h2>
       <div>
         {hobbies.map(([name, tags, copy], i) => (
@@ -443,9 +655,17 @@ function Hobbies() {
             key={name}
             aria-expanded={active === i}
             onPointerEnter={(e) => {
-              if (e.pointerType === "mouse") set(i);
+              if (!game && e.pointerType === "mouse") set(i);
             }}
-            onClick={() => set(i)}
+            aria-haspopup="dialog"
+            onClick={(e) => {
+              if (active !== i) {
+                set(i);
+                tick();
+                return;
+              }
+              play({ i, origin: e.currentTarget.getBoundingClientRect() });
+            }}
           >
             <span>00-{i + 1}</span>
             <strong>{name}</strong>
@@ -456,31 +676,127 @@ function Hobbies() {
               <small>{tags}</small>
               <Sketch i={i} />
               <p>{copy}</p>
+              <b className="play-link">
+                {
+                  [
+                    "Solve a puzzle",
+                    "Start a rally",
+                    "Scrub a cut",
+                    "Flip the panels",
+                    "Arrange a layout",
+                  ][i]
+                }{" "}
+                ↗
+              </b>
             </div>
           </button>
         ))}
       </div>
+      {game && (
+        <Sheet
+          title={hobbies[game.i][0]}
+          origin={game.origin}
+          close={() => play(null)}
+        >
+          <small>Off screen / 0{game.i + 1}</small>
+          <h2>{hobbies[game.i][0]}</h2>
+          <Suspense fallback={<p>Opening…</p>}>
+            <Playground index={game.i} />
+          </Suspense>
+        </Sheet>
+      )}
     </section>
   );
 }
 
 function Contact() {
+  const [copied, notify] = useState("");
+  const reset = useRef(0);
+  useEffect(() => () => clearTimeout(reset.current), []);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(email);
+      notify("Copied");
+      tick();
+    } catch {
+      const selection = getSelection(),
+        range = document.createRange();
+      range.selectNodeContents(document.querySelector(".address")!.firstChild!);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      notify("Selected");
+    }
+    clearTimeout(reset.current);
+    reset.current = window.setTimeout(() => notify(""), 1800);
+  }
   return (
     <footer id="contact">
       <h2>Get in touch</h2>
       <div>
-        <a href={"mailto:" + email}>
-          {email} <Arrow />
-        </a>
-        <a href="https://github.com/Harih2007">
+        <span className="mail-line">
+          <svg
+            className="airmail"
+            viewBox="0 0 300 82"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path
+              d="M290 56 C240 54 210 -9 163 17 S166 68 169 36 S104 22 46 58"
+              strokeDasharray="4 6"
+            />
+            <g>
+              <path d="M4 75L40 39L42 54L57 59Z" fill="var(--paper)" />
+              <path d="M4 75L42 54L30 59L40 39" />
+            </g>
+          </svg>
+          <a className="address" href={"mailto:" + email}>
+            {email} <Arrow />
+          </a>
+          <button
+            className="copy-mail"
+            onClick={copy}
+            aria-label="Copy email address"
+            title="Copy email address"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              {copied === "Copied" ? (
+                <path d="M4 12L10 18L21 5" />
+              ) : (
+                <path d="M9 9H21V21H9ZM15 6V3H3V15H6" />
+              )}
+            </svg>
+            <span role="status">{copied}</span>
+          </button>
+        </span>
+        <a
+          onPointerMove={magnet}
+          onPointerLeave={release}
+          href="https://github.com/Harih2007"
+        >
           GitHub <Arrow />
         </a>
-        <a href="https://www.linkedin.com/in/hariharan-g-v/">
+        <a
+          onPointerMove={magnet}
+          onPointerLeave={release}
+          href="https://www.linkedin.com/in/hariharan-g-v/"
+        >
           LinkedIn <Arrow />
         </a>
         <Resume />
       </div>
-      <a className="end" href="#home" aria-label="Back to top">
+      <a className="end" onClick={launch} href="#home" aria-label="Back to top">
         <Word />
         <Hat />
       </a>
@@ -498,7 +814,8 @@ function useScrollArt() {
     const planets = Array.from(orbit.querySelectorAll<HTMLElement>(".planet"));
     const entries = Array.from(road.querySelectorAll("article"));
     const ink = road.querySelector<SVGPathElement>(".ink")!,
-      lead = road.querySelector("circle")!,
+      lead = road.querySelector<SVGGElement>(".traveler")!,
+      steps = road.querySelector<SVGPathElement>(".prints path")!,
       first = road.querySelector("path")!;
     let length = 0,
       size = 0,
@@ -506,6 +823,10 @@ function useScrollArt() {
       skillsHeight = 0,
       roadTop = 0,
       roadHeight = 0;
+    let stride = 0,
+      prevCount = -1;
+    let marks: string[] = [];
+    let pause = 0;
     function measure() {
       const a = skills.getBoundingClientRect(),
         b = road.getBoundingClientRect();
@@ -518,8 +839,8 @@ function useScrollArt() {
       const width = svg.clientWidth,
         height = svg.clientHeight,
         unit = height / 4;
-      const x1 = width * 0.125,
-        x2 = width * 0.875;
+      const x1 = Math.max(10, width * 0.125),
+        x2 = width - x1;
       const path =
         "M" +
         x1 +
@@ -534,6 +855,37 @@ function useScrollArt() {
       first.setAttribute("d", path);
       ink.setAttribute("d", path);
       length = ink.getTotalLength();
+      stride = width < 100 ? 0.57 : width < 180 ? 0.8 : 1.04;
+      const n = Math.floor(length / (width < 100 ? 13 : 19));
+      marks = Array.from({ length: n }, (_, i) => {
+        const distance = ((i + 0.46) / n) * length,
+          p = ink.getPointAtLength(distance),
+          next = ink.getPointAtLength(distance + 1);
+        const angle = Math.atan2(next.y - p.y, next.x - p.x),
+          dx = Math.cos(angle),
+          dy = Math.sin(angle);
+        const side = (i % 2 ? 1 : -1) * stride * 4.2;
+        const x = p.x + side * dy,
+          y = p.y - side * dx;
+        return (
+          "M" +
+          x.toFixed(1) +
+          " " +
+          y.toFixed(1) +
+          "a" +
+          4 * stride +
+          " " +
+          2.3 * stride +
+          " " +
+          ((angle * 180) / Math.PI).toFixed(1) +
+          " 1 0 " +
+          (dx * 0.07).toFixed(3) +
+          " " +
+          (dy * 0.07).toFixed(3) +
+          "Z"
+        );
+      });
+      prevCount = -1;
     }
     const observer = new IntersectionObserver(
       (items) => {
@@ -619,9 +971,30 @@ function useScrollArt() {
           ? 1
           : clamp((((h * 0.61 - b.top) / b.height) * 5 - 0.5) / 4);
         const point = ink.getPointAtLength(length * progress);
+        const count = Math.round(marks.length * progress);
+        if (count !== prevCount) {
+          steps.setAttribute("d", marks.slice(0, count).join(" "));
+          prevCount = count;
+          lead.classList.add("walking");
+          clearTimeout(pause);
+          pause = window.setTimeout(
+            () => lead.classList.remove("walking"),
+            190,
+          );
+        }
         lead.setAttribute(
           "transform",
-          "translate(" + point.x + " " + point.y + ")",
+          "translate(" +
+            point.x +
+            " " +
+            point.y +
+            ") scale(" +
+            ((progress > 0.25 && progress < 0.5) || progress > 0.75
+              ? -stride
+              : stride) +
+            " " +
+            stride +
+            ")",
         );
         ink.style.strokeDashoffset = String(1 - progress);
         entries.forEach((node, i) =>
@@ -649,6 +1022,7 @@ function useScrollArt() {
     window.addEventListener("resize", resize);
     reduced.addEventListener("change", sync);
     return () => {
+      clearTimeout(pause);
       observer.disconnect();
       resizeObserver.disconnect();
       cancelAnimationFrame(frame);
@@ -660,10 +1034,12 @@ function useScrollArt() {
 }
 export default function Page() {
   useNavigation();
+  useStudio();
   useScrollArt();
   return (
     <>
       <Header />
+      <Progress />
       <main>
         <Hero />
         <Work />

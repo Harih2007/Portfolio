@@ -47,8 +47,10 @@ function flex(path: SVGPathElement, amount: number) {
     path.dataset.velocity = String(
       t > 0.8 ? 0 : decay * 14 * (-delta * sin + b * cos) - 10 * (x - amount),
     );
+    const pull = Number(path.dataset.pull || 0);
     const point = (px: number, py: number) => [
       px +
+        pull * x * (1 - py / 300) +
         (center - px) * 0.065 * x * (1 - py / 300) +
         x * (Math.cos(py / 100) * 9 + 3),
       py - x * 26 * (1 - py / 300),
@@ -106,8 +108,21 @@ export function Word({ interactive = false }) {
           fill="currentColor"
           d={d}
           onPointerEnter={(e) => {
-            if (interactive && e.pointerType === "mouse")
+            if (interactive && e.pointerType === "mouse") {
+              const rect = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.dataset.pull = String(
+                ((e.clientX - rect.left) / rect.width - 0.5) * 38,
+              );
               flex(e.currentTarget, 1);
+            }
+          }}
+          onPointerMove={(e) => {
+            if (!interactive || e.pointerType !== "mouse") return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width - 0.5) * 38;
+            if (Math.abs(x - Number(e.currentTarget.dataset.pull)) < 3) return;
+            e.currentTarget.dataset.pull = String(x);
+            flex(e.currentTarget, 1);
           }}
           onPointerLeave={(e) => {
             if (interactive) flex(e.currentTarget, 0);
@@ -115,6 +130,10 @@ export function Word({ interactive = false }) {
           onPointerDown={(e) => {
             if (interactive && e.pointerType !== "mouse") {
               const node = e.currentTarget;
+              const rect = node.getBoundingClientRect();
+              node.dataset.pull = String(
+                ((e.clientX - rect.left) / rect.width - 0.5) * 38,
+              );
               flex(node, 1);
               setTimeout(() => flex(node, 0), 240);
             }

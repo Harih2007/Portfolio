@@ -80,6 +80,21 @@ function Terra() {
       />
       <Scanner x={53} y={72} w={146} h={130} />
       <Trail d="M201 145 C268 149 225 252 307 248S357 121 436 130" />
+      {[
+        [393, 177],
+        [490, 190],
+        [411, 101],
+        [514, 123],
+      ].map(([x, y], i) => (
+        <g key={x} transform={"translate(" + x + " " + y + ")"}>
+          <g
+            className="colony"
+            style={{ animationDelay: 0.6 + i * 0.21 + "s" }}
+          >
+            <path d="M-7 6Q-13 -8 11 -10Q13 9 -7 6L4 -4" fill="var(--paper)" />
+          </g>
+        </g>
+      ))}
       <circle cx="463" cy="158" r="39" className="beacon" />
       <circle cx="463" cy="158" r="12" fill="currentColor" />
       <path d="M463 154Q404 84 463 75Q522 84 463 154Z" fill="var(--paper)" />
@@ -108,11 +123,14 @@ function Road() {
         fill="var(--paper)"
       />
       <Trail d="M203 187L387 208" />
-      <g fill="var(--paper)">
-        <path d="M369 177L389 129H491L511 177V223H369ZM370 176H510M381 191H401M481 191H500M386 224V234H398V224M485 224V234H497V224" />
-        <rect x="413" y="194" width="54" height="21" rx="3" />
+      <g className="traffic">
+        <g fill="var(--paper)">
+          <path d="M369 177L389 129H491L511 177V223H369ZM370 176H510M381 191H401M481 191H500M386 224V234H398V224M485 224V234H497V224" />
+          <rect x="413" y="194" width="54" height="21" rx="3" />
+        </g>
+        <path d="M422 201V208M431 201V208M443 201V208M448 201V208M457 201V208" />
       </g>
-      <path d="M422 201V208M431 201V208M443 201V208M448 201V208M457 201V208" />
+      <path className="beam" d="M409 212H471" strokeWidth="5" />
       <Scanner x={342} y={104} w={197} h={148} />
       <Label x={133} y={274} step={1}>
         Road camera
@@ -134,11 +152,13 @@ function Seal() {
         d="M-50 78Q41 33 103 78T249 78T395 78T541 78T687 78M-50 95Q41 50 103 95T249 95T395 95T541 95T687 95M30 338Q78 300 54 257M78 338Q81 318 113 301M547 337Q510 303 559 255"
       />
       <Trail d="M81 225Q215 109 281 182T455 149" />
-      <g className="swim" fill="var(--paper)">
-        <path d="M496 154Q437 91 391 147L362 122L367 184L391 162Q450 211 496 154ZM420 129L436 115L452 131M457 136Q440 155 458 175" />
-        <circle cx="474" cy="151" r="3" fill="currentColor" />
+      <g className="tracking">
+        <g className="swim" fill="var(--paper)">
+          <path d="M496 154Q437 91 391 147L362 122L367 184L391 162Q450 211 496 154ZM420 129L436 115L452 131M457 136Q440 155 458 175" />
+          <circle cx="474" cy="151" r="3" fill="currentColor" />
+        </g>
+        <Scanner x={337} y={98} w={188} h={118} />
       </g>
-      <Scanner x={337} y={98} w={188} h={118} />
       <circle cx="80" cy="225" r="7" fill="currentColor" />
       <Label x={117} y={263} step={1}>
         Video frame
@@ -165,7 +185,11 @@ function Faber() {
       />
       <path d="M183 94H417M198 80H199M211 80H212M224 80H225" />
       <rect x="232" y="131" width="127" height="97" className="ghost" />
-      <path d="M232 228L286 169L310 192L332 168L359 202" />
+      <path
+        className="design-stroke"
+        pathLength="1"
+        d="M232 228L286 169L310 192L332 168L359 202"
+      />
       <circle cx="258" cy="155" r="9" />
       <Scanner x={224} y={123} w={143} h={113} />
       <Trail d="M55 181Q96 107 209 137M395 226Q467 262 540 177" />
@@ -221,6 +245,9 @@ function Reclaim() {
         fill="var(--paper)"
       />
       <Trail d="M203 196H253V145H312V214H411" />
+      <g className="parcel">
+        <path d="M-12 -10H12V10H-12ZM0 -10V-3" fill="var(--paper)" />
+      </g>
       <path
         d="M421 150H539V237H421ZM408 151L427 100H533L552 151Q539 173 524 151Q509 173 495 151Q480 173 465 151Q451 173 437 151Q423 173 408 151ZM440 237V189H473V237M490 188H522V210H490Z"
         fill="var(--paper)"
@@ -253,7 +280,14 @@ function Mantis() {
       <circle cx="92" cy="402" r="30" className="beacon" />
       <g transform="translate(92 402)">
         <circle r="37" />
-        <path d="M-20 -4V5M-10 -12V14M0 -21V19M10 -13V13M20 -5V5" />
+        {[5, 13, 21, 13, 5].map((h, i) => (
+          <path
+            key={i}
+            className="voice-bar"
+            style={{ animationDelay: i * -0.13 + "s" }}
+            d={"M" + (i - 2) * 10 + " " + -h + "v" + h * 2}
+          />
+        ))}
       </g>
       <Label x={150} y={492} step={1}>
         Find my bag
@@ -272,6 +306,7 @@ export function Explanation({ i }: { i: number }) {
   const Scene = scenes[i];
   return (
     <span className="explain" aria-hidden="true">
+      <i className="paper-fold" />
       <svg
         viewBox={i === 6 ? "0 0 300 538" : "0 0 600 338"}
         fill="none"

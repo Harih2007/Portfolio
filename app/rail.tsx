@@ -34,15 +34,20 @@ function Landscape() {
       strokeLinejoin="round"
       className="scenery"
     >
-      {[246, 567, 1136, 1487].map((x, i) => (
-        <g key={x} transform={"translate(" + x + " " + (i % 2 ? 48 : 76) + ")"}>
-          <path
-            d="M-55 0Q-51 -9 -38 -8Q-16 -32 4 -8Q19 -14 26 -7Q42 -8 55 0ZM-66 7H12M21 7H47"
-            fill="var(--paper)"
-          />
-          <path d="M-121 9Q-112 9 -108 16Q-102 10 -96 11M-90 -14Q-80 -11 -78 -5Q-73 -10 -66 -10" />
-        </g>
-      ))}
+      <g className="cirrus">
+        {[246, 567, 1136, 1487].map((x, i) => (
+          <g
+            key={x}
+            transform={"translate(" + x + " " + (i % 2 ? 48 : 76) + ")"}
+          >
+            <path
+              d="M-55 0Q-51 -9 -38 -8Q-16 -32 4 -8Q19 -14 26 -7Q42 -8 55 0ZM-66 7H12M21 7H47"
+              fill="var(--paper)"
+            />
+            <path d="M-121 9Q-112 9 -108 16Q-102 10 -96 11M-90 -14Q-80 -11 -78 -5Q-73 -10 -66 -10" />
+          </g>
+        ))}
+      </g>{" "}
       <path
         d="M-320 226L-80 120L0 170L110 64L215 156L266 132L386 218L645 95L758 160L903 45L1032 150L1106 113L1204 177L1321 70L1450 166L1620 66L1620 300H-320Z"
         fill="var(--soft)"
@@ -53,43 +58,47 @@ function Landscape() {
         d="M-300 247Q-70 151 113 207T522 187T895 202T1314 164T1695 197M-270 229Q-17 179 310 222T715 199T1125 200T1650 134"
         fill="var(--paper)"
       />
-      {[15, 123, 622, 855, 1039, 1311, 1506].map((x, i) => (
-        <g
-          key={x}
-          transform={
-            "translate(" +
-            x +
-            " " +
-            (i % 2 ? 216 : 199) +
-            ") scale(" +
-            (i % 2 ? 0.73 : 1) +
-            ")"
-          }
-          strokeWidth="2"
-        >
+      <g className="village">
+        {[15, 123, 622, 855, 1039, 1311, 1506, 1730].map((x, i) => (
+          <g
+            key={x}
+            transform={
+              "translate(" +
+              x +
+              " " +
+              (i % 2 ? 216 : 199) +
+              ") scale(" +
+              (i % 2 ? 0.73 : 1) +
+              ")"
+            }
+            strokeWidth="2"
+          >
+            <path
+              d="M0 80V17L40 -10L83 17V80ZM83 17H159V80H83ZM-9 17L40 -21H120L166 17H155L116 -13H40L0 17Z"
+              fill="var(--paper)"
+            />
+            <path
+              d="M20 80V47H49V80M32 6H46V21H32ZM97 41H112V56H97ZM130 41H145V56H130ZM11 30H76M4 36H76"
+              fill="var(--muted)"
+            />
+          </g>
+        ))}
+      </g>
+      <g className="pines">
+        {[
+          -98, 57, 78, 240, 424, 433, 701, 899, 943, 976, 1186, 1206, 1334,
+          1352, 1430, 1550, 1643, 1674, 1800, 1988, 2011,
+        ].map((x, i) => (
           <path
-            d="M0 80V17L40 -10L83 17V80ZM83 17H159V80H83ZM-9 17L40 -21H120L166 17H155L116 -13H40L0 17Z"
-            fill="var(--paper)"
+            key={x}
+            transform={
+              "translate(" + x + " 300) scale(" + (0.65 + (i % 3) * 0.17) + ")"
+            }
+            d="M0 0V-43M-27 -17L-11 -47L-22 -44L-8 -70L-16 -66L0 -106L16 -66L8 -70L22 -44L11 -47L27 -17Z"
+            fill="#82a79a"
           />
-          <path
-            d="M20 80V47H49V80M32 6H46V21H32ZM97 41H112V56H97ZM130 41H145V56H130ZM11 30H76M4 36H76"
-            fill="var(--muted)"
-          />
-        </g>
-      ))}
-      {[
-        -98, 57, 78, 240, 424, 433, 701, 899, 943, 976, 1186, 1206, 1334, 1352,
-        1430,
-      ].map((x, i) => (
-        <path
-          key={x}
-          transform={
-            "translate(" + x + " 300) scale(" + (0.65 + (i % 3) * 0.17) + ")"
-          }
-          d="M0 0V-43M-27 -17L-11 -47L-22 -44L-8 -70L-16 -66L0 -106L16 -66L8 -70L22 -44L11 -47L27 -17Z"
-          fill="#82a79a"
-        />
-      ))}
+        ))}
+      </g>
       <rect
         className="shadow-fall"
         x="-320"
@@ -100,6 +109,32 @@ function Landscape() {
         opacity="0"
         clipPath="url(#mountain-mask)"
       />
+      <g
+        className="crossing"
+        transform="translate(914 300)"
+        stroke="#34323b"
+        strokeWidth="2"
+      >
+        <path d="M-6 0V-92H6V0Z" fill="#f8e8bc" />
+        <path d="M-20 -119L20 -89M-20 -89L20 -119" strokeWidth="9" />
+        <path
+          d="M-20 -119L20 -89M-20 -89L20 -119"
+          stroke="#fff8ec"
+          strokeWidth="5"
+        />
+        <g transform="translate(0 -48)">
+          <g className="barrier">
+            <path d="M0 0H-101" stroke="#f9e8c7" strokeWidth="10" />
+            <path
+              d="M0 0H-101"
+              stroke="#c65538"
+              strokeWidth="9"
+              strokeDasharray="12 13"
+            />
+          </g>
+          <circle r="8" fill="#c65538" />
+        </g>
+      </g>
       <path d="M-230 295H1640M-230 291H1640" strokeDasharray="18 6 54 14" />
     </g>
   );
@@ -108,6 +143,20 @@ function Sky() {
   return (
     <>
       <defs>
+        <pattern
+          id="blueprint-grid"
+          width="20"
+          height="20"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M20 0H0V20"
+            stroke="#d4f4ff"
+            opacity=".48"
+            strokeWidth=".9"
+            fill="none"
+          />
+        </pattern>
         <linearGradient id="day" x2="0" y2="1">
           <stop stopColor="#accfe4" />
           <stop offset=".86" stopColor="#fff4d8" />
@@ -170,7 +219,30 @@ function Sky() {
             />
           ))}
         </g>
+        <g className="flock" stroke="#354454" strokeWidth="2.4" fill="none">
+          {[0, 1, 2].map((i) => (
+            <g
+              key={i}
+              transform={
+                "translate(" + i * 36 + " " + (i === 1 ? -18 : i * 7) + ")"
+              }
+            >
+              <path
+                className="wings"
+                style={{ animationDelay: i * -0.25 + "s" }}
+                d="M-16 -7Q-4 -6 0 1Q3 -6 16 -7"
+              />
+            </g>
+          ))}
+        </g>
         <g className="starlight" opacity="0" fill="white">
+          <path
+            className="meteor"
+            stroke="white"
+            strokeWidth="2"
+            d="M953 13L892 48"
+          />
+          <circle cx="464" cy="57" r="92" fill="url(#sunlight)" opacity=".34" />
           {Array.from({ length: 66 }, (_, i) => (
             <g
               key={i}
@@ -216,6 +288,70 @@ const Train = memo(function Train() {
       <g clipPath="url(#sky-mask)">
         <Sky />
         <Landscape />
+        {stops.map(([name], i) => (
+          <g
+            key={name}
+            className={"platform" + i}
+            opacity={i ? 0 : 1}
+            transform={"translate(" + [1140, 1153, 162, 147][i] + " 160)"}
+          >
+            <path d="M-69 136V24M69 136V24" strokeWidth="6" stroke="#4f5655" />
+            <rect
+              x="-119"
+              y="-30"
+              width="238"
+              height="64"
+              rx="6"
+              fill="#fff8e7"
+              stroke="#2e4551"
+            />
+            <path d="M-111 24H111" stroke="#cb653d" strokeWidth="5" />
+            <text
+              stroke="none"
+              fill="#1f3542"
+              fontSize={i === 2 ? 17 : 23}
+              fontWeight="700"
+              fontFamily="var(--display)"
+              textAnchor="middle"
+              y={i === 2 ? -9 : 7}
+            >
+              {i === 2 ? "Algorand" : name}
+              {i === 2 && (
+                <tspan x="0" dy="21">
+                  Blockchain Club
+                </tspan>
+              )}
+            </text>
+          </g>
+        ))}
+        <g
+          className="blueprint"
+          opacity="0"
+          fill="none"
+          stroke="#e0faff"
+          strokeWidth="1.6"
+        >
+          <rect
+            y="-125"
+            width="1320"
+            height="425"
+            fill="#195783"
+            stroke="none"
+          />
+          <rect
+            y="-125"
+            width="1320"
+            height="425"
+            fill="url(#blueprint-grid)"
+            stroke="none"
+          />
+          <path
+            d="M40 84H1280M40 180H1280M40 281H1280M225 7V293M825 7V293M217 91L232 77M819 91L833 77"
+            strokeDasharray="9 3"
+          />
+          <circle cx="825" cy="180" r="58" />
+          <circle cx="825" cy="180" r="68" strokeDasharray="6 7" />
+        </g>
       </g>
       <g strokeLinecap="butt">
         <path d="M0 302H1320M0 310H1320" strokeWidth="4" />
@@ -262,9 +398,21 @@ const Train = memo(function Train() {
             d="M601 144V176M476 151V119M462 120H490M465 121L460 134H493L486 121"
             strokeWidth="3"
           />
-          <g className="smoke" fill="none" strokeWidth="2.6">
-            <path d="M546 55Q565 27 522 27Q511 13 488 22Q467 3 440 23Q415 10 393 26Q363 9 324 29" />
-            <path d="M515 56Q502 43 481 46Q450 37 425 47Q396 37 376 45M290 38L312 33" />
+          <g
+            className="smoke"
+            transform="translate(535 64)"
+            fill="#fffaf1"
+            strokeWidth="1.6"
+            stroke="#6f797d"
+          >
+            {[0, 1, 2, 3].map((i) => (
+              <path
+                className="steam"
+                key={i}
+                style={{ animationDelay: -i * 0.65 + "s" }}
+                d="M-19 3Q-28 -9 -14 -11Q-2 -25 8 -13Q24 -15 22 0Q22 11 5 9Q-6 17 -19 3Z"
+              />
+            ))}
           </g>
         </g>
         <path
@@ -322,6 +470,18 @@ const Train = memo(function Train() {
             />
           ))}
         </g>
+        <g className="windows" stroke="none" opacity="0" fill="#ffd888">
+          {Array.from({ length: 12 }, (_, i) => (
+            <rect
+              key={i}
+              x={17 + i * 32}
+              y="222"
+              width="23"
+              height="13"
+              rx="3.5"
+            />
+          ))}
+        </g>
         <g className="streamline">
           <path
             d="M461 184Q507 187 546 215L578 237Q538 232 513 217Z"
@@ -347,7 +507,8 @@ function trainPainter(svg: SVGSVGElement) {
     .querySelectorAll("[class]")
     .forEach((el) => parts.set("." + el.getAttribute("class"), el));
   const bogies = svg.querySelectorAll<SVGGElement>(".bogie");
-  const spokes = svg.querySelectorAll(".spokes");
+  const spokes = svg.querySelectorAll(".drivers .spokes");
+  const axles = svg.querySelectorAll(".bogie .spokes");
   // The mask and most of the sky remain stationary for many frames.
   const transforms = new Map<string, string>();
   const opacities = new Map<string, number>();
@@ -401,10 +562,49 @@ function trainPainter(svg: SVGSVGElement) {
       ".carriage",
       "translate(" + x + " 300) scale(" + zoom + ") translate(0 -300)",
     );
-    set(".scenery", "translate(" + -69 * value + " 0)");
+    // Each layer travels a different distance relative to the mountain range.
+    set(".scenery", "translate(" + -48 * value + " 0)");
+    set(".cirrus", "translate(" + 27 * value + " " + (compact ? -63 : 0) + ")");
+    set(".village", "translate(" + -70 * value + " 0)");
+    set(".pines", "translate(" + -167 * value + " 0)");
+    set(
+      ".crossing",
+      "translate(" + ((compact ? 1002 : 914) - 215 * value) + " 300)",
+    );
+    set(
+      ".barrier",
+      "rotate(" +
+        78 * (1 - clamp((value - 0.04) * 2.7) + clamp((value - 2.47) * 2.6)) +
+        ")",
+    );
+    set(
+      ".flock",
+      "translate(" + (735 + value * 310) + " " + (compact ? -54 : 53) + ")",
+    );
+    fade(".flock", 1 - dusk);
+    fade(".blueprint", Math.sin(t * Math.PI) ** 2 * 0.91);
+    fade(".windows", clamp((value - 1.43) * 1.24));
+    for (let i = 0; i < 4; i++) {
+      const u = value - i;
+      const alpha = clamp(1 - Math.abs(u) * 2.7);
+      fade(".platform" + i, alpha);
+      if (alpha > 0)
+        set(
+          ".platform" + i,
+          "translate(" +
+            ([1140, 1153, 162, 147][i] - u * 230) +
+            " " +
+            (compact ? 90 : 152) +
+            ")",
+        );
+    }
+
     parts
       .get(".sleepers")!
       .setAttribute("stroke-dashoffset", String(value * 170));
+    const rotation =
+      "rotate(" + ((x - 32 + value * 170) * 180) / (17 * zoom * Math.PI) + ")";
+    axles.forEach((el) => el.setAttribute("transform", rotation));
     if (t === lastMorph && t === 1) return;
     lastMorph = t;
     set(".fittings", "translate(0 180) scale(1 " + old + ") translate(0 -180)");
@@ -429,7 +629,7 @@ function trainPainter(svg: SVGSVGElement) {
     fade(".express-details", modern);
     set(".express-details", "translate(0 " + -9 * (1 - modern) + ")");
     fade(".streamline", clamp((t - 0.65) / 0.35));
-    const angle = value * 690;
+    const angle = ((x - 32 + value * 170) * 180) / (38 * zoom * Math.PI);
     if (t < 0.5) {
       spokes.forEach((el) =>
         el.setAttribute("transform", "rotate(" + angle + ")"),
