@@ -1224,3 +1224,27 @@ header.away:not(:focus-within) .level {
     opacity: 1;
   }
 }
+.mixer .level {
+  flex-direction: column;
+  gap: 10px;
+  width: min(230px, 90vw);
+  min-width: 0;
+}
+.level label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.level button {
+  width: 100%;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 14px;
+  font: 600 15px var(--display);
+}
+@media (max-width: 390px) {
+  .mixer .level {
+    right: -126px;
+  }
+}

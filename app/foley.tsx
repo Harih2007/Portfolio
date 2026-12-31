@@ -12,188 +12,189 @@ type Effect =
   | "hit"
   | "switch"
   | "hover"
-  | "flight";
-let ctx: AudioContext | undefined, bus: GainNode, noise: AudioBuffer;
+  | "flight"
+  | "preview";
+
+let ctx: AudioContext | undefined, bus: GainNode | undefined;
 let enabled = false,
-  last = 0;
+  last = 0,
+  gain = 0.78;
 const played = new Map<Effect, number>();
-function setup() {
-  const audio = new AudioContext();
-  const compressor = audio.createDynamicsCompressor();
-  compressor.threshold.value = -14;
-  compressor.ratio.value = 5;
-  compressor.attack.value = 0.002;
-  compressor.release.value = 0.14;
-  bus = audio.createGain();
-  bus.connect(compressor).connect(audio.destination);
-  noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
-  const data = noise.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  return audio;
+const media = new Map<Effect, HTMLAudioElement>();
+const buffers = new Map<Effect, AudioBuffer>();
+const voices = new Set<AudioBufferSourceNode>();
+const url = (kind: Effect) => "/foley/" + kind + ".wav";
+function element(kind: Effect) {
+  let player = media.get(kind);
+  if (!player) {
+    player = new Audio(url(kind));
+    media.set(kind, player);
+  }
+  return player;
 }
-// Reuse a single noise source buffer. Every voice has a short finite envelope.
+function prepare() {
+  try {
+    if (!ctx || ctx.state === "closed") {
+      const audio = (ctx = new AudioContext());
+      bus = audio.createGain();
+      bus.gain.value = gain;
+      bus.connect(audio.destination);
+      const kinds: Effect[] = [
+        "preview",
+        "wood",
+        "paper",
+        "pencil",
+        "stamp",
+        "whistle",
+        "rail",
+        "brake",
+        "chess",
+        "hit",
+        "switch",
+        "hover",
+        "flight",
+      ];
+      for (const kind of kinds) {
+        void fetch(url(kind))
+          .then((r) => r.arrayBuffer())
+          .then((data) => audio.decodeAudioData(data))
+          .then((buffer) => {
+            if (ctx === audio) buffers.set(kind, buffer);
+          })
+          .catch(() => {
+            /* Native playback remains available. */
+          });
+      }
+    }
+    if (ctx.state !== "running") void ctx.resume().catch(() => {});
+  } catch {
+    /* Browsers without Web Audio use the media elements directly. */
+  }
+}
+function playBuffer(kind: Effect) {
+  const buffer = buffers.get(kind);
+  if (!buffer || !ctx || ctx.state !== "running" || !bus) return false;
+  const voice = ctx.createBufferSource();
+  voice.buffer = buffer;
+  voice.connect(bus);
+  voices.add(voice);
+  voice.onended = () => {
+    voices.delete(voice);
+    voice.disconnect();
+  };
+  voice.start();
+  return true;
+}
+function stop() {
+  enabled = false;
+  for (const player of media.values()) player.pause();
+  for (const voice of voices) voice.stop();
+  voices.clear();
+  played.clear();
+}
+function playNative(kind: Effect) {
+  const player = element(kind);
+  player.volume = gain;
+  player.currentTime = 0;
+  return player.play();
+}
 export function sound(kind: Effect = "wood") {
-  if (!enabled || !ctx || document.hidden || ctx.state !== "running") return;
+  if (!enabled || document.hidden) return;
   const now = performance.now();
-  if (
-    now - (played.get(kind) ?? -1000) <
-    (kind === "hover"
-      ? 105
+  const interval =
+    kind === "hover"
+      ? 125
       : kind === "pencil"
-        ? 110
+        ? 140
         : kind === "whistle"
           ? 1100
-          : 38)
-  )
-    return;
+          : 55;
+  if (now - (played.get(kind) ?? -2000) < interval) return;
   played.set(kind, now);
   last = now;
-  const audio = ctx,
-    t = audio.currentTime;
-  function voice(
-    delay: number,
-    length: number,
-    from: number,
-    to: number,
-    level: number,
-    type: "noise" | "sine" | "triangle" = "noise",
-    attack = 0.003,
-  ) {
-    const start = t + delay,
-      end = start + length,
-      gain = audio.createGain();
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(level, start + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, end);
-    gain.connect(bus);
-    if (type === "noise") {
-      const source = audio.createBufferSource(),
-        filter = audio.createBiquadFilter();
-      source.buffer = noise;
-      filter.type = "bandpass";
-      filter.Q.value = 0.76;
-      filter.frequency.setValueAtTime(from, start);
-      filter.frequency.exponentialRampToValueAtTime(to, end);
-      source.connect(filter).connect(gain);
-      source.start(start, Math.random() * 0.18, length);
-    } else {
-      const osc = audio.createOscillator();
-      osc.type = type;
-      osc.frequency.setValueAtTime(from, start);
-      osc.frequency.exponentialRampToValueAtTime(to, end);
-      osc.connect(gain);
-      osc.start(start);
-      osc.stop(end);
-    }
-  }
-  function knock(time: number, pitch: number, size: number) {
-    voice(time, 0.115, pitch, pitch * 0.49, size, "triangle");
-    voice(time, 0.068, pitch * 6, pitch * 2, size * 0.9);
-  }
-  switch (kind) {
-    case "hover":
-      knock(0, 1130, 0.105);
-      break;
-    case "switch":
-      knock(0, 520, 0.58);
-      knock(0.085, 1060, 0.37);
-      voice(0.09, 0.37, 750, 4550, 0.34, "noise", 0.075);
-      break;
-    case "stamp":
-      voice(0, 0.2, 184, 58, 0.79, "sine");
-      voice(0.005, 0.23, 1080, 240, 0.83);
-      knock(0.08, 382, 0.27);
-      break;
-    case "pencil":
-      voice(0, 0.145, 3600, 1100, 0.31, "noise", 0.017);
-      voice(0.077, 0.087, 1900, 3800, 0.16);
-      break;
-    case "flight":
-    case "paper":
-      voice(0, 0.32, 800, 4600, 0.42, "noise", 0.045);
-      voice(0.09, 0.29, 4800, 620, 0.31, "noise", 0.04);
-      voice(0.159, 0.115, 3140, 1400, 0.24);
-      if (kind === "flight") voice(0.2, 0.53, 460, 3900, 0.26, "noise", 0.14);
-      break;
-    case "whistle":
-      for (const f of [472, 479, 705]) {
-        voice(0, 0.8, f * 0.94, f * 1.065, 0.145, "sine", 0.115);
-      }
-      voice(0, 0.78, 1030, 2760, 0.27, "noise", 0.1);
-      break;
-    case "brake":
-      voice(0, 0.58, 3250, 460, 0.33, "noise", 0.047);
-      knock(0.24, 253, 0.24);
-      break;
-    case "rail":
-      knock(0, 193, 0.28);
-      knock(0.072, 298, 0.185);
-      voice(0, 0.19, 450, 135, 0.24);
-      break;
-    case "chess":
-      knock(0, 565, 0.6);
-      knock(0.036, 336, 0.37);
-      break;
-    case "hit":
-      voice(0, 0.19, 3200, 600, 0.6);
-      voice(0, 0.127, 910, 238, 0.37, "sine");
-      break;
-    default:
-      knock(0, 665, 0.34);
-      knock(0.038, 401, 0.23);
-  }
+  if (playBuffer(kind)) return;
+  void playNative(kind).catch((error) => {
+    if (enabled && error.name !== "AbortError" && !playBuffer(kind))
+      window.dispatchEvent(new Event("hari:audio-blocked"));
+  });
 }
 
 export function SoundSwitch() {
   const [on, setOn] = useState(false),
-    [level, setLevel] = useState(70),
+    [level, setLevel] = useState(78),
     [panel, show] = useState(false),
     [error, fail] = useState(false);
-  const timer = useRef(0);
+  const timer = useRef(0),
+    attempt = useRef(0);
   function reveal() {
     show(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => show(false), 4100);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => show(false), 7000);
   }
   function volume(n: number) {
     setLevel(n);
-    if (ctx) bus.gain.setTargetAtTime(n / 100, ctx.currentTime, 0.014);
+    gain = n / 100;
+    if (ctx && bus) bus.gain.setTargetAtTime(gain, ctx.currentTime, 0.012);
+    for (const player of media.values()) player.volume = gain;
     try {
       localStorage.hariVolume = String(n);
     } catch {}
   }
-  async function change() {
-    if (enabled) {
-      enabled = false;
-      setOn(false);
-      show(false);
-      if (ctx) bus.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
+  function blocked() {
+    stop();
+    setOn(false);
+    fail(true);
+    reveal();
+  }
+  async function preview() {
+    const id = ++attempt.current;
+    fail(false);
+    reveal();
+    volume(level);
+    try {
+      // Begin real media playback synchronously inside the click, before any await.
+      const playback = playNative("preview");
+      prepare();
+      await playback;
+    } catch {
+      if (id !== attempt.current) return;
+      prepare();
+      if (!playBuffer("preview")) {
+        blocked();
+        return;
+      }
+    }
+    if (id !== attempt.current) return;
+    enabled = true;
+    setOn(true);
+    last = performance.now();
+  }
+  function change() {
+    if (!enabled) {
+      void preview();
       return;
     }
-    try {
-      ctx ??= setup();
-      if (ctx.state !== "running") await ctx.resume();
-      enabled = true;
-      fail(false);
-      setOn(true);
-      volume(level);
-      sound("switch");
-      reveal();
-    } catch {
-      fail(true);
-      reveal();
-    }
+    attempt.current++;
+    stop();
+    setOn(false);
+    show(false);
   }
   useEffect(() => {
     try {
       const v = Number(localStorage.hariVolume);
       if (v >= 1 && v <= 100) setLevel(v);
     } catch {}
+    window.addEventListener("hari:audio-blocked", blocked);
     return () => {
+      attempt.current++;
       clearTimeout(timer.current);
-      enabled = false;
+      stop();
+      window.removeEventListener("hari:audio-blocked", blocked);
       void ctx?.close();
       ctx = undefined;
+      bus = undefined;
+      media.clear();
+      buffers.clear();
     };
   }, []);
   useEffect(() => {
@@ -234,10 +235,18 @@ export function SoundSwitch() {
         sound("pencil");
       if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
     }
+    function resume() {
+      if (!document.hidden && ctx && ctx.state !== "running")
+        void ctx.resume().catch(() => {});
+    }
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", resume);
     document.addEventListener("pointerover", over, { passive: true });
     document.addEventListener("pointerdown", unlock, { passive: true });
     document.addEventListener("click", click);
     return () => {
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerdown", unlock);
       document.removeEventListener("click", click);
@@ -291,25 +300,30 @@ export function SoundSwitch() {
       {panel &&
         (error ? (
           <span className="level" role="status">
-            Audio unavailable
+            Playback blocked. Allow sound for this site and try again.
           </span>
         ) : (
           on && (
-            <label className="level" onPointerMove={reveal}>
-              Volume{" "}
-              <input
-                type="range"
-                min="1"
-                max="100"
-                value={level}
-                onChange={(e) => {
-                  reveal();
-                  volume(+e.target.value);
-                  sound();
-                }}
-              />
-              {level}%
-            </label>
+            <div className="level" onPointerMove={reveal}>
+              <label>
+                Volume{" "}
+                <input
+                  type="range"
+                  min="1"
+                  max="100"
+                  value={level}
+                  onChange={(e) => {
+                    reveal();
+                    volume(+e.target.value);
+                    sound();
+                  }}
+                />
+                {level}%
+              </label>
+              <button type="button" onClick={preview}>
+                Replay sound
+              </button>
+            </div>
           )
         ))}
     </div>
