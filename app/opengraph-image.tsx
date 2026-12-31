@@ -1,53 +1,66 @@
 import { ImageResponse } from "next/og";
-
-export const alt = "Hariharan G V — Cybersecurity Engineer & Builder";
+import { glyphs, brim, band } from "./identity";
+export const alt = "Hariharan G V — Cybersecurity • Polyglot • AI Builder";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-export default function OgImage() {
+export default function Preview() {
   return new ImageResponse(
-    (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        color: "#111",
+        background: "#fff",
+        width: "100%",
+        height: "100%",
+        padding: "46px 64px",
+        justifyContent: "space-between",
+      }}
+    >
       <div
         style={{
-          width: "100%",
-          height: "100%",
           display: "flex",
-          flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0A0A0B",
-          padding: 64,
-          fontFamily: "monospace",
+          fontSize: 26,
+          letterSpacing: 2,
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={{ color: "#8A8A93", fontSize: 24, letterSpacing: 4 }}>
-            HARIHARAN G V
-          </span>
-          <span style={{ color: "#fff", fontSize: 24, letterSpacing: 4 }}>
-            PORTFOLIO © 2026
-          </span>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            fontSize: 280,
-            fontWeight: 800,
-            color: "#F2F2F0",
-            letterSpacing: -12,
-            lineHeight: 0.9,
-          }}
-        >
-          HAR
-          <span style={{ color: "#fff" }}>I</span>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={{ color: "#F2F2F0", fontSize: 28, letterSpacing: 3 }}>
-            CYBERSECURITY • CVE HUNTER • AI BUILDER
-          </span>
-          <span style={{ color: "#8A8A93", fontSize: 24 }}>SRMIST</span>
-        </div>
+        <span>HARIHARAN G V</span>
+        <span style={{ color: "#666" }}>PORTFOLIO</span>
       </div>
-    ),
-    { ...size },
+      <svg width="1072" height="393" viewBox="0 0 1072 393">
+        <g transform="translate(0 92)" fill="#101010">
+          {glyphs.map((d) => (
+            <path d={d} key={d} fillRule="evenodd" />
+          ))}
+        </g>
+        <g
+          transform="translate(350 6) scale(1.54) rotate(9 75 44)"
+          stroke="#241c13"
+          strokeWidth="4"
+          strokeLinejoin="round"
+        >
+          <path fill="#f4c35d" d={brim} />
+          <path fill="#c95136" d={band} />
+          <path
+            fill="none"
+            d="M41 27l5-7m-1 11 10-14m-12 5 11 8m48-11 6 9M15 61l8-5m0 9 7-5m91 6 9-7m-103 13q41 13 90 0"
+            strokeWidth="2"
+          />
+        </g>
+      </svg>
+      <div
+        style={{
+          display: "flex",
+          borderTop: "2px solid #dedede",
+          paddingTop: 19,
+          fontSize: 32,
+          letterSpacing: 1,
+        }}
+      >
+        Cybersecurity • Polyglot • AI Builder
+      </div>
+    </div>,
+    size,
   );
 }

@@ -20,6 +20,15 @@ export function travel(y: number, duration = 0.48) {
         : "smooth",
     });
 }
+function remember() {
+  if (history.state?.hariY !== scrollY)
+    history.replaceState({ ...history.state, hariY: scrollY }, "");
+}
+export function bookmark(hash: string, y: number) {
+  remember();
+  if (location.hash !== hash)
+    history.pushState({ ...history.state, hariY: y }, "", hash);
+}
 function metrics(section: HTMLElement) {
   const steps = Number(section.dataset.steps);
   const start = section.getBoundingClientRect().top + scrollY;
@@ -238,14 +247,47 @@ export function useNavigation() {
       const target = document.getElementById(link.hash.slice(1));
       if (!target) return;
       event.preventDefault();
-      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
       const destinationY = target.getBoundingClientRect().top + scrollY;
+      bookmark(link.hash, destinationY);
+      if (link.classList.contains("skip-main")) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
       travel(destinationY, 1.12);
     }
     function clearGuard() {
       guard = undefined;
     }
     init();
+    const restore = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    let historyFrame = 0;
+    function revisit(e: PopStateEvent) {
+      clearGuard();
+      const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+      dialog?.querySelector<HTMLButtonElement>(".dismiss")?.click();
+      const target = document.getElementById(location.hash.slice(1));
+      const y =
+        typeof e.state?.hariY === "number"
+          ? e.state.hariY
+          : target
+            ? target.getBoundingClientRect().top + scrollY
+            : 0;
+      cancelAnimationFrame(historyFrame);
+      historyFrame = requestAnimationFrame(() => travel(y, 0.74));
+    }
+    const visit = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    if (
+      visit?.type !== "navigate" &&
+      typeof history.state?.hariY === "number"
+    ) {
+      if (engine) engine.scrollTo(history.state.hariY, { immediate: true });
+      else window.scrollTo({ top: history.state.hariY, behavior: "instant" });
+    }
+    window.addEventListener("popstate", revisit);
+    window.addEventListener("pagehide", remember);
+    window.addEventListener("scrollend", remember);
     window.addEventListener("scrollend", clearGuard);
     window.addEventListener("wheel", nativeWheel, { passive: false });
     window.addEventListener("touchstart", begin, { passive: true });
@@ -256,6 +298,11 @@ export function useNavigation() {
     window.addEventListener("keydown", key);
     window.addEventListener("scroll", update, { passive: true });
     return () => {
+      history.scrollRestoration = restore;
+      window.removeEventListener("popstate", revisit);
+      window.removeEventListener("pagehide", remember);
+      window.removeEventListener("scrollend", remember);
+      cancelAnimationFrame(historyFrame);
       sizes.disconnect();
       window.removeEventListener("wheel", nativeWheel);
       window.removeEventListener("scrollend", clearGuard);

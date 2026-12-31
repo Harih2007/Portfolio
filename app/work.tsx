@@ -1,3 +1,5 @@
+import { record } from "./events";
+import { Pal } from "./pal";
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Arrow } from "./art";
 import { Stage } from "./scroll";
@@ -65,6 +67,272 @@ const notes = [
 ];
 const repo = (i: number) =>
   "https://github.com/Harih2007/" + (i === 6 ? "MANTIS" : projects[i][0]);
+
+const flows = [
+  ["Geo-tagged photo", "Species identification", "Map & alerts"],
+  ["Traffic frame", "Plate detection", "Character checks"],
+  ["Camera frames", "Fish detection", "Track over time"],
+  ["Shared canvas", "Offline edits", "Merge changes"],
+  ["Room photo", "Depth & masks", "Redesign"],
+  ["Scrap material", "Local listings", "Find a shop"],
+  ["Voice request", "Camera detection", "Spoken directions"],
+];
+const walkthroughs = [
+  [
+    "Start with a field photo and its location.",
+    "Identify the species and look at the surrounding vegetation.",
+    "Put the sighting on the map alongside earlier reports to see where it might be spreading.",
+  ],
+  [
+    "Start with a single frame from the road camera.",
+    "Find the plate in the frame and read its characters.",
+    "Check the reading against Indian registration formats and flag unusual characters.",
+  ],
+  [
+    "Follow a fish as it swims through successive video frames.",
+    "Locate individual fish in each frame.",
+    "Link the detections to follow the same fish over time.",
+  ],
+  [
+    "Two designers work on one canvas.",
+    "One designer loses their connection and continues editing offline.",
+    "Merge the edits when the connection returns. Each designer can still undo their own changes.",
+  ],
+  [
+    "Choose a room photo and the part you want to change.",
+    "Estimate depth and isolate objects so changes can target a particular area.",
+    "Explore the new lighting, furniture or layout in the 3D workspace.",
+  ],
+  [
+    "Start with the material you want to sell.",
+    "Browse local listings for a nearby option.",
+    "Identify a shop to take the scrap to.",
+  ],
+  [
+    "Ask the app to find a bag.",
+    "Scan the scene with the phone camera. The detector runs on the device.",
+    "Listen for a spoken direction towards the bag.",
+  ],
+];
+const takeaways = [
+  [
+    "Context changes the meaning of a sighting.",
+    "Pair the species name with a location so the next sighting can be compared with it.",
+  ],
+  [
+    "A plate is only a small part of the frame.",
+    "Keep locating the plate separate from reading it. A format check can then flag a reading for review.",
+  ],
+  [
+    "Counting every detection can count one fish many times.",
+    "Link detections across frames before treating a sighting as a new individual.",
+  ],
+  [
+    "Offline edits can arrive after another designer has changed the canvas.",
+    "A shared canvas still needs a personal undo history.",
+  ],
+  [
+    "Changing an object can affect the rest of the room.",
+    "Use depth for the room’s geometry and masks to isolate the part being edited.",
+  ],
+  [
+    "A seller needs a shop that’s both relevant and nearby.",
+    "Start with the material someone has, then narrow the search to local shops.",
+  ],
+  [
+    "A visual result alone leaves the user looking at their phone.",
+    "Close the loop with a spoken direction that helps the person find the object.",
+  ],
+];
+const demos: Record<number, string> = {
+  0: "https://terra-shield.vercel.app",
+  3: "https://faber-hzp9.onrender.com",
+  5: "https://reclaim-chi-orcin.vercel.app",
+};
+const stacks = [
+  ["Typescript", "React", "Supabase", "Sql"],
+  ["Python", "Yolo", "Opencv"],
+  ["Python", "Yolo", "Opencv"],
+  ["React", "Tailwindcss", "Nodedotjs", "Docker"],
+  ["Python", "React", "Threedotjs", "Opencv"],
+  [],
+  ["Javascript", "Yolo"],
+];
+// Two layers of original line art demonstrate the input and output, separate from the product screenshot.
+const sketches = [
+  [
+    "M0 80L160 119L285 25L440 72M147 0L122 185M254 0L319 185M227 131Q181 125 178 75Q225 74 227 131ZM228 132Q216 56 273 52Q278 110 228 132Z",
+    "M224 142C134 39 292 0 277 83Q272 111 224 142ZM211 83A16 16 0 1 0 243 83A16 16 0 1 0 211 83M230 145C295 92 338 191 370 67",
+  ],
+  [
+    "M72 135L85 78L121 34H319L355 78L368 135ZM85 78H355M106 98H149V114H106ZM291 98H334V114H291ZM178 107H262V130H178ZM90 135V152H122V135M318 135V152H350V135",
+    "M159 108V92H185M255 92H281V108M159 128V144H185M255 144H281V128M176 118H263M284 92L349 40H395",
+  ],
+  [
+    "M0 30Q55 0 110 30T220 30T330 30T440 30M180 99Q225 39 303 99Q225 155 180 99L142 130V66ZM268 94h2",
+    "M11 136Q50 68 126 116M105 92L126 116L96 120M131 55H312V142H131ZM322 68H384M322 83H361",
+  ],
+  [
+    "M72 33H366V151H72ZM72 58H366M90 45H95M106 45H111M128 76H226V130H128ZM265 81L301 123H254Z",
+    "M94 89L110 136L119 115L138 109ZM259 105L266 155L278 133L302 131ZM226 75H320V140H226Z",
+  ],
+  [
+    "M22 0L130 47H324L418 0M130 47V132L22 185M324 47V132L418 185M130 132H324M170 59H240V106H170ZM205 59V106",
+    "M152 126V106Q152 99 165 99H277Q290 99 290 106V126M140 127H302V148H140ZM154 148V157M286 148V157M335 139V83M313 83L322 57H348L357 83ZM317 139H353",
+  ],
+  [
+    "M70 103L139 66L209 103L139 140ZM70 103V123L139 160L209 123V103M139 140V160M252 70H299V146H252ZM252 88H299M252 128H299M320 65H360V140H320Z",
+    "M203 67Q257 6 321 47L309 27M321 47L296 54M316 81L333 54H386L403 81ZM324 81V135H396V81M350 135V100H371V135",
+  ],
+  [
+    "M20 128H416M187 127V68Q187 58 202 58H250Q265 58 265 68V127ZM209 58V42H240V58M200 88H252V112H200ZM66 90V39H143V90ZM80 90V128M127 90V128",
+    "M171 30H280V143H171ZM315 69Q339 87 315 105M330 52Q375 86 330 122M346 38Q410 86 346 136M132 158L220 112M195 110L220 112L207 135",
+  ],
+];
+function Compare({ index }: { index: number }) {
+  const [split, move] = useState(52);
+  const [base, change] = sketches[index];
+  return (
+    <figure className="compare">
+      <figcaption>
+        Before &amp; after <small>Illustration</small>
+      </figcaption>
+      <div className="compare-art">
+        {[false, true].map((after) => (
+          <svg
+            key={String(after)}
+            viewBox="0 0 440 185"
+            aria-hidden="true"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            fill="none"
+            style={
+              after ? { clipPath: "inset(0 0 0 " + split + "%)" } : undefined
+            }
+          >
+            <path d={base} opacity={after ? 0.4 : 1} />
+            {after && <path d={change} stroke="#bf622e" strokeWidth="4" />}
+          </svg>
+        ))}
+        <i style={{ left: split + "%" }} />
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={split}
+          aria-label="Compare input and output illustrations"
+          onChange={(e) => {
+            move(+e.target.value);
+            tick("pencil");
+          }}
+        />
+      </div>
+      <div className="compare-labels">
+        <span>{flows[index][0]}</span>
+        <span>{flows[index][2]}</span>
+      </div>
+    </figure>
+  );
+}
+function Study({ index }: { index: number }) {
+  const [title, summary] = projects[index],
+    [question, problem, method, tools, outcome] = notes[index];
+  const [step, pick] = useState(0);
+  const captions = walkthroughs[index];
+  useEffect(() => {
+    record("project" + index);
+  }, [index]);
+  return (
+    <article className="case" key={title}>
+      <h2 aria-live="polite">{title}</h2>
+      <p>{summary}</p>
+      <a
+        className="full-link"
+        aria-label={"Open " + title + " screenshot at full size"}
+        href={"/assets/" + title.toLowerCase() + ".webp"}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <img
+          className="full-shot"
+          src={"/assets/" + title.toLowerCase() + ".webp"}
+          alt={title + " interface"}
+          decoding="async"
+        />
+      </a>
+      <div className="study-copy">
+        <small>Problem</small>
+        <h3>{question}</h3>
+        <p>{problem}</p>
+      </div>
+      <div className="study-copy">
+        <small>Approach</small>
+        <p>{method}</p>
+        <div className="stack">
+          {stacks[index].map((s) => (
+            <img key={s} alt={s} title={s} src={"/assets/" + s + ".svg"} />
+          ))}
+          <span>{tools}</span>
+        </div>
+      </div>
+      <div className="study-flow" data-step={step + 1}>
+        <div className={"shot show replay " + (index === 6 ? "vertical" : "")}>
+          <Explanation i={index} />
+        </div>
+        <div>
+          <small>How it works · 0{step + 1} / 03</small>
+          <ol>
+            {flows[index].map((name, j) => (
+              <li key={name}>
+                <button
+                  aria-pressed={j === step}
+                  onClick={() => {
+                    pick(j);
+                    tick();
+                  }}
+                >
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p key={step} aria-live="polite">
+            {captions[step]}
+          </p>
+        </div>
+      </div>
+      <Compare index={index} />
+      <div className="study-notes">
+        <div>
+          <small>Challenge</small>
+          <p>{takeaways[index][0]}</p>
+        </div>
+        <div>
+          <small>Takeaway</small>
+          <p>{takeaways[index][1]}</p>
+        </div>
+      </div>
+      {outcome && <em>{outcome}</em>}
+      <div className="study-links">
+        <a className="pill" href={repo(index)} target="_blank" rel="noreferrer">
+          GitHub <Arrow />
+        </a>
+        {demos[index] && (
+          <a
+            className="pill"
+            href={demos[index]}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Live demo <Arrow />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
 export function CaseStudy({
   index,
   origin,
@@ -74,53 +342,68 @@ export function CaseStudy({
   origin: DOMRect;
   close: () => void;
 }) {
-  const [title, summary] = projects[index];
-  const [question, problem, method, tools, outcome] = notes[index];
-  const [diagram, toggle] = useState(false);
+  const [current, set] = useState(index);
+  const start = useRef<[number, number] | null>(null),
+    view = useRef<HTMLDivElement>(null);
+  function turn(dir: number) {
+    set((n) => (n + dir + projects.length) % projects.length);
+    tick("paper");
+    view.current?.closest("dialog")?.scrollTo({ top: 0, behavior: "instant" });
+  }
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      if (
+        e.metaKey ||
+        e.altKey ||
+        e.ctrlKey ||
+        (e.target as Element)?.matches("input,textarea")
+      )
+        return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        turn(e.key === "ArrowLeft" ? -1 : 1);
+      }
+    };
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, []);
   return (
-    <Sheet title={title + " case study"} origin={origin} close={close}>
-      <article className="case">
-        <small>Project 0{index + 1} / 07</small>
-        <h2>{title}</h2>
-        <p>{summary}</p>
-        <div className="case-layout">
-          <div className="case-art">
-            <button
-              aria-label={diagram ? "Show screenshot" : "Play diagram"}
-              className={
-                "shot replay " +
-                (index === 6 ? "vertical " : "") +
-                (diagram ? "show" : "")
-              }
-              onClick={() => toggle(!diagram)}
-            >
-              <img
-                src={"/assets/" + title.toLowerCase() + ".webp"}
-                alt={title + " interface"}
-              />
-              {diagram && <Explanation i={index} />}
-            </button>
-            <button className="switch-art" onClick={() => toggle(!diagram)}>
-              {diagram ? "View screenshot" : "Play diagram"} ↺
-            </button>
-          </div>
-          <div>
-            <h3>{question}</h3>
-            <p>{problem}</p>
-            <p>{method}</p>
-            <small>{tools}</small>
-            {outcome && <em>{outcome}</em>}
-            <a
-              className="pill"
-              href={repo(index)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub <Arrow />
-            </a>
-          </div>
+    <Sheet
+      origin={origin}
+      title={projects[current][0] + " case study"}
+      close={close}
+    >
+      <div
+        className="study"
+        ref={view}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          start.current =
+            e.touches.length === 1 &&
+            !(e.target as Element).closest("input,.compare")
+              ? [t.clientX, t.clientY]
+              : null;
+        }}
+        onTouchEnd={(e) => {
+          if (!start.current) return;
+          const [x, y] = start.current,
+            t = e.changedTouches[0],
+            dx = t.clientX - x;
+          if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(t.clientY - y))
+            turn(dx > 0 ? -1 : 1);
+          start.current = null;
+        }}
+      >
+        <div className="study-nav">
+          <button onClick={() => turn(-1)}>Prev</button>
+          <small>0{current + 1} / 07</small>
+          <button onClick={() => turn(1)}>Next</button>
         </div>
-      </article>
+        <Study key={current} index={current} />
+        <button className="next-case" onClick={() => turn(1)}>
+          Next project · {projects[(current + 1) % 7][0]} <Arrow />
+        </button>
+      </div>
     </Sheet>
   );
 }
@@ -208,6 +491,7 @@ function Wheel({ index }: { index: number }) {
         style={{ "--turn": index } as CSSProperties}
       >
         <Dial />
+        <Pal pose="peek" />
         <i key={index} className="ratchet" aria-hidden="true" />
         {projects.map(([name], i) => {
           const distance = ((i - index + 10) % 7) - 3;

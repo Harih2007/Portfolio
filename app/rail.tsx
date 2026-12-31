@@ -1,5 +1,8 @@
 import { memo, useEffect, useRef } from "react";
 import { Stage, clamp } from "./scroll";
+import { Walker } from "./map";
+import { sound } from "./foley";
+import { useRead } from "./events";
 
 const stops = [
   ["SRMIST Ramapuram", "B.Tech CSE · Cybersecurity", "Education", "Aug 2024"],
@@ -143,20 +146,6 @@ function Sky() {
   return (
     <>
       <defs>
-        <pattern
-          id="blueprint-grid"
-          width="20"
-          height="20"
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d="M20 0H0V20"
-            stroke="#d4f4ff"
-            opacity=".48"
-            strokeWidth=".9"
-            fill="none"
-          />
-        </pattern>
         <linearGradient id="day" x2="0" y2="1">
           <stop stopColor="#accfe4" />
           <stop offset=".86" stopColor="#fff4d8" />
@@ -324,34 +313,6 @@ const Train = memo(function Train() {
             </text>
           </g>
         ))}
-        <g
-          className="blueprint"
-          opacity="0"
-          fill="none"
-          stroke="#e0faff"
-          strokeWidth="1.6"
-        >
-          <rect
-            y="-125"
-            width="1320"
-            height="425"
-            fill="#195783"
-            stroke="none"
-          />
-          <rect
-            y="-125"
-            width="1320"
-            height="425"
-            fill="url(#blueprint-grid)"
-            stroke="none"
-          />
-          <path
-            d="M40 84H1280M40 180H1280M40 281H1280M225 7V293M825 7V293M217 91L232 77M819 91L833 77"
-            strokeDasharray="9 3"
-          />
-          <circle cx="825" cy="180" r="58" />
-          <circle cx="825" cy="180" r="68" strokeDasharray="6 7" />
-        </g>
       </g>
       <g strokeLinecap="butt">
         <path d="M0 302H1320M0 310H1320" strokeWidth="4" />
@@ -362,6 +323,9 @@ const Train = memo(function Train() {
           strokeDasharray="20 16"
         />
         <path d="M0 329H1320" strokeWidth="2" />
+      </g>
+      <g className="passenger" transform="translate(780 295) scale(-1.52 1.52)">
+        <Walker />
       </g>
       <g className="carriage">
         <g className="running-gear">
@@ -551,17 +515,31 @@ function trainPainter(svg: SVGSVGElement) {
     set(".sun-orbit", "translate(" + (1030 - 881 * arc) + " " + sunY + ")");
     fade(".sun-orbit", 1 - clamp((progress - 0.685) * 7));
 
-    const f = clamp((value - 0.09) / 0.86),
+    const f = clamp((value - 0.035) / 0.93),
       t = f * f * (3 - 2 * f);
     const mix = (a: number, b: number) => a + (b - a) * t;
-    const old = 1 - clamp(t * 4),
-      modern = clamp((t - 0.18) / 0.38);
+    const old = 1 - clamp(t * 3.7),
+      modern = clamp((t - 0.16) / 0.32);
     const zoom = compact ? 1.37 : 1;
     const x = 32 + (value / 3) * (1256 - zoom * 686);
     set(
       ".carriage",
       "translate(" + x + " 300) scale(" + zoom + ") translate(0 -300)",
     );
+    const boarding = clamp(value * 3.6);
+    set(
+      ".passenger",
+      "translate(" +
+        (32 + zoom * (727 - boarding * 230)) +
+        " " +
+        (296 - 48 * boarding) +
+        ") scale(" +
+        -1.52 * zoom +
+        " " +
+        1.52 * zoom +
+        ")",
+    );
+    fade(".passenger", 1 - clamp((boarding - 0.55) * 2.3));
     // Each layer travels a different distance relative to the mountain range.
     set(".scenery", "translate(" + -48 * value + " 0)");
     set(".cirrus", "translate(" + 27 * value + " " + (compact ? -63 : 0) + ")");
@@ -582,7 +560,6 @@ function trainPainter(svg: SVGSVGElement) {
       "translate(" + (735 + value * 310) + " " + (compact ? -54 : 53) + ")",
     );
     fade(".flock", 1 - dusk);
-    fade(".blueprint", Math.sin(t * Math.PI) ** 2 * 0.91);
     fade(".windows", clamp((value - 1.43) * 1.24));
     for (let i = 0; i < 4; i++) {
       const u = value - i;
@@ -708,6 +685,7 @@ function JourneyArt() {
       target = 0,
       current = 0,
       last = 0;
+    let lastRail = 0;
     function tick(now: number) {
       const dt = Math.min(50, now - last);
       last = now;
@@ -715,6 +693,14 @@ function JourneyArt() {
       if (Math.abs(target - current) < 0.001 || reduced.matches)
         current = target;
       paint(current, compact);
+      if (
+        Math.abs(target - current) > 0.035 &&
+        now - lastRail > 178 &&
+        rail.classList.contains("in-view")
+      ) {
+        sound("rail");
+        lastRail = now;
+      }
       frame = current === target ? 0 : requestAnimationFrame(tick);
     }
     function scroll() {
@@ -750,6 +736,25 @@ function JourneyArt() {
     </div>
   );
 }
+function Arrival({ active }: { active: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useRead(ref, active === 3 ? "night" : null);
+  useEffect(() => {
+    if (!ref.current?.closest("section")?.querySelector(".rail.in-view"))
+      return;
+    sound(active === 1 ? "whistle" : "brake");
+  }, [active]);
+  return (
+    <div ref={ref} className="station" key={active} aria-live="polite">
+      <small>
+        {stops[active][2]}
+        {stops[active][3] && " · " + stops[active][3]}
+      </small>
+      <h3>{stops[active][0]}</h3>
+      <p>{stops[active][1]}</p>
+    </div>
+  );
+}
 export function Journey() {
   return (
     <Stage id="experience" count={4} title="The journey">
@@ -768,14 +773,7 @@ export function Journey() {
               </span>
             ))}
           </div>
-          <div className="station" key={active} aria-live="polite">
-            <small>
-              {stops[active][2]}
-              {stops[active][3] && " · " + stops[active][3]}
-            </small>
-            <h3>{stops[active][0]}</h3>
-            <p>{stops[active][1]}</p>
-          </div>
+          <Arrival active={active} />
         </>
       )}
     </Stage>

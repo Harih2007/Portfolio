@@ -18,6 +18,11 @@ import {
   useStudio,
   Sheet,
 } from "./studio";
+import { Collection } from "./collection";
+import { record, useRead } from "./events";
+import { Pal } from "./pal";
+import { Tilt, Timeline, Postcard } from "./paper";
+import { Voyage } from "./voyage";
 const Playground = lazy(() => import("./playground"));
 
 const email = "hariharan070620@gmail.com";
@@ -56,6 +61,7 @@ function Header() {
             </a>
           ),
         )}
+        <Tilt />
       </nav>
       <SoundSwitch />
       <button
@@ -162,10 +168,14 @@ const cves = [
 ];
 
 function Posters({ active }: { active: number }) {
-  const [flipped, set] = useState(false);
+  const [origin, open] = useState<DOMRect | null>(null);
   const deck = useRef<HTMLDivElement>(null);
+  useRead(deck, "cve" + active);
+  function expand(el: HTMLElement) {
+    open(el.getBoundingClientRect());
+    record("cve" + active);
+  }
   useEffect(() => {
-    set(false);
     if (deck.current?.closest(".in-view")) tick("stamp");
   }, [active]);
   return (
@@ -182,14 +192,21 @@ function Posters({ active }: { active: number }) {
           <path d="M1 9Q192 48 399 9" />
           <path strokeDasharray="2 5" stroke="#5b412c" d="M1 9Q192 48 399 9" />
         </svg>
+        <Pal pose="detective" />
         {cves.map(([name, id], i) => (
           <article
             key={id}
-            className={"poster" + (active === i && flipped ? " lifted" : "")}
-            onClick={() => {
-              if (active === i) {
-                set(!flipped);
-                tick("paper");
+            className="poster"
+            role="button"
+            tabIndex={active === i ? 0 : -1}
+            aria-label={"View " + name + " timeline"}
+            onClick={(e) => {
+              if (active === i) expand(e.currentTarget);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                expand(e.currentTarget);
               }
             }}
             aria-hidden={i !== active}
@@ -201,7 +218,9 @@ function Posters({ active }: { active: number }) {
             <Skull index={i} />
             <b>DEAD OR ALIVE</b>
             <h3>{name}</h3>
-            <span>✦　MARINE　✦</span>
+            <span className="autograph">
+              <i>{["✦", "⚓", "✉"][i]}</i> Hariharan G V
+            </span>
           </article>
         ))}
       </div>
@@ -212,13 +231,24 @@ function Posters({ active }: { active: number }) {
         </small>
         <h3>{cves[active][0]}</h3>
         <p>{cves[active][2]}</p>
-        <a
-          href={"https://www.vulncheck.com/advisories/" + cves[active][3]}
-          target="_blank"
-          rel="noreferrer"
-        >
-          VulnCheck <Arrow />
-        </a>
+        <div className="advisory">
+          <button onClick={(e) => expand(e.currentTarget)}>Timeline +</button>
+          <a
+            href={"https://www.vulncheck.com/advisories/" + cves[active][3]}
+            target="_blank"
+            rel="noreferrer"
+          >
+            VulnCheck <Arrow />
+          </a>
+        </div>
+        {origin && (
+          <Timeline
+            origin={origin}
+            index={active}
+            item={cves[active]}
+            close={() => open(null)}
+          />
+        )}
       </div>
     </div>
   );
@@ -400,7 +430,10 @@ function Skills() {
                 className="planet"
                 data-linked={linked.includes(i) || undefined}
                 onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse") highlight(i);
+                  if (e.pointerType === "mouse") {
+                    highlight(i);
+                    record("skill" + i);
+                  }
                 }}
                 onPointerLeave={() => highlight(-1)}
                 style={{ left: x.toFixed(3) + "%", top: y.toFixed(3) + "%" }}
@@ -409,6 +442,7 @@ function Skills() {
                   aria-label={s}
                   aria-pressed={i === picked}
                   onClick={() => {
+                    record("skill" + i);
                     pick(picked === i ? -1 : i);
                     tick();
                   }}
@@ -572,6 +606,7 @@ function About() {
             aria-label="Reveal a note"
             aria-pressed={secret}
             onClick={() => {
+              if (!secret) record("note");
               show(!secret);
               tick("paper");
             }}
@@ -648,6 +683,7 @@ function Hobbies() {
   const [game, play] = useState<{ i: number; origin: DOMRect } | null>(null);
   return (
     <section className="hobbies space" id="hobbies">
+      <Pal pose="serve" />
       <h2>Hobbies</h2>
       <div>
         {hobbies.map(([name, tags, copy], i) => (
@@ -732,6 +768,7 @@ function Contact() {
   return (
     <footer id="contact">
       <h2>Get in touch</h2>
+      <Postcard email={email} />
       <div>
         <span className="mail-line">
           <svg
@@ -975,6 +1012,7 @@ function useScrollArt() {
         if (count !== prevCount) {
           steps.setAttribute("d", marks.slice(0, count).join(" "));
           prevCount = count;
+          if (count > 0 && !reduced.matches) tick("pencil");
           lead.classList.add("walking");
           clearTimeout(pause);
           pause = window.setTimeout(
@@ -1038,8 +1076,13 @@ export default function Page() {
   useScrollArt();
   return (
     <>
+      <a className="skip-main" href="#work">
+        Skip to projects
+      </a>
       <Header />
       <Progress />
+      <Voyage />
+      <Collection />
       <main>
         <Hero />
         <Work />

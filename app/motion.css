@@ -1287,8 +1287,7 @@ html:has(dialog[open]) {
 .meteor {
   opacity: 0;
 }
-.train .windows,
-.train .blueprint {
+.train .windows {
   will-change: opacity;
 }
 

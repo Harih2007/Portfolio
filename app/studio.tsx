@@ -1,90 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { travel } from "./scroll";
+import { travel, bookmark } from "./scroll";
 
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-let context: AudioContext | undefined;
-let enabled = false;
-
-// Brief mechanical sounds generated only after explicit opt-in.
-export function tick(kind: "paper" | "wood" | "stamp" = "wood") {
-  if (!enabled || !context || context.state !== "running") return;
-  const ctx = context,
-    start = ctx.currentTime;
-  const duration = kind === "paper" ? 0.135 : kind === "stamp" ? 0.105 : 0.043;
-  const buffer = ctx.createBuffer(
-    1,
-    Math.ceil(ctx.sampleRate * duration),
-    ctx.sampleRate,
-  );
-  const samples = buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) {
-    const u = i / samples.length;
-    samples[i] =
-      (2 * Math.random() - 1) * Math.pow(1 - u, kind === "paper" ? 1 : 4);
-  }
-  const src = ctx.createBufferSource(),
-    filter = ctx.createBiquadFilter(),
-    volume = ctx.createGain();
-  src.buffer = buffer;
-  filter.type = "bandpass";
-  filter.frequency.setValueAtTime(
-    kind === "paper" ? 2700 : kind === "wood" ? 1450 : 470,
-    start,
-  );
-  filter.frequency.exponentialRampToValueAtTime(
-    kind === "paper" ? 5500 : 180,
-    start + duration,
-  );
-  volume.gain.value = kind === "paper" ? 0.065 : 0.23;
-  src.connect(filter).connect(volume).connect(ctx.destination);
-  src.start();
-}
-
-export function SoundSwitch() {
-  const [on, set] = useState(false);
-  async function change() {
-    if (enabled) {
-      enabled = false;
-      set(false);
-      return;
-    }
-    if (!window.AudioContext) return;
-    context ??= new AudioContext();
-    await context.resume();
-    enabled = true;
-    set(true);
-    tick();
-  }
-  return (
-    <button
-      className="sound"
-      onClick={change}
-      aria-pressed={on}
-      aria-label="Sound effects"
-      title={on ? "Mute sounds" : "Turn on sounds"}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        fill="none"
-        strokeWidth="1.65"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M3 9H7L12 5V19L7 15H3Z" />
-        <path
-          d={
-            on
-              ? "M16 9Q19 12 16 15M19 6Q24 12 19 18"
-              : "M16 10L21 15M21 10L16 15"
-          }
-        />
-      </svg>
-    </button>
-  );
-}
+import { sound as tick } from "./foley";
+import { record } from "./events";
+export { tick };
+export { SoundSwitch } from "./foley";
 
 export function switchTheme(button: HTMLElement) {
   const flip = () => {
@@ -236,6 +158,18 @@ export function Progress() {
   useEffect(() => {
     const root = track.current!,
       links = Array.from(root.querySelectorAll("a"));
+    let cue = 0;
+    const sounds = [
+      "paper",
+      "wood",
+      "stamp",
+      "pencil",
+      "pencil",
+      "paper",
+      "whistle",
+      "hit",
+      "flight",
+    ] as const;
     const nodes = sections.map((s) => document.getElementById(s)!);
     let stops: number[] = [],
       end = 1,
@@ -256,6 +190,8 @@ export function Progress() {
       if (index !== last) {
         links[last]?.removeAttribute("aria-current");
         links[index].setAttribute("aria-current", "location");
+        clearTimeout(cue);
+        if (last >= 0) cue = window.setTimeout(() => tick(sounds[index]), 105);
         last = index;
       }
     }
@@ -273,6 +209,7 @@ export function Progress() {
     window.addEventListener("scroll", queue, { passive: true });
     return () => {
       observer.disconnect();
+      clearTimeout(cue);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queue);
     };
@@ -375,7 +312,7 @@ export function useStudio() {
     );
     document
       .querySelectorAll(
-        "#home,#skills,.rail,.research,#hackathons,#contact,.wheel",
+        "#home,#skills,.rail,.research,#hackathons,#contact,#hobbies,.wheel",
       )
       .forEach((el) => visibility.observe(el));
     home.addEventListener("pointermove", point, { passive: true });
@@ -383,8 +320,11 @@ export function useStudio() {
     home.addEventListener("pointerleave", reset);
     let taps = 0;
     const hat = document.querySelector<SVGSVGElement>(".brand .hat")!;
+    const brand = hat.closest("a")!;
     function surprise() {
-      if (++taps % 3 !== 0 || reduced.matches) return;
+      if (++taps % 3 !== 0) return;
+      record("hat");
+      if (reduced.matches) return;
       hat.animate(
         [
           { rotate: "0deg" },
@@ -395,7 +335,7 @@ export function useStudio() {
       );
       tick("paper");
     }
-    hat.addEventListener("click", surprise);
+    brand.addEventListener("click", surprise);
     reduced.addEventListener("change", change);
     window.addEventListener("scroll", queue, { passive: true });
     draw();
@@ -407,7 +347,7 @@ export function useStudio() {
       home.removeEventListener("pointermove", point);
       home.removeEventListener("pointerdown", point);
       home.removeEventListener("pointerleave", reset);
-      hat.removeEventListener("click", surprise);
+      brand.removeEventListener("click", surprise);
       window.removeEventListener("scroll", queue);
     };
   }, []);
@@ -487,7 +427,7 @@ export function launch(e: React.MouseEvent<HTMLAnchorElement>) {
   );
   tick("paper");
   setTimeout(() => {
-    history.replaceState(null, "", "#home");
+    bookmark("#home", 0);
     travel(0, 1.35);
   }, 280);
   flight.onfinish = () => flight.cancel();

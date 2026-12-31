@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, type PointerEvent } from "react";
+import { record } from "./events";
 import { tick } from "./studio";
 
 function Chess() {
@@ -6,7 +7,8 @@ function Chess() {
   const solved = move === 14;
   function tryMove(i: number) {
     if (solved) return;
-    tick();
+    tick("chess");
+    if (i === 14) record("chess");
     set(i === 22 ? -1 : i);
   }
   return (
@@ -117,8 +119,11 @@ function Rally() {
           run(false);
           return;
         }
-        tick();
-        if (down) score(++count);
+        tick("hit");
+        if (down) {
+          score(++count);
+          if (count === 10) record("rally");
+        }
         from = to;
         to = 85 + Math.random() * 430;
         down = !down;

@@ -1,3 +1,4 @@
+import { glyphs, brim, band } from "./identity";
 export function Hat() {
   return (
     <svg
@@ -10,8 +11,8 @@ export function Hat() {
       strokeLinejoin="round"
       strokeLinecap="round"
     >
-      <path d="M30 44Q27 8 68 6Q112 2 118 44C165 54 148 80 77 82S-25 55 30 44Z" />
-      <path d="M30 34Q64 54 116 32L119 47Q81 69 29 49Z" fill="currentColor" />
+      <path d={brim} />
+      <path d={band} fill="currentColor" />
       <path
         strokeWidth="2"
         d="M41 27l5-7m-1 11 10-14m-12 5 11 8m48-11 6 9M15 61l8-5m0 9 7-5m91 6 9-7m-103 13q41 13 90 0M57 13q18-6 32-1"
@@ -19,12 +20,6 @@ export function Hat() {
     </svg>
   );
 }
-const glyphs = [
-  "M0 0H101V107H206V0H307V300H206V187H101V300H0Z",
-  "M310 300L412 0H546L648 300H542L528 250H426L412 300ZM445 180H509L477 68Z",
-  "M651 300V0H834C974 0 971 160 895 181L963 300H849L797 200H751V300ZM751 76V132H809C854 132 852 76 809 76Z",
-  "M970 0H1072V300H970Z",
-];
 
 // Spring the control points of each glyph while its baseline stays on the paper.
 function flex(path: SVGPathElement, amount: number) {
