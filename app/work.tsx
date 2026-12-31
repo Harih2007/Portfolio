@@ -6,14 +6,14 @@ import { Stage } from "./scroll";
 import { Explanation } from "./diagrams";
 import { Sheet, tick } from "./studio";
 export const projects = [
-  ["TerraShield", "Early warnings for invasive species."],
-  ["RoadVision", "Automatic number plate detection and recognition."],
-  ["Seal", "Detecting and tracking fish underwater."],
-  ["Faber", "A shared design canvas for working together."],
+  ["TerraShield", "Early warnings for invasive species.", "https://terra-shield-self.vercel.app"],
+  ["RoadVision", "Automatic number plate detection and recognition.", "https://road-vision-ten.vercel.app"],
+  ["Seal", "Detecting and tracking fish underwater.", "https://seal-sigma-sepia.vercel.app"],
+  ["Faber", "A shared design canvas for working together.", "https://faber-kohl.vercel.app"],
   ["VisionSpace", "AI interior redesign from a room photo."],
-  ["Reclaim", "Bringing local scrap shops online."],
-  ["Mantis", "My first mobile app, a voice-guided object finder."],
-];
+  ["Reclaim", "Bringing local scrap shops online.", "https://reclaim-navy-sigma.vercel.app"],
+  ["Mantis", "My first mobile app, a voice-guided object finder.", "https://mantis-blush.vercel.app"],
+] as const;
 const notes = [
   [
     "Which sightings need attention?",
@@ -144,11 +144,29 @@ const takeaways = [
     "Close the loop with a spoken direction that helps the person find the object.",
   ],
 ];
-const demos: Record<number, string> = {
-  0: "https://terra-shield.vercel.app",
-  3: "https://faber-hzp9.onrender.com",
-  5: "https://reclaim-chi-orcin.vercel.app",
-};
+function ProjectLinks({ index, compact = false }: { index: number; compact?: boolean }) {
+  const [name, , url] = projects[index];
+  return (
+    <div className={compact ? "wheel-links" : "study-links"}>
+      {url && (
+        <a className="pill" href={url} target="_blank" rel="noreferrer"
+          aria-label={"Visit site for " + name}>
+          Visit site <Arrow />
+        </a>
+      )}
+      <a className={url ? "pill source-link" : "pill"} href={repo(index)}
+        target="_blank" rel="noreferrer" aria-label={name + " on GitHub"}
+        title={name + " on GitHub"}>
+        {compact && url ? (
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
+          </svg>
+        ) : <>GitHub <Arrow /></>}
+      </a>
+    </div>
+  );
+}
 const stacks = [
   ["Typescript", "React", "Supabase", "Sql"],
   ["Python", "Yolo", "Opencv"],
@@ -315,21 +333,7 @@ function Study({ index }: { index: number }) {
         </div>
       </div>
       {outcome && <em>{outcome}</em>}
-      <div className="study-links">
-        <a className="pill" href={repo(index)} target="_blank" rel="noreferrer">
-          GitHub <Arrow />
-        </a>
-        {demos[index] && (
-          <a
-            className="pill"
-            href={demos[index]}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Live demo <Arrow />
-          </a>
-        )}
-      </div>
+      <ProjectLinks index={index} />
     </article>
   );
 }
@@ -537,7 +541,10 @@ function Wheel({ index }: { index: number }) {
                   decoding="async"
                   alt={name + " screenshot"}
                 />
-                <span className="hint">Explore +</span>
+                <span className="hint">
+                  <span className="touch-hint">How it works</span>
+                  <span className="desktop-hint">Case study</span> +
+                </span>
                 {active && <Explanation i={i} />}
               </button>
               <span className="neighbour">{name}</span>
@@ -546,21 +553,14 @@ function Wheel({ index }: { index: number }) {
         })}
       </div>
       <div className="caption" key={index} aria-live="polite">
-        <div>
-          <h3>
-            <button
-              onClick={expand}
-              aria-label={"Read case study for " + item[0]}
-            >
-              {item[0]}
-              <sup>＋</sup>
-            </button>
-          </h3>
-          <p>{item[1]}</p>
-        </div>
-        <a className="pill" target="_blank" rel="noreferrer" href={repo(index)}>
-          View <Arrow />
-        </a>
+        <h3>
+          <button onClick={expand} aria-label={"Read case study for " + item[0]}>
+            {item[0]}
+            <sup>＋</sup>
+          </button>
+        </h3>
+        <ProjectLinks index={index} compact />
+        <p>{item[1]}</p>
       </div>
       {origin && (
         <CaseStudy origin={origin} index={index} close={() => open(null)} />

@@ -16,11 +16,15 @@ type Effect =
   | "preview";
 
 let ctx: AudioContext | undefined, bus: GainNode | undefined;
+// Keep effects comfortable even when the volume slider is at its maximum.
+const outputLevel = (percent: number) => 0.3 * (percent / 100) ** 2;
+const defaultLevel = 35;
 let enabled = false,
   last = 0,
-  gain = 0.78;
+  gain = outputLevel(defaultLevel);
 const played = new Map<Effect, number>();
 const media = new Map<Effect, HTMLAudioElement>();
+const routed = new Map<HTMLAudioElement, MediaElementAudioSourceNode>();
 const buffers = new Map<Effect, AudioBuffer>();
 const voices = new Set<AudioBufferSourceNode>();
 const url = (kind: Effect) => "/foley/" + kind + ".wav";
@@ -94,8 +98,17 @@ function stop() {
 }
 async function playNative(kind: Effect) {
   const player = element(kind);
+  if (ctx && bus && !routed.has(player)) {
+    try {
+      const source = ctx.createMediaElementSource(player);
+      source.connect(bus);
+      routed.set(player, source);
+    } catch {
+      /* Fall back to the device's media volume. */
+    }
+  }
   try {
-    player.volume = gain;
+    player.volume = routed.has(player) ? 1 : gain;
   } catch {
     /* system-controlled media volume */
   }
@@ -125,7 +138,7 @@ export function sound(kind: Effect = "wood") {
 
 export function SoundSwitch() {
   const [on, setOn] = useState(false),
-    [level, setLevel] = useState(78),
+    [level, setLevel] = useState(defaultLevel),
     [panel, show] = useState(false),
     [error, fail] = useState(false);
   const timer = useRef(0),
@@ -137,11 +150,11 @@ export function SoundSwitch() {
   }
   function volume(n: number) {
     setLevel(n);
-    gain = n / 100;
+    gain = outputLevel(n);
     if (ctx && bus) bus.gain.setTargetAtTime(gain, ctx.currentTime, 0.012);
     for (const player of media.values()) {
       try {
-        player.volume = gain;
+        player.volume = routed.has(player) ? 1 : gain;
       } catch {
         /* system-controlled media volume */
       }
@@ -163,10 +176,8 @@ export function SoundSwitch() {
     reveal();
     volume(level);
     try {
-      // Begin real media playback synchronously inside the click, before any await.
-      const playback = playNative("preview");
       prepare();
-      await playback;
+      if (!playBuffer("preview")) await playNative("preview");
     } catch {
       if (id !== attempt.current) return;
       prepare();
@@ -212,6 +223,7 @@ export function SoundSwitch() {
       void ctx?.close();
       ctx = undefined;
       bus = undefined;
+      routed.clear();
       media.clear();
       buffers.clear();
     };
