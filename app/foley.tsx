@@ -301,7 +301,7 @@ export function SoundSwitch() {
       if (!target || target.closest(".mixer") || performance.now() - last < 65)
         return;
       sound(
-        target.matches(".theme")
+        target.closest(".experiment") || target.matches(".theme")
           ? "switch"
           : target.matches("a, .hobbies button")
             ? "paper"

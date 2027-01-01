@@ -6,6 +6,7 @@ import "./voyage.css";
 import "./folio.css";
 import "./finish.css";
 import "./journey.css";
+import "./sketchbook.css";
 
 const clash = localFont({
   src: [

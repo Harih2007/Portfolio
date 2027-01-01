@@ -43,6 +43,11 @@ export function Walker({ props = false }: { props?: boolean }) {
           />
           <g className="look">
             <path
+              className="hair"
+              fill="#352c29"
+              d="M-11 -34Q-16 -42 -9 -44L-12 -48L-4 -46L-1 -51L3 -47Q13 -48 13 -38L16 -36L9 -33Z"
+            />
+            <path
               d="M-11 -39Q-13 -25 -1 -24Q12 -22 12 -33L11 -39Z"
               fill="#ffddaf"
             />
@@ -228,19 +233,145 @@ const drawings = [
     <path d="M8 11L16 16M97 12L103 6M55 6V1" />
   </g>,
 ];
+function Pine({ x, y, k }: { x: number; y: number; k: number }) {
+  return (
+    <g
+      transform={"translate(" + x + " " + y + ") scale(" + k + ")"}
+      strokeWidth="1.7"
+    >
+      <path d="M0 0v-33" strokeWidth="3" />
+      <path
+        d="M0 -78L-13 -50L-7 -51L-19 -29L-12 -30L-23 -11Q0 -6 22 -11L12 -30L18 -29L7 -50L13 -49Z"
+        fill="#8eafa1"
+      />
+      <path d="M0 -54V-11M-6 -34L0 -29L8 -36M-12 -21L0 -16L12 -24" />
+    </g>
+  );
+}
+const scenes = [
+  <g key="college">
+    <path d="M-42 81V38H147V81Z" fill="var(--paper)" />
+    <path d="M-48 38L-34 21H132L153 38Z" fill="#daa584" />
+    <path d="M-38 80V42H144V80M-43 63H148M-31 25V3L-8 10L-31 14M116 21V-2L138 4L116 10" />
+    {[-30, -12, 112, 130].map((x) => (
+      <path
+        key={x}
+        transform={"translate(" + x + " 0)"}
+        fill="#94acbc"
+        d="M0 59V51Q5 43 10 51V59ZM0 79V71Q5 63 10 71V79Z"
+      />
+    ))}
+    <path d="M12 37L56 12L102 37V82H12Z" fill="var(--paper)" stroke="none" />
+    <path d="M-16 87H129M-23 91H110M-20 96H67" />
+  </g>,
+  <g key="nxt">
+    <path
+      d="M-33 76V37H14V78M93 81V29H138V77M-26 46H4V66H-26ZM101 38H130V66H101Z"
+      fill="var(--paper)"
+    />
+    <path
+      d="M-42 81H35L41 74H67L74 81H152L145 87H-36ZM-10 49L-17 55L-10 61M-3 61L3 55L-3 49"
+      fill="#93bbca"
+    />
+    <path
+      d="M109 48H124M109 55H117M-25 27V15H-6M112 18V3H129M18 63H-3M94 63H79"
+      strokeDasharray="3 4"
+    />
+    <path d="M-5 -4L-2 3L4 6L-3 8L-6 15L-9 8L-15 5L-9 3Z" fill="#ffcf71" />
+  </g>,
+  <g key="road">
+    <path d="M-41 90L23 35H87L158 90Z" fill="var(--soft)" />
+    <path d="M-26 89L28 35M143 89L85 35M-37 33H9M102 33H152" />
+    <path
+      d="M-9 85L3 74M114 74L129 85M-39 50H-16M121 48H149"
+      strokeDasharray="7 7"
+    />
+    <path d="M124 63V-4H100M127 63V-1H106" />
+    <path d="M88 -8H112V2H88ZM85 -6H88V0H82Z" fill="#8aaeba" />
+    <path
+      d="M14 53L23 27Q25 22 31 22H80Q86 22 88 27L96 53V72H14Z"
+      stroke="none"
+      fill="var(--paper)"
+    />
+    <path stroke="none" fill="#9db7c7" d="M23 46L30 27H80L88 46Z" />
+  </g>,
+  <g key="garden">
+    <path d="M-50 81Q-24 55 2 68T53 73T112 66T160 81" fill="#bad0a0" />
+    <path d="M-26 80L-12 66M-13 82L-1 71M-2 82L7 76M98 79L111 70M114 81L125 71M124 82L133 75" />
+    <g transform="translate(124 21) rotate(23)" fill="var(--paper)">
+      <path d="M-12 11H12V-11H-12ZM-13 6H-32V-6H-13ZM13 6H32V-6H13ZM-23 6V-6M23 6V-6M-4 12Q0 24 4 12M-6 -11L0 -20L6 -11" />
+      <path d="M-8 24Q0 31 8 24M-12 29Q0 39 12 29" />
+    </g>
+  </g>,
+  <g key="victory">
+    <path d="M-39 85V42H13V83M94 83V31H146V85" fill="var(--paper)" />
+    <path
+      d="M-42 42L-23 23H-6L16 42ZM90 31L106 11H132L150 31Z"
+      fill="#d3916c"
+    />
+    <path d="M-29 54H1M-29 62H1M-29 71H1M103 44H137M103 54H137M103 64H137M103 74H137" />
+    <path d="M-42 -10Q13 10 57 -6T153 -9" fill="none" />
+    {[-30, -12, 14, 72, 95, 116, 139].map((x, i) => (
+      <path
+        key={x}
+        d="M0 0L6 11L11 0Z"
+        fill={i % 2 ? "#eaba55" : "#d78565"}
+        transform={
+          "translate(" + x + " " + [-6, -2, 0, -12, -14, -13, -10][i] + ")"
+        }
+      />
+    ))}
+  </g>,
+];
 export function Landmark({ i }: { i: number }) {
   return (
     <svg
       className="landmark"
-      viewBox="0 0 110 90"
+      viewBox="-79 -45 268 163"
       aria-hidden="true"
       stroke="currentColor"
       fill="none"
-      strokeWidth="2.6"
+      strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {drawings[i]}
+      <g className="horizon" opacity=".48" strokeWidth="1.4">
+        <path d="M-69 49L-24 12L-7 31L16 13L53 42L99 -6L153 40L179 19M-36 22L-25 18L-20 25M85 9L98 4L115 11" />
+        <path d="M-61 5h14q6 -11 15 -7q12 -20 31 -2q16 -4 20 9h18M-43 11H-2M119 -19Q128 -30 138 -24Q155 -43 164 -20H179M134 -13H158" />
+      </g>
+      <g className="map-birds" strokeWidth="2">
+        <path d="M25 -23q7 -2 11 6q2 -8 10 -9M52 -28q6 0 9 5q4 -6 10 -6" />
+      </g>
+      <circle
+        cx={i % 2 ? 150 : -36}
+        cy="15"
+        r="13"
+        stroke="none"
+        fill="#edbd54"
+        opacity=".56"
+      />
+      <path
+        d="M-77 83Q28 78 172 84L102 89M-47 90H-8M102 94H144M-3 100H37M49 104H86"
+        strokeWidth="1.6"
+      />
+      {scenes[i]}
+      <Pine x={-52} y={83} k={0.87} />
+      <Pine x={-33} y={86} k={0.48} />
+      <Pine x={159} y={84} k={0.74} />
+      <g className="map-detail">{drawings[i]}</g>
+      {i === 2 && (
+        <path
+          className="plate-sweep"
+          d="M10 51H103"
+          stroke="#e37a4d"
+          strokeWidth="3"
+        />
+      )}
+      {i === 4 && (
+        <g className="victory" stroke="#d58535" strokeWidth="3.7">
+          <path d="M-19 23l-4 -6M-7 4l7 4M25 -9l-1 9M98 -11l-6 9M132 11l7 -4M155 36l6 -3" />
+        </g>
+      )}
     </svg>
   );
 }

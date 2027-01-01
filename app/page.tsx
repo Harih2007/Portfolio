@@ -30,11 +30,12 @@ import { Pal } from "./pal";
 import { Guide, desk } from "./guide";
 import { Margin } from "./pad";
 import { Timeline, Postcard } from "./paper";
-import { orbitPassage } from "./passage";
+import { orbitPassage, ribbonExit } from "./passage";
 import { Archive } from "./archive";
 import { fileLink } from "./files";
 import { Voyage } from "./voyage";
 import { Traveller } from "./traveller";
+import { Night } from "./night";
 const Playground = lazy(() => import("./playground"));
 
 const email = "hariharan070620@gmail.com";
@@ -412,6 +413,7 @@ function Skills() {
       }}
     >
       <div className="stick">
+        <Night />
         <h2>Skills</h2>
         <div
           className="orbit"
@@ -425,6 +427,26 @@ function Skills() {
               strokeDasharray=".65 .85"
               points={spiralPoints}
             />
+            <g className="star-knots" fill="currentColor">
+              {positions.slice(1).map((_, i) => {
+                const point = spiral(i + 0.5);
+                return (
+                  <path
+                    key={i}
+                    transform={
+                      "translate(" +
+                      (50 + point.x) +
+                      " " +
+                      (50 + point.y) +
+                      ") scale(" +
+                      (i % 4 === 0 ? 0.94 : 0.4) +
+                      ")"
+                    }
+                    d="M0 -1.2Q.13 -.1 1 0Q.12 .08 0 1.2Q-.07 .06 -1 0Q-.13 -.1 0 -1.2"
+                  />
+                );
+              })}
+            </g>
             {focus >= 0 && (
               <g
                 className="links"
@@ -829,7 +851,7 @@ function Hobbies() {
               play({ i, origin: e.currentTarget.getBoundingClientRect() });
             }}
           >
-            <span>00-{i + 1}</span>
+            <span>0{i + 1}</span>
             <strong>{name}</strong>
             <span className="mini">
               <Sketch i={i} />
@@ -964,6 +986,7 @@ function Contact() {
         </a>
         <Resume />
       </div>
+      <p className="farewell">Every ending is another beginning.</p>
       <a className="end" onClick={launch} href="#home" aria-label="Back to top">
         <JourneyPrint />
         <span className="home-note" aria-hidden="true">
@@ -1084,14 +1107,20 @@ function useScrollArt() {
       footprints = [""];
     }
     let ribbonVisible = true;
+    let ribbonText = true;
+    function syncRibbon() {
+      const paused =
+        reduced.matches || !ribbonVisible || !ribbonText || document.hidden;
+      if (paused === ribbon.animationsPaused()) return;
+      if (paused) ribbon.pauseAnimations();
+      else ribbon.unpauseAnimations();
+    }
     const observer = new IntersectionObserver(
       (items) => {
         for (const { isIntersecting, target } of items) {
           if (target === ribbon) {
             ribbonVisible = isIntersecting;
-            if (!isIntersecting || reduced.matches || document.hidden)
-              ribbon.pauseAnimations();
-            else ribbon.unpauseAnimations();
+            syncRibbon();
           } else if (isIntersecting) target.classList.add("visible");
         }
       },
@@ -1106,6 +1135,11 @@ function useScrollArt() {
     let orbitFrame = NaN;
     let lastProgress = -1;
     function draw(scroll: number, w: number, h: number) {
+      const textVisible = scroll < stageHeight * ribbonExit;
+      if (ribbonText !== textVisible) {
+        ribbonText = textVisible;
+        syncRibbon();
+      }
       const a = {
           top: skillsTop - scroll,
           bottom: skillsTop + skillsHeight - scroll,
@@ -1247,9 +1281,7 @@ function useScrollArt() {
     };
     function sync() {
       orbitFrame = NaN;
-      if (reduced.matches || !ribbonVisible || document.hidden)
-        ribbon.pauseAnimations();
-      else ribbon.unpauseAnimations();
+      syncRibbon();
       requestPaint();
     }
     const resizeObserver = new ResizeObserver(resize);

@@ -279,6 +279,7 @@ function Study({ index }: { index: number }) {
   const [title, summary] = projects[index],
     [question, problem, method, tools, outcome] = notes[index];
   const [step, pick] = useState(0);
+  const [interactive, showSketch] = useState(false);
   const captions = walkthroughs[index];
   useEffect(() => {
     record("project" + index);
@@ -292,20 +293,53 @@ function Study({ index }: { index: number }) {
       <h2 aria-live="polite">{title}</h2>
       <p>{summary}</p>
       <ProjectLinks index={index} />
-      <a
-        className="full-link"
-        aria-label={"Open " + title + " preview at full size"}
-        href={preview(index)}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <img
-          className="full-shot"
-          src={preview(index)}
-          alt={title + " interface preview"}
-          decoding="async"
-        />
-      </a>
+      <div className="study-mode" role="group" aria-label="Project preview">
+        <button aria-pressed={!interactive} onClick={() => showSketch(false)}>
+          Interface
+        </button>
+        <button aria-pressed={interactive} onClick={() => showSketch(true)}>
+          Try the sketch
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 30 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M8 6L24 1L28 5L13 15L4 16ZM22 3L25 6M9 7L13 14M3 20Q11 18 26 20L19 22" />
+          </svg>
+        </button>
+      </div>
+      <div className="study-preview" key={interactive ? "sketch" : "preview"}>
+        {interactive ? (
+          <Suspense
+            fallback={
+              <div className="experiment-loading" role="status">
+                Opening the sketch…
+              </div>
+            }
+          >
+            <Experiment index={index} />
+          </Suspense>
+        ) : (
+          <a
+            className="full-link"
+            aria-label={"Open " + title + " preview at full size"}
+            href={preview(index)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <img
+              className="full-shot"
+              src={preview(index)}
+              alt={title + " interface preview"}
+              decoding="async"
+            />
+          </a>
+        )}
+      </div>
       <div className="study-copy">
         <small>Problem</small>
         <h3>{question}</h3>
@@ -350,15 +384,6 @@ function Study({ index }: { index: number }) {
           </p>
         </div>
       </div>
-      <Suspense
-        fallback={
-          <div className="experiment-loading" role="status">
-            Opening the sketch…
-          </div>
-        }
-      >
-        <Experiment index={index} />
-      </Suspense>
       <div className="study-notes">
         <div>
           <small>Challenge</small>
@@ -448,39 +473,63 @@ export function CaseStudy({
     </Sheet>
   );
 }
+// One compound path per line weight. Keep the fixed rings off the rotating layer.
+const marks = ["", "", ""];
+for (let i = 0; i < 168; i++) {
+  const a = (i * 2 * Math.PI) / 168;
+  const grade = i % 24 === 0 ? 2 : i % 4 === 0 ? 1 : 0;
+  const point = (r: number) =>
+    (500 + r * Math.sin(a)).toFixed(2) +
+    " " +
+    (500 - r * Math.cos(a)).toFixed(2);
+  marks[grade] +=
+    "M" + point([480, 482, 486][grade]) + "L" + point([472, 465, 453][grade]);
+}
 const Dial = memo(function Dial() {
   return (
     <>
       <div className="dial" aria-hidden="true">
+        <svg
+          className="rims"
+          viewBox="0 0 1000 1000"
+          fill="none"
+          stroke="var(--line)"
+        >
+          <circle cx="500" cy="500" r="490" />
+          <circle cx="500" cy="500" r="485" strokeDasharray="1 5" />
+          <circle cx="500" cy="500" r="414" strokeDasharray="9 8" />
+        </svg>
         <svg className="ticks" viewBox="0 0 1000 1000">
-          {Array.from({ length: 168 }, (_, i) => (
-            <path
-              key={i}
-              transform={"rotate(" + (i * 360) / 168 + " 500 500)"}
-              d={
-                i % 24 === 0
-                  ? "M500 14V47"
-                  : i % 4 === 0
-                    ? "M500 18V35"
-                    : "M500 20V28"
-              }
-              stroke={i % 24 === 0 ? "currentColor" : "var(--muted)"}
-              strokeWidth={i % 24 === 0 ? 2.6 : 1.4}
-            />
-          ))}
+          <path
+            d={marks[0] + marks[1]}
+            stroke="var(--muted)"
+            strokeWidth={1.4}
+          />
+          <path d={marks[2]} stroke="currentColor" strokeWidth={2.6} />
           {projects.map(([name], i) => (
-            <text
-              key={name}
-              x="500"
-              y="69"
-              textAnchor="middle"
-              transform={"rotate(" + (i * 360) / 7 + " 500 500)"}
-              fill="currentColor"
-              fontSize="16"
-              fontFamily="var(--display)"
-            >
-              {name}
-            </text>
+            <g key={name}>
+              <circle
+                cx="500"
+                cy="24"
+                r="5"
+                fill="var(--paper)"
+                stroke="currentColor"
+                strokeWidth="2"
+                transform={"rotate(" + (i * 360) / 7 + " 500 500)"}
+              />
+              <text
+                key={name}
+                x="500"
+                y="69"
+                textAnchor="middle"
+                transform={"rotate(" + (i * 360) / 7 + " 500 500)"}
+                fill="currentColor"
+                fontSize="16"
+                fontFamily="var(--display)"
+              >
+                {name}
+              </text>
+            </g>
           ))}
         </svg>
       </div>
@@ -523,10 +572,6 @@ function Wheel({ index }: { index: number }) {
     if (prev.current === index) return;
     prev.current = index;
     if (!wheel.current?.classList.contains("in-view")) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      tick();
-      return;
-    }
     tick();
   }, [index]);
   function expand() {
@@ -560,7 +605,18 @@ function Wheel({ index }: { index: number }) {
             ][index]
           }
         </span>
-        <i key={index} className="ratchet" aria-hidden="true" />
+        <svg
+          key={index}
+          className="ratchet"
+          aria-hidden="true"
+          viewBox="0 0 30 42"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        >
+          <path d="M4 14a11 11 0 1 1 22 0L15 38Z" fill="var(--paper)" />
+          <circle cx="15" cy="14" r="5" fill="var(--tint)" />
+        </svg>
         {projects.map(([name], i) => {
           const distance = ((i - index + 10) % 7) - 3;
           const active = distance === 0,

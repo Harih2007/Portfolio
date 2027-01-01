@@ -73,30 +73,39 @@ export function planRoute({
   edge,
 }: Layout) {
   const pal = get(".traveller");
+  const hat = get(".end .hat");
   const wake = get(".slipstream");
   const walker = get(".route .traveler");
   const passenger = get(".train .boarding");
   const note = box(get(".scroll-note"), get("#home"));
   const title = box(get("#hobbies h2"), get("#hobbies"));
   const word = box(get(".end"), get("#contact"));
-  const small = w <= 760;
-  const s = Math.max(0.74, Math.min(1.58, w / 1020 + 0.16, h / 530));
+  const small = w <= 760 || (w <= 1050 && w / h < 0.91);
+  const s = Math.max(0.81, Math.min(1.68, w / 965 + 0.16, h / 485));
   const unit = railFrame.w / 1320;
   const zoom = w <= 720 && innerHeight > innerWidth ? 1.37 : 1;
   const walkStart = edge.start - h * 0.61,
     walkEnd = edge.end - h * 0.61;
   const tunnel = skillsTop - h * (1 - tunnelEnd);
-  const titleY = playTop + title.y + title.h * 0.04;
+  const titleY = playTop + title.y + title.h * (small ? 0.04 : 0.16);
   const panelsEnd = playTop + panelBox.y + panelBox.h;
   const pageTop = aboutTop + journal.y;
   const pageBottom = pageTop + journal.h;
   const docHeight = endY + innerHeight;
-  const finish = mailTop + word.y + word.h * 0.025;
+  const finish = mailTop + word.y + word.h * 0.015;
+  const seatX = word.x + word.w * 0.644;
+  const hatScale = Math.min(1, (43 * s) / (word.w * 0.21));
+  const offsetX = (0.644 - 0.415) * word.w;
+  const offsetY = word.h * 0.295 - (word.w * 0.21 * 89) / 300;
   const anchor = (x: number, y: number, size = s) => ({ x, y, size });
-  const hello = anchor(note.x + note.h * 0.5, note.cy + 20 * s, s);
+  const hello = anchor(
+    note.x + note.h * 0.5,
+    note.cy + 20 * s,
+    w < 380 && h < 660 ? s * 0.87 : s,
+  );
   const wheel = anchor(
-    rim.x + rim.w * (small ? 0.085 : 0.117),
-    rim.y + rim.w * (small ? 0.075 : 0.105),
+    rim.x + rim.w * (small ? 0.136 : 0.17),
+    rim.y + rim.w * (small ? 0.073 : 0.117),
     s,
   );
   const poster = anchor(
@@ -116,11 +125,11 @@ export function planRoute({
     0.12,
   );
   const skills = anchor(
-    w * (small ? 0.106 : 0.118),
-    h * (small ? 0.167 : 0.213),
+    Math.max(44 * s, w * (small ? 0.106 : 0.118)),
+    h * (small ? 0.18 : 0.213),
     s,
   );
-  const games = anchor(w * 0.891, titleY - playTop, s);
+  const games = anchor(w * (small ? 0.887 : 0.655), titleY - playTop, s);
   const margin = Math.max(23 * s, Math.min(journal.x - 20 * s, w * 0.09));
   const reader = anchor(margin, h * 0.46, small ? s * 0.84 : s);
   let prevY = NaN,
@@ -192,12 +201,34 @@ export function planRoute({
     );
   }
   function paint(y: number) {
+    const nearEnd = docHeight - innerHeight - y;
+    const throwing = ease(0.15 * h, 0, nearEnd);
+    if (throwing !== previousThrow) {
+      const flight = Math.sin(throwing * Math.PI);
+      const dx = offsetX * (1 - throwing),
+        dy =
+          (offsetY - 48 * s) * (1 - throwing) -
+          flight * Math.min(word.w * 0.08, h * 0.12);
+      hat.style.transform =
+        "translate3d(" +
+        dx.toFixed(1) +
+        "px," +
+        dy.toFixed(1) +
+        "px,0) rotate(" +
+        (throwing * 14 - flight * 34).toFixed(1) +
+        "deg) scale(" +
+        mix(hatScale, 1, throwing).toFixed(3) +
+        ")";
+      hat.style.opacity = String(ease(0, 0.12, throwing));
+      pal.toggleAttribute("data-bare", throwing > 0.07);
+      previousThrow = throwing;
+    }
     const returnY = Number(pal.dataset.returning);
     if (returnY) {
       if (y > 1) {
         const t = 1 - y / returnY,
           arc = Math.sin(Math.PI * t);
-        const liftOff = anchor(word.x + word.w * 0.654, finish - returnY, s);
+        const liftOff = anchor(seatX, finish - returnY, s);
         const dest = anchor(hello.x, Math.min(hello.y, h - 42));
         return soar(
           liftOff,
@@ -221,14 +252,7 @@ export function planRoute({
         true,
       );
     if (y <= cveTop - h) {
-      const t = ease(workTop, cveTop - h, y);
-      const step = Math.sin(t * Math.PI);
-      return place(
-        anchor(wheel.x + rim.w * 0.033 * step, wheel.y - rim.w * 0.026 * step),
-        "explore",
-        false,
-        -6 * step,
-      );
+      return place(wheel, "explore");
     }
     if (y < cveTop)
       return soar(
@@ -242,7 +266,7 @@ export function planRoute({
       const t = ease(cveTop, storyTop - h, y);
       const lift = Math.sin(Math.PI * t);
       return place(
-        anchor(poster.x, poster.y - page.h * 0.19 * lift),
+        anchor(poster.x + 6 * lift, poster.y),
         "inspect",
         false,
         4 * lift,
@@ -303,15 +327,25 @@ export function planRoute({
     const stamped = mix(startMail, endY, 0.5);
     if (y < stamped)
       return soar(reader, letter, ease(startMail, stamped, y), h * 0.105);
-    const turn = mix(stamped, endY, 0.37);
+    const turn = mix(stamped, endY, 0.21);
     if (y < turn) return place(letter, "post", true);
-    const landing = anchor(word.x + word.w * 0.654, finish - y, s);
-    if (y < endY - 1)
-      return soar(letter, landing, ease(turn, endY, y), h * 0.062, true);
+    const landing = anchor(seatX, finish - y, s);
+    const sit = Math.max(turn + 1, endY - 0.15 * h);
+    if (y < sit)
+      return soar(letter, landing, ease(turn, sit, y), h * 0.065, true);
     place(landing, "home", true);
   }
+  let previousThrow = -1,
+    wind = 0;
   return (y: number) => {
     paint(y);
+    if (prevAction === "fly") {
+      const next = Math.round(Math.min(15, Math.abs(y - (prevY || 0)) * 0.59));
+      if (wind !== next) {
+        pal.style.setProperty("--wind", -next + "deg");
+        wind = next;
+      }
+    }
     prevY = y;
   };
 }
@@ -320,9 +354,39 @@ export function Traveller() {
   useEffect(() => {
     const actor = get(".traveller");
     const figure = get(".travel-pose");
+    const crank = get(".gearing"),
+      arm = get(".traveller .near-arm"),
+      head = get(".traveller .look");
     const sites = ["#work", "#research"].map(get);
     const hobbies = get("#hobbies");
     let hop: Animation | undefined;
+    let turn: Animation | undefined, reach: Animation | undefined;
+    let gaze = 0,
+      px = 0,
+      py = 0;
+    function follow(e: PointerEvent) {
+      if (
+        e.pointerType !== "mouse" ||
+        !actor.dataset.act ||
+        document.hidden ||
+        actor.dataset.act === "fly"
+      )
+        return;
+      px = e.clientX;
+      py = e.clientY;
+      if (!gaze)
+        gaze = requestAnimationFrame(() => {
+          gaze = 0;
+          const pos = actor.getBoundingClientRect();
+          const x =
+            Math.max(-1, Math.min(1, (px - pos.x) / 180)) *
+            (actor.dataset.facing === "left" ? -1 : 1);
+          const y = Math.max(-1, Math.min(1, (py - pos.y + 36) / 160));
+          head.style.setProperty("--gazeX", x.toFixed(1) + "px");
+          head.style.setProperty("--gazeY", (0.8 * y).toFixed(1) + "px");
+          head.style.setProperty("--glance", (y * 7).toFixed(1) + "deg");
+        });
+    }
     function respond() {
       if (
         !document.documentElement.classList.contains("moving-art") ||
@@ -337,6 +401,43 @@ export function Traveller() {
       )
         return;
       hop?.cancel();
+      if (actor.dataset.act === "explore") {
+        const timing = { duration: 480, easing: "cubic-bezier(.26,.04,.18,1)" };
+        turn?.cancel();
+        reach?.cancel();
+        turn = crank.animate(
+          [{ transform: "rotate(0)" }, { transform: "rotate(180deg)" }],
+          timing,
+        );
+        reach = arm.animate(
+          [
+            { transform: "rotate(18deg)" },
+            { transform: "translate(8px,1px) rotate(42deg)" },
+            { transform: "rotate(18deg)" },
+          ],
+          timing,
+        );
+        hop = figure.animate(
+          [
+            { transform: "none" },
+            { transform: "rotate(10deg) scaleY(.93)" },
+            { transform: "none" },
+          ],
+          timing,
+        );
+        return;
+      }
+      if (actor.dataset.act === "inspect") {
+        hop = figure.animate(
+          [
+            { transform: "none" },
+            { transform: "translateX(5px) rotate(9deg)", offset: 0.36 },
+            { transform: "none" },
+          ],
+          { duration: 620, easing: "ease-out" },
+        );
+        return;
+      }
       hop = figure.animate(
         [
           { transform: "none" },
@@ -369,11 +470,16 @@ export function Traveller() {
     sites.forEach((site) => site.addEventListener("hari:step", respond));
     window.addEventListener("hari:stamped", respond);
     document.addEventListener("click", pick);
+    document.addEventListener("pointermove", follow, { passive: true });
     window.addEventListener("wheel", interrupt, { passive: true });
     window.addEventListener("pointerdown", interrupt, { passive: true });
     window.addEventListener("keydown", interrupt);
     return () => {
       hop?.cancel();
+      turn?.cancel();
+      reach?.cancel();
+      cancelAnimationFrame(gaze);
+      document.removeEventListener("pointermove", follow);
       observer.disconnect();
       sites.forEach((site) => site.removeEventListener("hari:step", respond));
       window.removeEventListener("hari:stamped", respond);
@@ -401,6 +507,19 @@ export function Traveller() {
           fill="currentColor"
           opacity=".16"
         />
+        <g
+          className="winch"
+          fill="var(--paper)"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        >
+          <path d="M-24 1H37M-16 5H26L8 13L-4 5M21 2V-9" fill="none" />
+          <circle cx="21" cy="-11" r="9" />
+          <g className="gearing">
+            <path d="M21 -20V-2M12 -11H30M15 -17L27 -5M27 -17L15 -5" />
+            <circle cx="21" cy="-11" r="3" fill="#ecb557" />
+          </g>
+        </g>
         <g className="travel-pose">
           <g className="glider" stroke="#28211b" strokeWidth="1.65">
             <path
@@ -415,6 +534,14 @@ export function Traveller() {
             <path fill="#fffdf9" d="M45 -9L-2 16L-10 7Z" />
             <path stroke="currentColor" d="M-42 6l18 -1M-33 11h9M-45 -6h5" />
           </g>
+          <path
+            className="pen-trace"
+            d="M9 -8q11 -7 9 1t7 0q9 -10 6 -3t5 2q11 -10 5 -1t7 0"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="1.4"
+            pathLength="1"
+          />
           <Walker props />
           <path
             className="twinkle"

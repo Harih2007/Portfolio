@@ -211,9 +211,9 @@ nav a::after {
   opacity: 0;
 }
 #home.in-view .lids {
-  animation: blink 6.4s infinite;
+  animation: portrait-blink 6.4s infinite;
 }
-@keyframes blink {
+@keyframes portrait-blink {
   0%,
   37%,
   41%,
@@ -910,7 +910,8 @@ html:has(dialog[open]) {
   animation: stamp 0.43s 0.42s both;
 }
 .research.visible .finding small b {
-  animation-delay: 0.61s;
+  animation-delay: 0.19s;
+  transform-origin:left center;
 }
 @keyframes stamp {
   0% {

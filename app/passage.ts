@@ -33,6 +33,7 @@ export function routeEdge(road: HTMLElement) {
     end: top + scrollY + height,
   };
 }
+export const ribbonExit = 0.285;
 export const tunnelEnd = 0.39;
 export const railOffset = (p: number) =>
   p * 0.67 * (1 - ease(tunnelEnd, 0.82, p));
@@ -85,27 +86,37 @@ export function orbitPassage(orbit: HTMLElement) {
   ) {
     const entering = reduced ? 1 : clamp(1 + (y - entry) / height);
     const lift = railOffset(entering) * height;
+    // All the stars reach their own orbit before the discs appear. Move
+    // the guide and lettering with the same centre, including on reversal.
+    const offset = (1 - entering) * height;
+    const ring = 0.74 + 0.26 * ease(0.55, 1, entering);
+    const shift = offset > 0 ? "0 " + (-offset).toFixed(2) + "px" : "";
+    if (guide.style.translate !== shift) guide.style.translate = shift;
+    if (title.style.translate !== shift) title.style.translate = shift;
     const leaving = reduced ? 0 : clamp(1 + (y - exit) / height);
     title.style.opacity = String(
-      ease(0.64, 0.94, entering) * (1 - ease(0.04, 0.36, leaving)),
+      ease(0.83, 0.96, entering) * (1 - ease(0.04, 0.36, leaving)),
     );
     guide.style.opacity = String(
       0.65 * ease(0.53, 0.94, entering) * (1 - ease(0, 0.42, leaving)),
     );
     guide.style.transform =
-      "scale(" + sx + "," + sy + ") rotate(" + spin + "rad)";
+      "scale(" + sx * ring + "," + sy * ring + ") rotate(" + spin + "rad)";
     return function pose(i: number, dx: number, dy: number) {
       if (entering < 1) {
         const delay = 0.1 * (i / (count - 1));
-        const t = ease(0.29 + delay, 0.88 + delay, entering);
+        const t = ease(0.33 + delay * 0.4, 0.55 + delay * 0.3, entering);
         const point = starts[i];
         const arc = Math.sin(t * Math.PI);
         return {
-          x: mix(point.x, dx, t) + arc * height * 0.12 * Math.sin(i * 2.4),
-          y: mix(point.y + lift, dy, t) - arc * height * 0.06,
-          size: 0.085 + 0.915 * ease(0.36, 1, t),
-          opacity: ease(0.24, 0.38, entering),
-          logo: ease(0.37, 0.8, t),
+          x:
+            mix(point.x, dx * ring, t) +
+            arc * height * 0.033 * Math.sin(i * 2.4),
+          y: mix(point.y + lift, dy * ring - offset, t) - arc * height * 0.028,
+          size:
+            ring * (0.18 + 0.82 * ease(0.47 + delay, 0.76 + delay, entering)),
+          opacity: ease(0.37, 0.48, entering),
+          logo: ease(0.55 + delay, 0.71 + delay, entering),
         };
       }
       if (leaving > 0) {

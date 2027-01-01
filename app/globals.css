@@ -415,22 +415,6 @@ h2.visible,
   position: absolute;
   top: 12%;
 }
-.stop {
-  position: absolute;
-  width: 1px;
-  left: 0;
-  height: 1px;
-  pointer-events: none;
-}
-@media (pointer: coarse) {
-  html {
-    scroll-snap-type: y proximity;
-  }
-  .stop {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-}
 .pager {
   position: absolute;
   bottom: 6%;

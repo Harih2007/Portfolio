@@ -51,8 +51,12 @@ const sketches = [
   "M65 26H234V149H65ZM65 52H234M77 40H81M92 40H96M107 40H111M81 67H142V128H81ZM81 67L142 128M81 128L142 67M160 70H216M160 84H204M160 98H187M182 111L196 168L208 148L231 142Z",
 ];
 export function Sketch({ i }: { i: number }) {
+  const parts = sketches[i].split(
+    i === 1 ? "M212 140" : i === 4 ? "M182 111" : "|",
+  );
   return (
     <svg
+      data-sketch={i}
       viewBox="0 0 300 200"
       fill="none"
       stroke="currentColor"
@@ -60,40 +64,139 @@ export function Sketch({ i }: { i: number }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <g stroke="none">
-        {i === 0 && <>
-          <path fill="#d58b4c" d="M78 165H222L212 143H88ZM96 142Q147 99 100 84L132 59L126 37L175 55Q211 86 196 142Z" />
-          <path fill="#ffda92" d="M96 142Q147 99 100 84L132 59L126 37L166 52Q192 72 172 109L158 87L112 96Q148 110 118 142Z" />
-        </>}
-        {i === 1 && <>
-          <path fill="#9ee3d3" d="M139 98C80 40 186 -8 208 44C228 91 165 124 139 98Z"/>
-          <path fill="#ff7952" d="M67 155L103 119L118 134L82 170ZM212 140Q194 153 211 162L223 157Z"/>
-          <path fill="#ffe18b" d="M212 140L203 130L248 113L223 157Z"/>
-        </>}
-        {i === 2 && <>
-          <path fill="#99b9fa" d="M66 73H234V165H66Z"/>
-          <path fill="#ffda75" d="M66 72L60 47L222 11L228 36ZM66 73H234V96H66Z"/>
-          <path fill="#ff7357" d="M137 109L168 130L137 149Z"/>
-        </>}
-        {i === 3 && <>
-          <path fill="#ffdfc9" d="M26 45L270 24L260 149L36 170Z"/>
-          <path fill="#9173c6" d="M26 45L270 24L266 51L220 74L237 31L167 89L190 31L108 96L150 35L67 104L94 40L31 96Z"/>
-          <path fill="#5bbec9" d="M79 105C72 151 110 157 111 111Q96 98 79 105M192 101C190 143 226 141 226 89Q207 90 192 101"/>
-        </>}
-        {i === 4 && <>
-          <path fill="#f5edf9" d="M65 26H234V149H65Z"/>
-          <path fill="#b794f3" d="M65 26H234V52H65Z"/>
-          <path fill="#73d6be" d="M81 67H142V128H81Z"/>
-          <path fill="#ff7e60" d="M182 111L196 168L208 148L231 142Z"/>
-        </>}
+      {i === 0 && (
+        <g className="checkerboard" strokeWidth="1.4">
+          <path d="M17 187L64 145H231L282 187Z" fill="#fff7e9" />
+          <path
+            d="M41 165L64 145H97L85 165ZM85 165H129L125 187H72ZM129 165L132 145H165L168 165ZM168 165H211L226 187H172ZM211 165L200 145H231L256 165Z"
+            fill="#9e6a53"
+          />
+          <path d="M41 165H256M85 165L72 187M211 165L226 187" />
+        </g>
+      )}
+      {i === 1 && (
+        <path
+          className="rally-path"
+          strokeWidth="1.8"
+          d="M113 62Q216 -15 223 146"
+          strokeDasharray="4 8"
+        />
+      )}
+      <g className="sketch-subject">
+        <g stroke="none">
+          {i === 0 && (
+            <>
+              <path
+                fill="#d58b4c"
+                d="M78 165H222L212 143H88ZM96 142Q147 99 100 84L132 59L126 37L175 55Q211 86 196 142Z"
+              />
+              <path
+                fill="#ffda92"
+                d="M96 142Q147 99 100 84L132 59L126 37L166 52Q192 72 172 109L158 87L112 96Q148 110 118 142Z"
+              />
+            </>
+          )}
+          {i === 1 && (
+            <>
+              <path
+                fill="#9ee3d3"
+                d="M139 98C80 40 186 -8 208 44C228 91 165 124 139 98Z"
+              />
+              <path fill="#ff7952" d="M67 155L103 119L118 134L82 170Z" />
+            </>
+          )}
+          {i === 2 && (
+            <>
+              <path fill="#99b9fa" d="M66 73H234V165H66Z" />
+              <path
+                fill="#ffda75"
+                d="M66 72L60 47L222 11L228 36ZM66 73H234V96H66Z"
+              />
+              <path fill="#ff7357" d="M137 109L168 130L137 149Z" />
+            </>
+          )}
+          {i === 3 && (
+            <>
+              <path fill="#ffdfc9" d="M26 45L270 24L260 149L36 170Z" />
+              <path
+                fill="#9173c6"
+                d="M26 45L270 24L266 51L220 74L237 31L167 89L190 31L108 96L150 35L67 104L94 40L31 96Z"
+              />
+              <path
+                fill="#5bbec9"
+                d="M79 105C72 151 110 157 111 111Q96 98 79 105M192 101C190 143 226 141 226 89Q207 90 192 101"
+              />
+            </>
+          )}
+          {i === 4 && (
+            <>
+              <path fill="#f5edf9" d="M65 26H234V149H65Z" />
+              <path fill="#b794f3" d="M65 26H234V52H65Z" />
+              <path fill="#73d6be" d="M81 67H142V128H81Z" />
+            </>
+          )}
+        </g>
+        <path d={parts[0]} strokeWidth="4" />
+        <path
+          d={parts[0]}
+          transform="translate(2 -2) rotate(1 150 100)"
+          strokeWidth="1.2"
+        />
+        {i === 3 && (
+          <g className="anime-blink" strokeWidth="3.5" fill="#ffdfc9">
+            <path
+              stroke="none"
+              d="M62 114Q90 94 121 113V136L65 141ZM181 104Q209 79 242 95V131L187 139Z"
+            />
+            <path
+              d="M65 119Q87 132 119 113M182 110Q213 122 237 98"
+              fill="none"
+            />
+          </g>
+        )}
+        {i === 4 && (
+          <g className="wireframe" strokeWidth="2.5">
+            <path d="M81 67H142V128H81Z" fill="#73d6be" />
+            <path
+              d="M82 113L98 91L118 109L126 100L141 117V127H82Z"
+              fill="#95aaf2"
+            />
+            <circle cx="126" cy="83" r="7" fill="#ffdd92" />
+          </g>
+        )}
       </g>
-      <path d={sketches[i]} strokeWidth="4" />
-      <path
-        d={sketches[i]}
-        transform="translate(2 -2) rotate(1 150 100)"
-        strokeWidth="1.2"
-      />
-      <path d="M34 177Q112 170 261 179L87 184L220 188" strokeWidth="2" />
+      {i === 1 && (
+        <g className="shuttle" strokeWidth="3.5">
+          <path fill="#ff7952" d="M212 140Q194 153 211 162L223 157Z" />
+          <path fill="#ffe18b" d="M212 140L203 130L248 113L223 157Z" />
+          <path d={"M212 140" + parts[1]} />
+        </g>
+      )}
+      {i === 2 && (
+        <g className="cut-strip" strokeWidth="2.4">
+          <path d="M35 161H262V185H35Z" fill="#fff7e9" />
+          <path d="M39 166H94V180H39Z" fill="#8fcab9" />
+          <path d="M99 166H166V180H99Z" fill="#a6acf5" />
+          <path d="M171 166H256V180H171Z" fill="#e7ac75" />
+          <path
+            className="playhead"
+            strokeWidth="3.5"
+            d="M47 156V192M42 154H52L47 161Z"
+            fill="#ff7357"
+          />
+        </g>
+      )}
+      {i === 4 && (
+        <path
+          className="layout-pointer"
+          strokeWidth="4"
+          d={"M182 111" + parts[1]}
+          fill="#ff7e60"
+        />
+      )}
+      {i !== 0 && i !== 2 && (
+        <path d="M34 177Q112 170 261 179L87 184L220 188" strokeWidth="2" />
+      )}
     </svg>
   );
 }

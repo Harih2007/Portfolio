@@ -1,0 +1,1002 @@
+/* A cut-paper night sky folds out from the mouth of the tunnel. */
+.night-crossing {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100lvh;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+  background: linear-gradient(#10192a 5%, #26364f 65%, #536477 100%);
+}
+.star-sheet,
+.night-peaks,
+.sky-moon {
+  position: absolute;
+  display: block;
+}
+.star-sheet {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.night-peaks {
+  width: 100%;
+  height: 25svh;
+  bottom: -1px;
+}
+.sky-moon {
+  width: clamp(55px, 7vw, 130px);
+  right: 12%;
+  top: 19%;
+}
+#skills h2 {
+  position: relative;
+  background: transparent;
+}
+.moving-art .planet:before {
+  background: #fffbea;
+  clip-path: polygon(
+    50% 0,
+    60% 38%,
+    100% 50%,
+    60% 59%,
+    50% 100%,
+    40% 59%,
+    0 50%,
+    40% 38%
+  );
+}
+#skills .guide {
+  color: color-mix(in srgb, var(--ink) 31%, var(--paper));
+}
+#skills.in-view .guide,
+#skills.in-view .night-crossing,
+#skills.in-view .night-peaks {
+  will-change: transform;
+}
+#skills .planet button {
+  box-shadow: 0 2px 0 var(--line);
+}
+#skills .planet:is([data-linked], :hover) button,
+#skills .planet button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 4px 14px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+/* Chamfered paper dial, with a pin matching each project. */
+.wheel .ratchet {
+  width: clamp(15px, 1.9svh, 24px);
+  height: auto;
+  top: 0;
+  left: 50%;
+  translate: -50% -66%;
+  transform-origin: 50% 32%;
+  clip-path: none;
+  background: none;
+}
+.wheel .ticks path {
+  stroke-linecap: round;
+}
+.moving-art #work .wheel > :is(.dial-note, .ratchet) {
+  opacity: calc(var(--details-in, 1) * var(--wheel-out, 1));
+}
+.wheel .rims {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lightweight)
+    .wheel.in-view
+    :is(.ticks, .spoke.active, .spoke.near) {
+    will-change: transform;
+  }
+}
+.scene h2,
+#about h2,
+#contact h2 {
+  word-spacing: 0.14em;
+}
+.intro strong,
+.experiment legend,
+.study h3 {
+  word-spacing: 0.1em;
+}
+/* Keep both corners clear for the skill drawer, including its close button. */
+@media (max-aspect-ratio: 3/2) {
+  body:has(#skills.in-view .skill-note) :is(.peel, .collection) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #skills .skill-note {
+    padding-right: 42px;
+  }
+  #skills .skill-note button:first-child {
+    width: 40px;
+    height: 40px;
+    top: 2px;
+    right: 2px;
+  }
+}
+.wheel .dial {
+  box-shadow: none;
+  background: radial-gradient(
+    ellipse at bottom,
+    var(--paper) 30%,
+    var(--soft) 85%
+  );
+}
+/* A narrow paper edge scales with each card without a blurred surface. */
+#work .wheel .spoke .shot {
+  box-shadow:
+    0 2px 0 var(--line),
+    0 4px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+}
+#work .wheel .shot .hint {
+  box-shadow: 0 0 0 1px #0002;
+}
+.moving-art .wheel .near .shot {
+  opacity: calc(var(--wheel-out, 1) * 0.86);
+}
+.wheel .arc {
+  color: var(--gray);
+  opacity: 0.56;
+}
+@media (min-width: 761px) and (min-height: 601px) {
+  #work {
+    --radius: calc(var(--diameter) * 0.357);
+    --theta: 68deg;
+  }
+  #work .spoke {
+    bottom: -12.8%;
+  }
+  #work .arc {
+    bottom: -12.8%;
+    clip-path: inset(-2px -2px 37%);
+  }
+  #work .spoke.near {
+    --scale: 0.486;
+  }
+  #work .neighbour {
+    font-size: calc(var(--diameter) * 0.032);
+    top: 106%;
+    letter-spacing: 0.02em;
+  }
+  #work .phone-shot.near {
+    --scale: 0.52;
+  }
+  #work .caption {
+    top: calc(var(--top) + var(--diameter) * 0.356);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #work .spoke.near {
+    --scale: 0.39;
+  }
+  #work .spoke.phone-shot {
+    width: calc(var(--diameter) * 0.338);
+  }
+  #work .wheel:has(.phone-shot.active) .spoke.near {
+    --scale: 0.365;
+  }
+  #work .spoke.phone-shot.near {
+    --scale: 0.309;
+  }
+  #work .neighbour {
+    font-size: calc(var(--diameter) * 0.096);
+    top: 106%;
+  }
+  #work .dial-note {
+    display: block;
+    right: 3%;
+    top: -3%;
+    width: 30%;
+    font-size: clamp(14px, 4.25vw, 20px);
+  }
+  #work .wheel .ratchet {
+    width: 15px;
+  }
+  header.away ~ .peel:not(:active, :focus-visible, :hover) {
+    scale: 0.56;
+  }
+  body:has(#contact.in-view) header.away ~ .peel {
+    scale: 1;
+  }
+  #work .caption {
+    top: calc(var(--top) + var(--diameter) * 0.917);
+  }
+  #work .wheel .phone-shot.near .neighbour {
+    top: 104%;
+  }
+}
+.traveller:not([data-act="explore"]) .winch {
+  display: none;
+}
+.traveller[data-act="explore"] .near-arm {
+  transform: rotate(18deg);
+}
+.traveller .gearing {
+  transform-origin: 21px -11px;
+}
+.traveller .bob {
+  transform-origin: 0 -12px;
+}
+.traveller .woven {
+  transform-origin: 0 -38px;
+}
+.traveller .pal-eye {
+  translate: var(--gazeX, 0) var(--gazeY, 0);
+  transition: translate 0.2s var(--ease);
+}
+.traveller:is([data-act="explore"], [data-act="wave"], [data-act="post"]) .bob {
+  animation: inhale 3.9s ease-in-out infinite;
+}
+@keyframes inhale {
+  50% {
+    transform: translateY(-1px) scale(1, 1.03);
+  }
+}
+.traveller .look {
+  rotate: var(--glance, 0deg);
+  transition:
+    rotate 0.38s var(--ease),
+    transform 0.35s var(--ease);
+}
+.traveller[data-act="fly"] .woven {
+  rotate: var(--wind, 0deg);
+  transition: rotate 0.28s var(--snap);
+}
+.traveller[data-act="fly"] .near-arm {
+  transform: translate(2px, -3px) rotate(-44deg);
+}
+.traveller[data-act="fly"] .boot.back {
+  transform: rotate(26deg);
+}
+.traveller[data-act="fly"] .boot:not(.back) {
+  transform: rotate(-17deg);
+}
+.traveller .boot {
+  transition: transform 0.26s var(--ease);
+}
+/* Reserve a small stamp rather than laying a notification over the text. */
+@media (max-width: 900px), (max-height: 600px) {
+  .collection.earned,
+  .collection:not(.earned) {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    padding: 6px;
+    justify-content: center;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    right: 54px;
+  }
+  .collection.earned .seal {
+    width: 29px;
+    height: 29px;
+    color: #a15032;
+  }
+  .dark .collection.earned .seal {
+    color: #ffcb77;
+  }
+  .collection.earned span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .collection.earned {
+    animation: leave-stamp 0.45s var(--snap);
+  }
+  footer#contact {
+    padding-bottom: max(64px, calc(50px + env(safe-area-inset-bottom)));
+  }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  #experience .rail {
+    width: 100vw;
+    margin-top: 6svh;
+  }
+  #experience .stick {
+    gap: 4svh;
+  }
+  #experience .station {
+    height: auto;
+    min-height: 14svh;
+  }
+  #experience .stations {
+    width: 82%;
+  }
+  #experience .station small {
+    margin-bottom: 10px;
+  }
+  .hobbies .play-link {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-crossing {
+    display: none;
+  }
+}
+
+/* The invitation and the handoff of the hat bookend the same trip. */
+#home .gaze {
+  transition: transform 0.24s var(--ease);
+}
+.moving-art .traveller[data-act="wave"] .travel-pose {
+  animation: hop-in 0.64s var(--ease);
+}
+@keyframes hop-in {
+  from {
+    opacity: 0;
+    transform: translate(-48px, -96px) rotate(-19deg);
+  }
+  32% {
+    opacity: 1;
+  }
+  58% {
+    transform: translate(0, 1px) scale(1.1, 0.81);
+  }
+  78% {
+    transform: translate(0, -5px) rotate(6deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.moving-art .end.visible .hat {
+  animation: none;
+}
+.traveller[data-act="home"] .stride {
+  transform: translateY(11px);
+}
+.traveller[data-act="home"] .boot {
+  transform: rotate(-36deg);
+}
+.traveller[data-act="home"] .boot.back {
+  transform: rotate(-10deg) translate(5px, 1px);
+}
+.traveller[data-bare]:not([data-returning]) .woven {
+  opacity: 0;
+}
+.traveller[data-act="home"] .near-arm {
+  animation: greet 4.3s ease-in-out infinite;
+}
+.traveller[data-act="home"] .twinkle {
+  animation: last-light 0.88s var(--ease) both;
+}
+@keyframes last-light {
+  0% {
+    opacity: 0;
+    scale: 0.7;
+  }
+  54% {
+    scale: 1.1;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+.farewell {
+  font: 600 clamp(21px, 2.6vw, 54px) / 1.12 var(--script);
+  text-align: center;
+  color: var(--ink);
+  transform: rotate(-3deg);
+  margin: 0 0 10vw;
+}
+footer#contact > div {
+  margin-bottom: clamp(52px, 6vw, 128px);
+}
+@media (max-width: 760px) {
+  .farewell {
+    font-size: clamp(20px, 5.7vw, 32px);
+    margin-bottom: 16vw;
+  }
+  footer#contact > div {
+    margin-bottom: 12vw;
+  }
+}
+
+/* Each stop on the ink path is its own small landscape. */
+.road article:not(.past):not(:focus-within) {
+  opacity: 0.54;
+}
+.road article:not(.past) p {
+  color: var(--ink);
+}
+.road article .landmark {
+  width: clamp(180px, 23vw, 440px);
+  left: 155%;
+  right: auto;
+  rotate: 0deg;
+  pointer-events: none;
+  overflow: visible;
+}
+.road article:nth-child(odd) .landmark {
+  left: auto;
+  right: 155%;
+  rotate: 0deg;
+}
+.road article .landmark path {
+  vector-effect: none;
+  stroke-width: inherit;
+}
+.road article .landmark .map-detail {
+  stroke-width: 2.8;
+  transform-origin: 55px 82px;
+}
+.road article.past .landmark {
+  animation: none;
+}
+.road .map-birds {
+  transform-origin: 45px -12px;
+}
+#hackathons .cloud-map {
+  width: clamp(50px, 7vw, 115px);
+  top: 8%;
+  right: 7%;
+  opacity: 0.6;
+}
+@media (max-width: 760px) {
+  .road article .landmark {
+    width: 32vw;
+    left: 149%;
+  }
+  .road article:nth-child(odd) .landmark {
+    left: auto;
+    right: 149%;
+  }
+  .road article {
+    height: clamp(245px, 65vw, 320px);
+  }
+  #hackathons .cloud-map {
+    top: 10.3%;
+    right: 12%;
+  }
+  .road h3 {
+    line-height: 1.03;
+  }
+  .road .ink {
+    stroke-width: 1.8;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #hackathons.in-view .past .map-detail {
+    animation: plant 0.7s var(--snap) both;
+  }
+  #hackathons.in-view .past .map-birds {
+    animation: birds-cross 7s ease-in-out alternate infinite;
+  }
+  #hackathons.in-view .past .victory {
+    animation: confetti 1.3s 0.23s both;
+  }
+  #hackathons.in-view .past .plate-sweep {
+    animation: check-plate 2.8s ease-in-out infinite;
+  }
+  #hackathons.in-view .past .horizon {
+    animation: over-hill 1.2s var(--ease) both;
+  }
+  .road .traveler .kerchief {
+    transform-origin: -6px -25px;
+  }
+  .road .traveler.walking .kerchief {
+    animation: ruffle 0.43s ease-in-out alternate infinite;
+  }
+  .road .traveler.walking .near-arm {
+    animation: march 0.49s alternate ease-in-out infinite;
+    transform-origin: 5px -22px;
+  }
+  @keyframes march {
+    from {
+      transform: rotate(5deg);
+    }
+    to {
+      transform: rotate(68deg);
+    }
+  }
+  @keyframes plant {
+    from {
+      transform: scale(0.86) translateY(7px);
+    }
+    63% {
+      transform: scale(1.04);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes birds-cross {
+    to {
+      transform: translate(21px, 6px) rotate(5deg);
+    }
+  }
+  @keyframes over-hill {
+    from {
+      transform: translateX(-14px);
+      opacity: 0.17;
+    }
+  }
+  @keyframes confetti {
+    from {
+      opacity: 0;
+      transform: translateY(36px);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(-12px);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes check-plate {
+    0%,
+    100% {
+      opacity: 0.1;
+      transform: translateY(-27px);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(23px);
+    }
+  }
+}
+
+#hobbies .anime-blink,
+#hobbies .wireframe {
+  opacity: 0;
+}
+#hobbies .sketch-subject {
+  transform-origin: 150px 161px;
+}
+#hobbies [data-sketch="1"] .sketch-subject {
+  transform-origin: 80px 159px;
+}
+#hobbies .shuttle {
+  transform-origin: 223px 144px;
+}
+#hobbies .mini svg {
+  overflow: visible;
+}
+#hobbies .mini .checkerboard,
+#hobbies .mini .cut-strip,
+#hobbies .mini .rally-path {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #hobbies.in-view button[aria-expanded="true"] div {
+    & [data-sketch="0"] .sketch-subject {
+      animation: knight-move 4.8s ease-in-out infinite;
+    }
+    & [data-sketch="1"] .sketch-subject {
+      animation: racket-swing 2.7s ease-in-out infinite;
+    }
+    & .shuttle {
+      animation: bird-flight 2.7s infinite;
+    }
+    & .playhead {
+      animation: timeline-cut 3.25s linear infinite;
+    }
+    & .anime-blink {
+      animation: portrait-blink 4.8s infinite;
+    }
+    & .wireframe {
+      animation: wireframe 4.4s infinite;
+    }
+    & .layout-pointer {
+      animation: arrange 4.4s var(--ease) infinite;
+    }
+  }
+  @keyframes knight-move {
+    0%,
+    21%,
+    100% {
+      transform: translate(-25px, 3px);
+    }
+    31% {
+      transform: translate(2px, -26px) rotate(9deg);
+    }
+    41%,
+    70% {
+      transform: translate(29px, -4px) scale(0.94);
+    }
+    83% {
+      transform: translate(-2px, -27px) rotate(-8deg);
+    }
+  }
+  @keyframes racket-swing {
+    0%,
+    100% {
+      transform: rotate(6deg);
+    }
+    40% {
+      transform: rotate(-16deg);
+    }
+    53% {
+      transform: rotate(12deg);
+    }
+  }
+  @keyframes bird-flight {
+    0%,
+    100% {
+      transform: translate(24px, -82px) rotate(10deg);
+      animation-timing-function: ease-in;
+    }
+    48% {
+      transform: translate(-12px, -41px) rotate(-45deg);
+      animation-timing-function: ease-out;
+    }
+    69% {
+      transform: translate(21px, -119px) rotate(130deg);
+    }
+  }
+  @keyframes timeline-cut {
+    0% {
+      transform: translateX(0);
+    }
+    36%,
+    45% {
+      transform: translateX(90px);
+    }
+    100% {
+      transform: translateX(202px);
+    }
+  }
+  @keyframes wireframe {
+    0%,
+    23%,
+    97%,
+    100% {
+      opacity: 0;
+    }
+    26%,
+    88% {
+      opacity: 1;
+    }
+  }
+  @keyframes arrange {
+    0%,
+    100% {
+      transform: none;
+    }
+    20%,
+    32% {
+      transform: translate(-66px, -18px);
+    }
+    25% {
+      transform: translate(-66px, -16px);
+    }
+    48%,
+    68% {
+      transform: translate(12px, -35px);
+    }
+  }
+}
+
+/* First spread of the case study. The live links stay in the same place
+   as the visitor changes from the product view to its working sketch. */
+.study-mode {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  margin-top: 20px;
+}
+.study-mode button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font: 600 clamp(15px, 2vw, 19px) / 1 var(--display);
+  min-height: 48px;
+  color: var(--gray);
+  border-bottom: 2px solid transparent;
+}
+.study-mode button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.study-mode button svg {
+  width: 24px;
+  transform: rotate(-8deg);
+  transition: transform 0.28s var(--snap);
+}
+.study-mode button:is(:hover, :focus-visible) svg {
+  transform: rotate(-19deg) translate(2px, -2px);
+}
+.study-mode button[aria-pressed="true"] svg path {
+  fill: var(--tint);
+}
+.study-preview {
+  position: relative;
+  isolation: isolate;
+  animation: detail-in 0.36s var(--ease);
+}
+.study-preview .experiment {
+  margin: 22px 0 30px;
+}
+.study-preview .experiment-art {
+  background: color-mix(in srgb, var(--tint) 5%, var(--paper));
+}
+.study-copy h3 {
+  max-width: 30ch;
+}
+.case .stack span {
+  line-height: 1.5;
+}
+@media (max-width: 360px) {
+  .study-mode {
+    gap: 16px;
+  }
+  .study-mode button {
+    font-size: 14px;
+  }
+  .study-mode button svg {
+    width: 19px;
+  }
+  .study .study-nav {
+    gap: 6px;
+  }
+  .study .study-nav .file-link {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .collection.earned,
+  .collection:not(.earned) {
+    right: 4px;
+    bottom: max(51px, calc(env(safe-area-inset-bottom) + 50px));
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 4px;
+  }
+  .collection .hat {
+    width: 24px;
+  }
+  .collection.earned .seal {
+    width: 24px;
+    height: 24px;
+  }
+  .collection {
+    transition: translate 0.32s var(--ease);
+  }
+  header.away ~ .collection:not(.earned, :focus-visible) {
+    translate: 118% 0;
+  }
+  body:has(#contact.in-view) header ~ .collection {
+    translate: 0 0;
+    right: 52px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .hobbies .mini {
+    margin-right: 6px;
+  }
+  #home {
+    min-height: 100svh;
+  }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  #home .portrait {
+    height: min(76%, 88vw);
+    bottom: 1%;
+  }
+  #home .hello {
+    top: 49%;
+    right: 78%;
+    font-size: 3.8vw;
+  }
+  #home .intro {
+    gap: 8px;
+    padding-bottom: 5px;
+  }
+  #home .scroll-note {
+    min-height: 45px;
+    font-size: 19px;
+  }
+  #home .intro strong {
+    font-size: 23px;
+  }
+  #home .intro p {
+    margin-top: 4px;
+  }
+  #home h1 {
+    height: 46%;
+    top: 3%;
+  }
+  .brand .hat {
+    width: 30px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #home .intro {
+    padding-right: calc(100px + 3vw);
+  }
+  .collection:not(.earned),
+  .collection.earned {
+    right: 50px;
+    bottom: 6px;
+  }
+  #work .arc {
+    clip-path: inset(-2px -2px 29%);
+  }
+  #work .spoke.near {
+    --scale: 0.34;
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) and (max-aspect-ratio: 91/100) {
+  #work {
+    --diameter: min(94vw, 56svh);
+    --hero: calc(var(--diameter) * 0.74);
+    --radius: calc(var(--diameter) * 0.325);
+    --theta: 94deg;
+    --top: calc(49svh - var(--diameter) * 0.46);
+  }
+  #work .dial {
+    height: 140%;
+    border-radius: 50% 50% 4% 4% / 74% 74% 3% 3%;
+  }
+  #work .ticks text {
+    display: none;
+  }
+  #work .spoke,
+  #work .arc {
+    bottom: -35%;
+  }
+  #work .spoke.near {
+    --scale: 0.39;
+  }
+  #work .spoke.phone-shot {
+    width: calc(var(--diameter) * 0.328);
+  }
+  #work .phone-shot.near {
+    --scale: 0.316;
+  }
+  #work .neighbour {
+    font-size: calc(var(--diameter) * 0.071);
+  }
+  #work .phone-shot .neighbour {
+    font-size: calc(var(--diameter) * 0.078);
+  }
+  #work .caption {
+    width: min(88vw, 55svh);
+    max-width: none;
+    top: calc(var(--top) + var(--diameter) * 0.89);
+  }
+  #work .caption h3 {
+    font-size: clamp(28px, 6.5cqw, 40px);
+  }
+  #work .caption p {
+    font-size: clamp(18px, 3cqw, 24px);
+  }
+  .dial-note {
+    font-size: 22px;
+  }
+  .scene h2 {
+    font-size: 8.5vw;
+  }
+  #research h2 {
+    top: 8svh;
+  }
+  #research .research {
+    flex-direction: column;
+    gap: 4svh;
+    margin-top: 9svh;
+  }
+  #research .deck {
+    width: min(46vw, 31svh);
+  }
+  #research .poster {
+    font-size: min(3.33vw, 2.2svh);
+  }
+  #research .finding {
+    width: 84vw;
+    text-align: center;
+  }
+  #research .finding h3 {
+    font-size: 7vw;
+  }
+  #research .finding small,
+  #research .advisory {
+    justify-content: center;
+    font-size: 18px;
+  }
+  #research .finding p {
+    font-size: 21px;
+    margin: 1.75svh auto;
+  }
+  #about .notebook {
+    grid-template-columns: 36% 64%;
+  }
+  #about .scraps {
+    width: 82%;
+  }
+  #about .notebook p {
+    font-size: 17px;
+  }
+  #hobbies strong {
+    font-size: 1.6vw;
+  }
+}
+.ticket-mark {
+  display: none;
+}
+@media (max-width: 1050px) and (orientation: portrait) {
+  #experience .station {
+    position: relative;
+    isolation: isolate;
+    width: min(87vw, 600px);
+    min-height: 0;
+    height: auto;
+    padding: clamp(18px, 3.2svh, 34px) 14% clamp(19px, 3.2svh, 36px) 4vw;
+    text-align: left;
+  }
+  #experience .station:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--soft);
+    border-block: 1px dashed var(--muted);
+    mask:
+      radial-gradient(circle at left center, transparent 8px, black 8.8px)
+        left/51% 100% no-repeat,
+      radial-gradient(circle at right center, transparent 8px, black 8.8px)
+        right/51% 100% no-repeat;
+  }
+  #experience .station:after {
+    content: "";
+    position: absolute;
+    top: 4%;
+    bottom: 4%;
+    right: 18%;
+    border-right: 1px dashed var(--muted);
+  }
+  #experience .station .ticket-mark {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 2.25%;
+    width: 13.5%;
+    translate: 0 -50%;
+    rotate: -14deg;
+    color: var(--gray);
+  }
+  #experience .station small {
+    font-size: clamp(10px, 2.9vw, 15px);
+    margin-bottom: 9px;
+  }
+  #experience .station h3 {
+    font-size: clamp(20px, 6.3vw, 39px);
+    text-wrap: balance;
+    line-height: 1.04;
+  }
+  #experience .station p {
+    font-size: clamp(13px, 3.65vw, 21px);
+    line-height: 1.35;
+    margin-top: 7px;
+    max-width: 93%;
+  }
+  #experience .station > :is(h3, small, p) {
+    max-width: 96%;
+  }
+  #experience .stick {
+    gap: 4.7svh;
+  }
+  #experience .rail {
+    margin-top: 7.7svh;
+  }
+}
+@media (max-width: 380px) {
+  .home-note {
+    font-size: 12px;
+  }
+  #experience .station {
+    padding-left: 18px;
+  }
+}

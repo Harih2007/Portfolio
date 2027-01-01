@@ -177,12 +177,15 @@ export function useNavigation() {
       sideways = false,
       axis: "x" | "y" | null = null,
       touchOrigin = 0,
+      pendingStop: number | undefined,
       swiping = false,
       stepped = false,
       guard: number | undefined,
       swipeDir = 0;
     let usingTool = false;
     function begin(e: TouchEvent) {
+      pendingStop = undefined;
+      stepped = false;
       usingTool =
         !!(e.target as Element).closest("[data-tool],dialog,.mixer") ||
         !!document.querySelector(".underside.pinned");
@@ -205,7 +208,6 @@ export function useNavigation() {
       touchOrigin = scrollY;
       guard = undefined;
       swipeDir = 0;
-      stepped = false;
       swiping =
         e.touches.length === 1 &&
         !header.contains(e.target as Node) &&
@@ -236,8 +238,7 @@ export function useNavigation() {
         if (e.cancelable) e.preventDefault();
         if (Math.abs(dx) < 36) return;
         stepped = true;
-        const target = destination(Math.sign(dx), 0, touchOrigin);
-        if (target !== undefined) stepTo(target);
+        pendingStop = destination(Math.sign(dx), 0, touchOrigin);
         return;
       }
       if (!dy) return;
@@ -263,9 +264,25 @@ export function useNavigation() {
       // Native momentum may already own this swipe. Clamp it to the
       // original stop's neighbour even if later moves can't be cancelled.
       swipeDir = Math.sign(dy);
-      guard = target;
-      if (e.cancelable) stepTo(target);
-      else update();
+      pendingStop = target;
+      if (!e.cancelable) {
+        guard = target;
+        update();
+      }
+    }
+    // A swipe commits on release. Starting smooth scroll under a moving
+    // finger lets browser momentum advance a second stop on some phones.
+    function finishSwipe(e: TouchEvent) {
+      if (e.touches.length || pendingStop === undefined) return;
+      const target = pendingStop;
+      pendingStop = undefined;
+      swiping = false;
+      guard = undefined;
+      stepTo(target);
+    }
+    function cancelSwipe() {
+      pendingStop = guard = undefined;
+      swiping = stepped = false;
     }
     function nativeWheel(event: WheelEvent) {
       if (
@@ -394,6 +411,8 @@ export function useNavigation() {
     window.addEventListener("wheel", nativeWheel, { passive: false });
     window.addEventListener("touchstart", begin, { passive: true });
     window.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("touchend", finishSwipe, { passive: true });
+    window.addEventListener("touchcancel", cancelSwipe, { passive: true });
     update();
     reduced.addEventListener("change", init);
     document.addEventListener("click", navigate);
@@ -411,6 +430,8 @@ export function useNavigation() {
       window.removeEventListener("scrollend", clearGuard);
       window.removeEventListener("touchstart", begin);
       window.removeEventListener("touchmove", move);
+      window.removeEventListener("touchend", finishSwipe);
+      window.removeEventListener("touchcancel", cancelSwipe);
       engine?.destroy();
       engine = undefined;
       reduced.removeEventListener("change", init);
@@ -487,13 +508,6 @@ export function Stage({ id, count, title, children }: StageProps) {
           </span>
         </div>
       </div>
-      {Array.from({ length: count }, (_, i) => (
-        <span
-          className="stop"
-          key={i}
-          style={{ top: "calc(var(--stride) * " + i + ")" }}
-        />
-      ))}
     </section>
   );
 }

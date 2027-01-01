@@ -1,5 +1,13 @@
 import { clamp, onScrollFrame } from "./scroll";
-import { box, ease, mix, railOffset, routeEdge, tunnelEnd } from "./passage";
+import {
+  box,
+  ease,
+  mix,
+  railOffset,
+  ribbonExit,
+  routeEdge,
+  tunnelEnd,
+} from "./passage";
 import { planRoute } from "./traveller";
 type Art = HTMLElement | SVGElement;
 const at = <T extends Art = HTMLElement>(selector: string) =>
@@ -21,6 +29,9 @@ export function connectChapters() {
     hobbies = at("#hobbies"),
     footer = at("#contact");
   const stage = at(".stage"),
+    sky = at(".night-crossing"),
+    peaks = at<SVGSVGElement>(".night-peaks"),
+    moon = at<SVGSVGElement>(".sky-moon"),
     ribbon = at<SVGSVGElement>(".ribbon"),
     wave = at<SVGPathElement>("#wave"),
     type = ribbon.querySelector("text")!;
@@ -144,13 +155,17 @@ export function connectChapters() {
       edge,
     });
     clips.length = 0;
-    // The actual marquee keeps running as its two cubic segments settle on
-    // the dial. Interpolate in the original SVG coordinates, including on phones.
+    // Let the printed text leave before curving the ribbon. Changing the
+    // textPath geometry while it is typesetting is expensive on mobile.
+    let lastBend = -1;
     clip(workTop - h, workTop, (p) => {
-      const u = ease(0.045, 0.755, p),
+      const travel = ease(0.045, 0.755, p);
+      const u = ease(ribbonExit, 0.755, p),
         thin = ease(0.5, 0.8, p);
-      if (u === 0) wave.setAttribute("d", originalWave);
-      else if (p < 0.84) {
+      set(type, "opacity", 1 - ease(0.105, ribbonExit, p));
+      set(type, "display", p >= ribbonExit ? "none" : "inline");
+      if (u === 0 && lastBend !== u) wave.setAttribute("d", originalWave);
+      else if (u !== lastBend && p < 0.84) {
         const x = (a: number, b: number) => n(mix(a, b, u));
         const k = 0.55228475;
         const path = [
@@ -172,15 +187,18 @@ export function connectChapters() {
         ];
         wave.setAttribute("d", path.join(" "));
       }
-      set(ribbon, "transform", p === 0 ? "none" : move(0, apex * u));
+      if (p < 0.84) lastBend = u;
+      set(ribbon, "transform", p === 0 ? "none" : move(0, apex * travel));
       set(ribbon, "opacity", 1 - ease(0.665, 0.81, p));
       set(ribbon, "visibility", p >= 0.81 ? "hidden" : "visible");
-      set(type, "opacity", 1 - ease(0.37, 0.59, p));
+      set(bands[1].node, "opacity", 1 - ease(0.18, ribbonExit, p));
+      set(bands[1].node, "display", p >= ribbonExit ? "none" : "inline");
       for (const { node, width } of bands)
         set(node, "stroke-width", width * (1 - thin * 0.97));
       set(stage, "--hero-exit", 1 - ease(0.52, 0.875, p));
       set(stage, "--asides", 1 - ease(0.075, 0.31, p));
-      set(work, "--work-title", ease(0.6, 0.84, p));
+      set(work, "--work-title", ease(0.69, 0.87, p));
+      set(wheel, "--details-in", ease(0.76, 0.91, p));
       set(
         dial,
         "clip-path",
@@ -338,6 +356,9 @@ export function connectChapters() {
 
     // Keep the track in view through the last carriage, using the same
     // vertical offset for the stars that become skill icons.
+    const gateX = railFrame.x + 1150 * trackUnit;
+    const gateY = railFrame.y + 205 * trackUnit;
+    const reach = Math.hypot(screen, h * 1.2);
     clip(skillsTop - h, skillsTop, (p) => {
       set(
         trainStage,
@@ -345,7 +366,32 @@ export function connectChapters() {
         p === 0 || p === 1 ? "none" : move(0, railOffset(p) * h),
       );
       set(journey, "--journey-out", 1 - ease(0, 0.22, p));
-      set(journey, "--rail-out", 1 - ease(tunnelEnd + 0.01, 0.62, p));
+      set(journey, "--rail-out", 1 - ease(0.53, 0.68, p));
+      // Open the tunnel mouth across the viewport and travel through the
+      // same mountain range that was behind the last train carriage.
+      const iris = ease(0.32, 0.53, p);
+      const night = ease(0.32, 0.36, p) * (1 - ease(0.695, 0.95, p));
+      set(sky, "visibility", night > 0 ? "visible" : "hidden");
+      set(sky, "opacity", night);
+      if (night > 0) {
+        set(sky, "transform", move(0, (p - 1) * h));
+        set(
+          sky,
+          "clip-path",
+          iris === 1
+            ? "none"
+            : "circle(" +
+                px(iris * reach) +
+                " at " +
+                px(gateX) +
+                " " +
+                px(gateY + (railOffset(p) - p) * h) +
+                ")",
+        );
+        set(peaks, "transform", move(0, ease(0.52, 0.86, p) * h * 0.29));
+        set(moon, "transform", move(0, -h * 0.13 * ease(0.4, 0.9, p)));
+        set(moon, "opacity", ease(0.44, 0.55, p));
+      }
     });
 
     clip(playTop - h, playTop, (p) => {
@@ -354,7 +400,7 @@ export function connectChapters() {
     });
     clip(
       playTop + panelBox.y - h * 0.99,
-      playTop + panelBox.y - h * 0.32,
+      Math.min(playTop, playTop + panelBox.y - h * 0.42),
       (p) => {
         set(panels, "--spread", ease(0, 0.98, p));
       },
@@ -531,5 +577,7 @@ export function connectChapters() {
       art.style.removeProperty("visibility");
     delete at(".traveller").dataset.act;
     delete at(".traveller").dataset.returning;
+    for (const key of ["opacity", "transform"])
+      at(".end .hat").style.removeProperty(key);
   };
 }

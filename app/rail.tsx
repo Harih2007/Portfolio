@@ -558,6 +558,9 @@ function trainPainter(svg: SVGSVGElement) {
   const bogies = svg.querySelectorAll<SVGGElement>(".bogie");
   const spokes = svg.querySelectorAll(".drivers .spokes");
   const axles = svg.querySelectorAll(".bogie .spokes");
+  const passenger = svg.querySelector<SVGGElement>(".passenger .stride")!;
+  const boots = passenger.querySelectorAll<SVGGElement>(".boot");
+  let previousBoarding = -1;
   // The mask and most of the sky remain stationary for many frames.
   const transforms = new Map<string, string>();
   const opacities = new Map<string, number>();
@@ -632,6 +635,21 @@ function trainPainter(svg: SVGSVGElement) {
     set(".tunnel", portal);
     set(".tunnel-front", portal);
     const boarding = clamp(value * 3.6);
+    if (previousBoarding !== boarding) {
+      previousBoarding = boarding;
+      const stride = Math.sin(boarding * 6 * Math.PI);
+      passenger.style.transform =
+        "translateY(" +
+        (-Math.abs(stride) * 3).toFixed(1) +
+        "px) rotate(" +
+        (Math.sin(boarding * Math.PI) * 9).toFixed(1) +
+        "deg)";
+      boots.forEach(
+        (boot, i) =>
+          (boot.style.transform =
+            "rotate(" + (stride * (i ? 32 : -32)).toFixed(1) + "deg)"),
+      );
+    }
     set(
       ".passenger",
       "translate(" +
@@ -809,7 +827,7 @@ function JourneyArt() {
         now - lastRail > 230 &&
         rail.classList.contains("in-view")
       ) {
-        sound("rail");
+        sound("rail", -0.28 + 0.56 * Math.min(current / 3, 1));
         lastRail = now;
       }
       frame = current === target ? 0 : requestAnimationFrame(tick);
@@ -867,6 +885,29 @@ function Arrival({ active }: { active: number }) {
   }, [active]);
   return (
     <div ref={ref} className="station" key={active} aria-live="polite">
+      <svg
+        className="ticket-mark"
+        aria-hidden="true"
+        viewBox="0 0 64 64"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      >
+        <circle cx="32" cy="32" r="28" />
+        <circle cx="32" cy="32" r="24" strokeDasharray="2 4" />
+        <path d="M15 24H49M15 40H49" />
+        <text
+          x="32"
+          y="37"
+          textAnchor="middle"
+          fontFamily="monospace"
+          fontSize="14"
+          fill="currentColor"
+          stroke="none"
+        >
+          0{active + 1}
+        </text>
+      </svg>
       <small>
         {stops[active][2]}
         {stops[active][3] && " · " + stops[active][3]}

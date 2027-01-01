@@ -247,6 +247,7 @@ export function useStudio() {
   useEffect(() => {
     const home = document.getElementById("home")!;
     const head = home.querySelector<HTMLElement>(".head")!;
+    const eyes = head.querySelector<SVGImageElement>(".gaze")!;
     const portrait = home.querySelector<HTMLElement>(".portrait")!;
     const intro = home.querySelector<HTMLElement>(".intro>div")!;
     const note = home.querySelector<HTMLElement>(".scroll-note")!;
@@ -263,6 +264,12 @@ export function useStudio() {
     function look() {
       moving = 0;
       head.style.rotate = px * 2.4 + "deg";
+      eyes.style.transform =
+        "translate(" +
+        (px * 5).toFixed(2) +
+        "px," +
+        (py * 1.8).toFixed(2) +
+        "px)";
       head.style.translate = px * 0.63 + "% " + py * 0.42 + "%";
       stars.style.translate = px * 12 + "px " + py * 12 + "px";
       plane.style.translate = -px * 17 + "px " + -py * 9 + "px";
@@ -357,6 +364,14 @@ export function Portrait() {
         <div className="head" aria-hidden="true">
           <img fetchPriority="high" src={image} alt="" />
           <svg viewBox="0 0 1200 1200" fill="none" className="expression">
+            <defs>
+              <clipPath id="portrait-eyes">
+                <path d="M490 438Q524 416 559 442L558 451Q522 462 491 446Z M650 452Q675 423 717 452L714 460Q681 473 653 458Z" />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#portrait-eyes)">
+              <image className="gaze" href={image} width="1200" height="1200" />
+            </g>
             <g className="lids" fill="#ffdfc4">
               <path d="M469 438Q514 387 572 430L577 458Q523 478 478 451Z M638 449Q670 403 731 439L732 464Q686 485 639 457Z" />
               <path
