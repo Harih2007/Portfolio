@@ -3,11 +3,15 @@ import { Arrow, Hat } from "./art";
 import { Tilt } from "./paper";
 import { tick } from "./studio";
 import { stops } from "./rail";
-import { projects } from "./work";
+import { Commands } from "./commands";
+import { fileLink } from "./files";
+import { projects, categories } from "./work";
 import { Corner, Lens, Blueprint } from "./workbench";
 const Souvenir = lazy(() => import("./souvenir"));
 
-export const chapters = [
+// Illustrations retain their original drawing numbers.
+export const artwork = [0, 1, 2, 4, 6, 3, 7, 5, 8];
+const entries = [
   [
     "home",
     "Hello",
@@ -54,6 +58,7 @@ export const chapters = [
     "Save your own souvenir with the stamps you’ve earned along the way.",
   ],
 ];
+export const chapters = artwork.map((i) => entries[i]);
 export type Tool = "index" | "quick" | "print" | "making" | "ink" | "draw";
 export function desk(tool: Tool) {
   window.dispatchEvent(new CustomEvent("hari:desk", { detail: tool }));
@@ -81,10 +86,10 @@ function Mini({ i }: { i: number }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={sketches[i]} pathLength="1" />
+      <path d={sketches[artwork[i]]} pathLength="1" />
       <path
         className="pencil-trace"
-        d={sketches[i]}
+        d={sketches[artwork[i]]}
         pathLength="1"
         stroke="#d47c40"
       />
@@ -100,6 +105,7 @@ function Quick({
   email: string;
   skills: string[];
 }) {
+  const [filter, setFilter] = useState("All");
   return (
     <article className="brief">
       <div className="brief-name">
@@ -139,42 +145,63 @@ function Quick({
             </div>
           ))}
           <h3>Security research</h3>
-          {records.map(([name, id, , link]) => (
-            <a
-              key={id}
-              href={"https://www.vulncheck.com/advisories/" + link}
-              target="_blank"
-              rel="noreferrer"
-            >
+          {records.map(([name, id]) => (
+            <a key={id} href={fileLink("research", "CVE-2026-" + id)}>
               {name} · CVE-2026-{id}
               <Arrow />
             </a>
           ))}
           <h3>Hackathons</h3>
-          <p>
-            Clash of Commits · Track Prize, Special Mention for Faber
-            <br />
-            Cyberthon ’26 · Top 5 with RoadVision
-          </p>
+          <a href={fileLink("project", "Faber")}>
+            Clash of Commits · Track Prize, Special Mention for Faber ↗
+          </a>
+          <a href={fileLink("project", "RoadVision")}>
+            Cyberthon ’26 · Top 5 with RoadVision ↗
+          </a>
         </div>
         <div>
           <h3>Projects</h3>
-          {projects.map(([name, description]) => (
-            <div key={name}>
-              <a
-                href={
-                  "https://github.com/Harih2007/" +
-                  (name === "Mantis" ? "MANTIS" : name)
-                }
-                target="_blank"
-                rel="noreferrer"
+          <div
+            className="brief-filters"
+            role="group"
+            aria-label="Filter projects"
+          >
+            {["All", "AI", "Web", "Mobile", "Design"].map((tag) => (
+              <button
+                key={tag}
+                aria-pressed={filter === tag}
+                onClick={() => setFilter(tag)}
               >
-                <strong>{name}</strong>
-                <Arrow />
-              </a>
-              <p>{description}</p>
-            </div>
-          ))}
+                {tag}
+              </button>
+            ))}
+          </div>
+          {projects.map(
+            ([name, description, site], i) =>
+              (filter === "All" || categories[i].includes(filter)) && (
+                <div className="brief-project" key={name}>
+                  <a href={fileLink("project", name)}>
+                    <strong>{name}</strong> +
+                  </a>
+                  {site && (
+                    <a href={site} target="_blank" rel="noreferrer">
+                      Visit site ↗
+                    </a>
+                  )}
+                  <a
+                    href={
+                      "https://github.com/Harih2007/" +
+                      (i === 6 ? "MANTIS" : name)
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    GitHub ↗
+                  </a>
+                  <p>{description}</p>
+                </div>
+              ),
+          )}
           <h3>Skills</h3>
           <p>{skills.join(" · ")}</p>
         </div>
@@ -226,8 +253,28 @@ export function Guide(props: {
         tick("paper");
       }
     }
+    let pending = 0;
+    function search(e: KeyboardEvent) {
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        e.key.toLowerCase() !== "k" ||
+        e.altKey ||
+        e.shiftKey ||
+        document.querySelector("dialog[open]:not(.folio),.underside.pinned")
+      )
+        return;
+      e.preventDefault();
+      desk("index");
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() =>
+        modal.querySelector<HTMLInputElement>("#chapter-search")?.focus(),
+      );
+    }
+    window.addEventListener("keydown", search);
     window.addEventListener("hari:desk", open);
     return () => {
+      cancelAnimationFrame(pending);
+      window.removeEventListener("keydown", search);
       window.removeEventListener("hari:desk", open);
       observer.disconnect();
       modal.close();
@@ -283,6 +330,7 @@ export function Guide(props: {
         <div className="folio-body" key={tab}>
           {tab === "index" ? (
             <>
+              <Commands records={props.records} email={props.email} />
               <small>Sketchbook · Chapter index</small>
               <div className="chapter-list">
                 {chapters.map(([id, label], i) => (

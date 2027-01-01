@@ -46,9 +46,29 @@ export function useNavigation() {
     // Read layout only when dimensions change, outside the wheel and touch handlers.
     let stops = areas.map(metrics);
     let reverseStops = [...stops].reverse();
+    // One set of measurements and one frame for all three pinned chapters.
+    const selected = areas.map(() => -1);
+    let frame = 0;
+    function paintStops() {
+      frame = 0;
+      const y = scrollY;
+      for (let i = 0; i < stops.length; i++) {
+        const { start, step, steps } = stops[i];
+        const next = Math.round(
+          clamp((y - start) / Math.max(1, step * steps)) * steps,
+        );
+        if (selected[i] === next) continue;
+        selected[i] = next;
+        areas[i].dispatchEvent(new CustomEvent("hari:step", { detail: next }));
+      }
+    }
+    function queueStops() {
+      if (!frame) frame = requestAnimationFrame(paintStops);
+    }
     const sizes = new ResizeObserver(() => {
       stops = areas.map(metrics);
       reverseStops = [...stops].reverse();
+      queueStops();
     });
     sizes.observe(document.body);
     areas.forEach((area) => sizes.observe(area));
@@ -62,8 +82,10 @@ export function useNavigation() {
       if (guard !== undefined && (y - guard) * swipeDir >= 0) {
         const to = guard;
         guard = undefined;
-        window.scrollTo({ top: to, behavior: "instant" });
+        if (Math.abs(y - to) > 1)
+          window.scrollTo({ top: to, behavior: "instant" });
       }
+      queueStops();
       if (Math.abs(y - lastScroll) > 5 || y < 50) {
         header.classList.toggle("away", y > 75 && y > lastScroll);
         header.classList.toggle("raised", y > 20);
@@ -196,7 +218,9 @@ export function useNavigation() {
       )
         return;
       const direction = Math.sign(event.deltaY);
-      const next = destination(direction, Math.abs(event.deltaY));
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+      const next = destination(direction, Math.abs(event.deltaY) * unit);
       if (next === undefined) return;
       event.preventDefault();
       if (performance.now() < lockedUntil && lastDirection === direction)
@@ -236,7 +260,7 @@ export function useNavigation() {
           event.preventDefault();
           delta += Math.abs(deltaY);
           if (delta >= 18) {
-            lockedUntil = now + 590;
+            lockedUntil = now + 530;
             delta = 0;
             travel(next);
           }
@@ -279,10 +303,15 @@ export function useNavigation() {
     function revisit(e: PopStateEvent) {
       clearGuard();
       const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
-      dialog?.querySelector<HTMLButtonElement>(".dismiss")?.click();
+      if (
+        !location.hash.includes("/") &&
+        !dialog?.querySelector(".file-link,.file-url")
+      )
+        dialog?.querySelector<HTMLButtonElement>(".dismiss")?.click();
       const target = document.getElementById(location.hash.slice(1));
-      const y =
-        typeof e.state?.hariY === "number"
+      const y = location.hash.includes("/")
+        ? scrollY
+        : typeof e.state?.hariY === "number"
           ? e.state.hariY
           : target
             ? target.getBoundingClientRect().top + scrollY
@@ -291,7 +320,8 @@ export function useNavigation() {
       historyFrame = requestAnimationFrame(() => travel(y, 0.74));
     }
     const visit = performance.getEntriesByType("navigation")[0] as
-      PerformanceNavigationTiming | undefined;
+      | PerformanceNavigationTiming
+      | undefined;
     if (
       visit?.type !== "navigate" &&
       typeof history.state?.hariY === "number"
@@ -317,6 +347,7 @@ export function useNavigation() {
       window.removeEventListener("pagehide", remember);
       window.removeEventListener("scrollend", remember);
       cancelAnimationFrame(historyFrame);
+      cancelAnimationFrame(frame);
       sizes.disconnect();
       window.removeEventListener("wheel", nativeWheel);
       window.removeEventListener("scrollend", clearGuard);
@@ -343,40 +374,12 @@ export function Stage({ id, count, title, children }: StageProps) {
   const [active, setActive] = useState(0);
   useEffect(() => {
     const el = root.current!;
-    let bounds = metrics(el);
-    let frame = 0,
-      previous = -1;
-    function update() {
-      frame = 0;
-      const { start, step } = bounds;
-      const index = Math.max(
-        0,
-        Math.min(count - 1, Math.round((scrollY - start) / step)),
-      );
-      if (index !== previous) {
-        previous = index;
-        setActive(index);
-      }
+    function step(event: Event) {
+      setActive((event as CustomEvent<number>).detail);
     }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    const observer = new ResizeObserver(() => {
-      bounds = metrics(el);
-      onScroll();
-    });
-    observer.observe(document.body);
-    observer.observe(el);
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [count]);
+    el.addEventListener("hari:step", step);
+    return () => el.removeEventListener("hari:step", step);
+  }, []);
   return (
     <section
       id={id}

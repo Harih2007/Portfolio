@@ -19,6 +19,17 @@ let ctx: AudioContext | undefined, bus: GainNode | undefined;
 // Keep effects comfortable even when the volume slider is at its maximum.
 const outputLevel = (percent: number) => 0.3 * (percent / 100) ** 2;
 const defaultLevel = 35;
+// Soft, repeated textures sit underneath deliberate actions like a stamp.
+const trim: Partial<Record<Effect, number>> = {
+  hover: 0.38,
+  rail: 0.46,
+  pencil: 0.5,
+  whistle: 0.64,
+  wood: 0.72,
+  brake: 0.6,
+  preview: 0.76,
+};
+const strength = (kind: Effect) => trim[kind] ?? 0.85;
 let enabled = false,
   last = 0,
   gain = outputLevel(defaultLevel);
@@ -80,11 +91,14 @@ function playBuffer(kind: Effect) {
   if (!buffer || !ctx || ctx.state !== "running" || !bus) return false;
   const voice = ctx.createBufferSource();
   voice.buffer = buffer;
-  voice.connect(bus);
+  const channel = ctx.createGain();
+  channel.gain.value = strength(kind);
+  voice.connect(channel).connect(bus);
   voices.add(voice);
   voice.onended = () => {
     voices.delete(voice);
     voice.disconnect();
+    channel.disconnect();
   };
   voice.start();
   return true;
@@ -101,14 +115,16 @@ async function playNative(kind: Effect) {
   if (ctx && bus && !routed.has(player)) {
     try {
       const source = ctx.createMediaElementSource(player);
-      source.connect(bus);
+      const channel = ctx.createGain();
+      channel.gain.value = strength(kind);
+      source.connect(channel).connect(bus);
       routed.set(player, source);
     } catch {
       /* Fall back to the device's media volume. */
     }
   }
   try {
-    player.volume = routed.has(player) ? 1 : gain;
+    player.volume = routed.has(player) ? 1 : gain * strength(kind);
   } catch {
     /* system-controlled media volume */
   }
@@ -126,6 +142,11 @@ export function sound(kind: Effect = "wood") {
         : kind === "whistle"
           ? 1100
           : 55;
+  if (
+    (kind === "hover" || kind === "pencil" || kind === "rail") &&
+    (now - last < 105 || voices.size >= 2)
+  )
+    return;
   if (now - (played.get(kind) ?? -2000) < interval) return;
   played.set(kind, now);
   last = now;
@@ -152,9 +173,9 @@ export function SoundSwitch() {
     setLevel(n);
     gain = outputLevel(n);
     if (ctx && bus) bus.gain.setTargetAtTime(gain, ctx.currentTime, 0.012);
-    for (const player of media.values()) {
+    for (const [kind, player] of media) {
       try {
-        player.volume = routed.has(player) ? 1 : gain;
+        player.volume = routed.has(player) ? 1 : gain * strength(kind);
       } catch {
         /* system-controlled media volume */
       }
@@ -267,6 +288,12 @@ export function SoundSwitch() {
       if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
     }
     function resume() {
+      if (document.hidden) {
+        for (const voice of voices) voice.stop();
+        voices.clear();
+        for (const player of media.values()) player.pause();
+        return;
+      }
       if (!document.hidden && ctx && ctx.state !== "running")
         void ctx.resume().catch(() => {});
     }

@@ -332,141 +332,176 @@ const Train = memo(function Train() {
           <Walker />
         </g>
       </g>
-      <g className="depart">
-        <g className="carriage">
-          <g className="running-gear">
-            <path fill="currentColor" d="M17 252H613L633 285H11Z" />
-          </g>
-          {[46, 89, 401, 575, 615].map((x) => (
-            <g
-              key={x}
-              className="bogie"
-              data-x={x}
-              transform={"translate(" + x + " 300)"}
-            >
-              <Wheel x={0} y={-18} r={17} />
+      <defs>
+        <clipPath id="exit-rail">
+          <rect width="1320" y="-160" height="530" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#exit-rail)">
+        <g className="depart">
+          <g className="carriage">
+            <g className="running-gear">
+              <path fill="currentColor" d="M17 252H613L633 285H11Z" />
             </g>
-          ))}
-          <g className="fittings">
+            {[46, 89, 401, 575, 615].map((x) => (
+              <g
+                key={x}
+                className="bogie"
+                data-x={x}
+                transform={"translate(" + x + " 300)"}
+              >
+                <Wheel x={0} y={-18} r={17} />
+              </g>
+            ))}
+            <g className="fittings">
+              <path
+                d="M10 171L24 156L46 158L60 140L73 145L97 137L134 152L158 145L192 172"
+                fill="var(--ink)"
+              />
+              <path d="M331 160V141Q333 113 357 113Q381 113 383 141V160M400 160V137C400 112 444 112 444 137V160" />
+              <path d="M324 151H389M395 151H452M334 132H379M405 132H440" />
+              <path
+                fill="currentColor"
+                d="M506 160L516 141L509 99L499 85V69H565V85L555 99L548 141L558 160Z"
+              />
+              <path
+                d="M502 79H562M516 96H548M519 137H545"
+                stroke="var(--paper)"
+                strokeWidth="3"
+              />
+              <path d="M572 185V140H603L612 149V176H597V185Z" />
+              <path
+                d="M601 144V176M476 151V119M462 120H490M465 121L460 134H493L486 121"
+                strokeWidth="3"
+              />
+              <g
+                className="smoke"
+                transform="translate(535 64)"
+                fill="#fffaf1"
+                strokeWidth="1.6"
+                stroke="#6f797d"
+              >
+                {[0, 1, 2, 3].map((i) => (
+                  <path
+                    className="steam"
+                    key={i}
+                    style={{ animationDelay: -i * 0.65 + "s" }}
+                    d="M-19 3Q-28 -9 -14 -11Q-2 -25 8 -13Q24 -15 22 0Q22 11 5 9Q-6 17 -19 3Z"
+                  />
+                ))}
+              </g>
+            </g>
             <path
-              d="M10 171L24 156L46 158L60 140L73 145L97 137L134 152L158 145L192 172"
-              fill="var(--ink)"
+              className="body"
+              d="M6 258L6 166Q7 165 14 165L202 165L202 92L326 92L326 151L545 151C572 151 591 163 596 178C600 187 600 204 600 214Q600 242 587 250L585 258Z"
             />
-            <path d="M331 160V141Q333 113 357 113Q381 113 383 141V160M400 160V137C400 112 444 112 444 137V160" />
-            <path d="M324 151H389M395 151H452M334 132H379M405 132H440" />
-            <path
-              fill="currentColor"
-              d="M506 160L516 141L509 99L499 85V69H565V85L555 99L548 141L558 160Z"
-            />
-            <path
-              d="M502 79H562M516 96H548M519 137H545"
-              stroke="var(--paper)"
-              strokeWidth="3"
-            />
-            <path d="M572 185V140H603L612 149V176H597V185Z" />
-            <path
-              d="M601 144V176M476 151V119M462 120H490M465 121L460 134H493L486 121"
-              strokeWidth="3"
-            />
-            <g
-              className="smoke"
-              transform="translate(535 64)"
-              fill="#fffaf1"
-              strokeWidth="1.6"
-              stroke="#6f797d"
-            >
-              {[0, 1, 2, 3].map((i) => (
-                <path
-                  className="steam"
+            <g className="engine-details">
+              <path
+                fill="currentColor"
+                d="M5 169H201V250H5ZM199 98H324V252H199ZM182 92L192 78H332L341 92Z"
+              />
+              <path d="M16 183H186V237H16ZM211 118H248V179H211ZM260 118H306V179H260Z" />
+              <path d="M269 122V173M281 122V173M210 142H245M262 142H305" />
+              <path d="M30 186V235M44 186V235M158 186V235M172 186V235M335 153V233M345 153V233M417 153V233M427 153V233M493 153V233M504 153V233M548 151V229M563 153V231" />
+              <path d="M324 179H564M324 185H566M327 219H580M327 224H580M575 159Q604 184 582 231" />
+              <path d="M21 251H609V263H21Z" />
+              <path
+                fill="currentColor"
+                d="M609 262L663 293V298H631L604 270ZM589 232H629V251H589Z"
+              />
+              <g fill="currentColor" stroke="none">
+                {Array.from({ length: 15 }, (_, i) => (
+                  <circle key={i} cx={339 + 15 * i} cy={168} r="2.1" />
+                ))}
+                <path d="M69 209L86 203L100 186L114 203L133 209L113 215L100 232L86 215Z" />
+              </g>
+              <path
+                d="M222 200H294V222H222Z"
+                stroke="var(--paper)"
+                fill="none"
+              />
+              <path d="M233 211H284" stroke="var(--paper)" />
+            </g>
+            <g className="drivers">
+              {[137, 178, 533].map((x) => (
+                <Wheel key={x} x={x} y={280} r={19} />
+              ))}
+              {[255, 333, 411, 489].map((x) => (
+                <Wheel key={x} x={x} y={261} r={38} />
+              ))}
+              <g className="rod" fill="#c46c46">
+                <path d="M253 254H489Q499 261 489 268H253Q245 261 253 254Z" />
+                {[255, 333, 411, 489].map((x) => (
+                  <circle key={x} cx={x} cy="261" r="3" />
+                ))}
+              </g>
+            </g>
+            <g className="express-details" fill="#a5cddb">
+              <path fill="currentColor" d="M6 218H413L445 239H6Z" />
+              {Array.from({ length: 12 }, (_, i) => (
+                <rect
                   key={i}
-                  style={{ animationDelay: -i * 0.65 + "s" }}
-                  d="M-19 3Q-28 -9 -14 -11Q-2 -25 8 -13Q24 -15 22 0Q22 11 5 9Q-6 17 -19 3Z"
+                  x={17 + 32 * i}
+                  y="222"
+                  rx="3.5"
+                  width="23"
+                  height="13"
+                  stroke="none"
                 />
               ))}
             </g>
-          </g>
-          <path
-            className="body"
-            d="M6 258L6 166Q7 165 14 165L202 165L202 92L326 92L326 151L545 151C572 151 591 163 596 178C600 187 600 204 600 214Q600 242 587 250L585 258Z"
-          />
-          <g className="engine-details">
-            <path
-              fill="currentColor"
-              d="M5 169H201V250H5ZM199 98H324V252H199ZM182 92L192 78H332L341 92Z"
-            />
-            <path d="M16 183H186V237H16ZM211 118H248V179H211ZM260 118H306V179H260Z" />
-            <path d="M269 122V173M281 122V173M210 142H245M262 142H305" />
-            <path d="M30 186V235M44 186V235M158 186V235M172 186V235M335 153V233M345 153V233M417 153V233M427 153V233M493 153V233M504 153V233M548 151V229M563 153V231" />
-            <path d="M324 179H564M324 185H566M327 219H580M327 224H580M575 159Q604 184 582 231" />
-            <path d="M21 251H609V263H21Z" />
-            <path
-              fill="currentColor"
-              d="M609 262L663 293V298H631L604 270ZM589 232H629V251H589Z"
-            />
-            <g fill="currentColor" stroke="none">
-              {Array.from({ length: 15 }, (_, i) => (
-                <circle key={i} cx={339 + 15 * i} cy={168} r="2.1" />
-              ))}
-              <path d="M69 209L86 203L100 186L114 203L133 209L113 215L100 232L86 215Z" />
-            </g>
-            <path d="M222 200H294V222H222Z" stroke="var(--paper)" fill="none" />
-            <path d="M233 211H284" stroke="var(--paper)" />
-          </g>
-          <g className="drivers">
-            {[137, 178, 533].map((x) => (
-              <Wheel key={x} x={x} y={280} r={19} />
-            ))}
-            {[255, 333, 411, 489].map((x) => (
-              <Wheel key={x} x={x} y={261} r={38} />
-            ))}
-            <g className="rod" fill="#c46c46">
-              <path d="M253 254H489Q499 261 489 268H253Q245 261 253 254Z" />
-              {[255, 333, 411, 489].map((x) => (
-                <circle key={x} cx={x} cy="261" r="3" />
+            <g className="windows" stroke="none" opacity="0" fill="#ffd888">
+              {Array.from({ length: 12 }, (_, i) => (
+                <rect
+                  key={i}
+                  x={17 + i * 32}
+                  y="222"
+                  width="23"
+                  height="13"
+                  rx="3.5"
+                />
               ))}
             </g>
-          </g>
-          <g className="express-details" fill="#a5cddb">
-            <path fill="currentColor" d="M6 218H413L445 239H6Z" />
-            {Array.from({ length: 12 }, (_, i) => (
-              <rect
-                key={i}
-                x={17 + 32 * i}
-                y="222"
-                rx="3.5"
-                width="23"
-                height="13"
-                stroke="none"
+            <g className="streamline">
+              <path
+                d="M461 184Q507 187 546 215L578 237Q538 232 513 217Z"
+                fill="currentColor"
               />
-            ))}
-          </g>
-          <g className="windows" stroke="none" opacity="0" fill="#ffd888">
-            {Array.from({ length: 12 }, (_, i) => (
-              <rect
-                key={i}
-                x={17 + i * 32}
-                y="222"
-                width="23"
-                height="13"
-                rx="3.5"
+              <path
+                d="M171 184V216M171 242V284M331 184V216M331 242V284M400 284V207Q400 200 408 200H421V284M13 248H440Q504 248 562 254T672 271"
+                strokeWidth="2.5"
+                fill="none"
               />
-            ))}
-          </g>
-          <g className="streamline">
-            <path
-              d="M461 184Q507 187 546 215L578 237Q538 232 513 217Z"
-              fill="currentColor"
-            />
-            <path
-              d="M171 184V216M171 242V284M331 184V216M331 242V284M400 284V207Q400 200 408 200H421V284M13 248H440Q504 248 562 254T672 271"
-              strokeWidth="2.5"
-              fill="none"
-            />
-            <path fill="#497a95" d="M7 266H430Q561 268 660 279L632 284H7Z" />
-            <path d="M602 253L633 259" strokeWidth="5" />
-            <path d="M11 194H379M169 256H308M18 256H148" strokeWidth="1.8" />
+              <path fill="#497a95" d="M7 266H430Q561 268 660 279L632 284H7Z" />
+              <path d="M602 253L633 259" strokeWidth="5" />
+              <path d="M11 194H379M169 256H308M18 256H148" strokeWidth="1.8" />
+            </g>
           </g>
         </g>
+      </g>
+      <g className="tunnel" opacity="0" fill="#213048" stroke="#172137">
+        <path
+          d="M1040 304V166Q1040 60 1154 60Q1268 60 1268 166V304Z"
+          fill="#111b2a"
+        />
+        <path d="M1154 60L1320 4V303H1154V166Q1154 88 1092 74Q1118 60 1154 60Z" />
+        <path
+          d="M1032 302V164C1032 13 1277 13 1277 164V302H1248V164C1248 52 1061 52 1061 164V302Z"
+          fill="#506481"
+        />
+        <path
+          d="M1046 301V164C1046 34 1262 34 1262 164V301"
+          fill="none"
+          stroke="#92a5b5"
+          strokeDasharray="4 13"
+          strokeWidth="24"
+        />
+        <path
+          d="M1062 302V166Q1062 96 1116 89Q1062 91 1062 166Z"
+          fill="#101b2b"
+        />
+        <rect x="1134" y="48" width="40" height="21" rx="4" fill="#172137" />
+        <circle cx="1154" cy="59" r="6" fill="#ffcf80" stroke="none" />
       </g>
     </svg>
   );
@@ -696,13 +731,18 @@ function JourneyArt() {
     function tick(now: number) {
       const dt = Math.min(50, now - last);
       last = now;
-      current += (target - current) * (1 - Math.exp(-dt / 108));
-      if (Math.abs(target - current) < 0.001 || reduced.matches)
+      current += (target - current) * (1 - Math.exp(-dt / 76));
+      if (
+        Math.abs(target - current) < 0.002 ||
+        reduced.matches ||
+        scrollY < start - innerHeight ||
+        scrollY > start + length + innerHeight
+      )
         current = target;
       paint(current, compact);
       if (
         Math.abs(target - current) > 0.035 &&
-        now - lastRail > 178 &&
+        now - lastRail > 230 &&
         rail.classList.contains("in-view")
       ) {
         sound("rail");
@@ -711,7 +751,8 @@ function JourneyArt() {
       frame = current === target ? 0 : requestAnimationFrame(tick);
     }
     function scroll() {
-      const next = 3 * clamp((scrollY - start) / length);
+      const progress = 3 * clamp((scrollY - start) / length);
+      const next = reduced.matches ? Math.round(progress) : progress;
       if (target === next) return;
       target = next;
       if (!frame) {
@@ -724,16 +765,19 @@ function JourneyArt() {
       start = scene.getBoundingClientRect().top + scrollY;
       length = scene.offsetHeight - scene.firstElementChild!.clientHeight;
       target = current = 3 * clamp((scrollY - start) / length);
+      if (reduced.matches) target = current = Math.round(current);
       paint(current, compact);
     }
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(document.body);
     observer.observe(scene);
+    reduced.addEventListener("change", measure);
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      reduced.removeEventListener("change", measure);
       window.removeEventListener("scroll", scroll);
     };
   }, []);

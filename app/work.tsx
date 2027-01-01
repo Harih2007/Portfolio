@@ -1,3 +1,4 @@
+import { FileLink, fileLink } from "./files";
 import { record } from "./events";
 import { Pal } from "./pal";
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -6,21 +7,68 @@ import { Stage } from "./scroll";
 import { Explanation } from "./diagrams";
 import { Sheet, tick } from "./studio";
 export const projects = [
-  ["TerraShield", "Early warnings for invasive species.", "https://terra-shield-self.vercel.app"],
-  ["RoadVision", "Automatic number plate detection and recognition.", "https://road-vision-ten.vercel.app"],
-  ["Seal", "Detecting and tracking fish underwater.", "https://seal-sigma-sepia.vercel.app"],
-  ["Faber", "A shared design canvas for working together.", "https://faber-kohl.vercel.app"],
+  [
+    "TerraShield",
+    "Early warnings for invasive species.",
+    "https://terra-shield-self.vercel.app",
+  ],
+  [
+    "RoadVision",
+    "Automatic number plate detection and recognition.",
+    "https://road-vision-ten.vercel.app",
+  ],
+  [
+    "Seal",
+    "Detecting and tracking fish underwater.",
+    "https://seal-sigma-sepia.vercel.app",
+  ],
+  [
+    "Faber",
+    "A shared design canvas for working together.",
+    "https://faber-kohl.vercel.app",
+  ],
   ["VisionSpace", "AI interior redesign from a room photo."],
-  ["Reclaim", "Bringing local scrap shops online.", "https://reclaim-navy-sigma.vercel.app"],
-  ["Mantis", "My first mobile app, a voice-guided object finder.", "https://mantis-blush.vercel.app"],
+  [
+    "Reclaim",
+    "Bringing local scrap shops online.",
+    "https://reclaim-navy-sigma.vercel.app",
+  ],
+  [
+    "Mantis",
+    "My first mobile app, a voice-guided object finder.",
+    "https://mantis-blush.vercel.app",
+  ],
 ] as const;
+const tints = [
+  "#83b858",
+  "#ff7348",
+  "#38b4d8",
+  "#ab8aff",
+  "#cc9b69",
+  "#b4cf44",
+  "#9ad957",
+];
+function preview(index: number) {
+  return index === 4
+    ? "/assets/visionspace.webp"
+    : "/previews/" + projects[index][0].toLowerCase() + ".svg";
+}
+export const categories = [
+  ["AI", "Web"],
+  ["AI", "Web"],
+  ["AI", "Web"],
+  ["Web", "Design"],
+  ["AI", "Design"],
+  ["Web"],
+  ["AI", "Mobile"],
+];
 const notes = [
   [
     "Which sightings need attention?",
     "A photo of an unfamiliar plant is a clue. Its location and what’s growing around it give the sighting context.",
     "A geo-tagged photo goes through species identification. Vegetation data adds environmental context, and previous sightings help trace how the species spreads.",
     "Gemini Vision · Leaflet.js · Agent memory",
-    "Live alerts and map statistics at Hindsight Hackathon.",
+    "Hindsight Hackathon 2026 · Participant.",
   ],
   [
     "Can a camera read the plate and flag an unusual result?",
@@ -53,7 +101,7 @@ const notes = [
   [
     "Where can I take the scrap I have at home?",
     "A pile of scrap and a shop willing to take it can be just a few streets apart. Finding that shop is the first problem.",
-    "The flow starts with the material someone wants to sell. Reclaim brings local scrap shops online so people can find a nearby option.",
+    "Choose a material, look up nearby shops on the map and compare offers. Reclaim keeps listings, shops and receipts in the browser.",
     "Local discovery · Scrap listings",
     "",
   ],
@@ -114,6 +162,16 @@ const walkthroughs = [
     "Listen for a spoken direction towards the bag.",
   ],
 ];
+// Components involved at each of the three illustrated steps.
+const architecture = [
+  ["Browser · EXIF", "Next.js · Gemini", "Supabase · Leaflet"],
+  ["FastAPI · OpenCV", "YOLOv8 · OCR", "Plate rules · SQLite"],
+  ["OpenCV · video", "YOLO · Fishial", "ByteTrack · CSV"],
+  ["React · canvas", "Yjs · IndexedDB", "Node.js · WebSocket"],
+  ["Room image", "Depth · segmentation", "Generation · Three.js"],
+  ["JavaScript · form", "Browser storage", "Leaflet · map"],
+  ["Web Speech API", "ONNX · YOLOv8n", "Speech synthesis"],
+];
 const takeaways = [
   [
     "Context changes the meaning of a sighting.",
@@ -144,25 +202,54 @@ const takeaways = [
     "Close the loop with a spoken direction that helps the person find the object.",
   ],
 ];
-function ProjectLinks({ index, compact = false }: { index: number; compact?: boolean }) {
+function ProjectLinks({
+  index,
+  compact = false,
+}: {
+  index: number;
+  compact?: boolean;
+}) {
   const [name, , url] = projects[index];
   return (
     <div className={compact ? "wheel-links" : "study-links"}>
       {url && (
-        <a className="pill" href={url} target="_blank" rel="noreferrer"
-          aria-label={"Visit site for " + name}>
+        <a
+          className="pill"
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={"Visit site for " + name}
+        >
           Visit site <Arrow />
         </a>
       )}
-      <a className={url ? "pill source-link" : "pill"} href={repo(index)}
-        target="_blank" rel="noreferrer" aria-label={name + " on GitHub"}
-        title={name + " on GitHub"}>
+      <a
+        className={url ? "pill source-link" : "pill"}
+        href={repo(index)}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={name + " on GitHub"}
+        title={name + " on GitHub"}
+      >
         {compact && url ? (
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
           </svg>
-        ) : <>GitHub <Arrow /></>}
+        ) : (
+          <>
+            GitHub <Arrow />
+          </>
+        )}
       </a>
     </div>
   );
@@ -173,7 +260,7 @@ const stacks = [
   ["Python", "Yolo", "Opencv"],
   ["React", "Tailwindcss", "Nodedotjs", "Docker"],
   ["Python", "React", "Threedotjs", "Opencv"],
-  [],
+  ["Javascript"],
   ["Javascript", "Yolo"],
 ];
 // Two layers of original line art demonstrate the input and output, separate from the product screenshot.
@@ -263,20 +350,25 @@ function Study({ index }: { index: number }) {
     record("project" + index);
   }, [index]);
   return (
-    <article className="case" key={title}>
+    <article
+      className="case"
+      key={title}
+      style={{ "--tint": tints[index] } as CSSProperties}
+    >
       <h2 aria-live="polite">{title}</h2>
       <p>{summary}</p>
+      <ProjectLinks index={index} />
       <a
         className="full-link"
-        aria-label={"Open " + title + " screenshot at full size"}
-        href={"/assets/" + title.toLowerCase() + ".webp"}
+        aria-label={"Open " + title + " preview at full size"}
+        href={preview(index)}
         target="_blank"
         rel="noreferrer"
       >
         <img
           className="full-shot"
-          src={"/assets/" + title.toLowerCase() + ".webp"}
-          alt={title + " interface"}
+          src={preview(index)}
+          alt={title + " interface preview"}
           decoding="async"
         />
       </a>
@@ -300,7 +392,7 @@ function Study({ index }: { index: number }) {
           <Explanation i={index} />
         </div>
         <div>
-          <small>How it works · 0{step + 1} / 03</small>
+          <small>System flow · 0{step + 1} / 03</small>
           <ol>
             {flows[index].map((name, j) => (
               <li key={name}>
@@ -312,6 +404,9 @@ function Study({ index }: { index: number }) {
                   }}
                 >
                   {name}
+                  <span className="system-detail">
+                    {architecture[index][j]}
+                  </span>
                 </button>
               </li>
             ))}
@@ -333,7 +428,6 @@ function Study({ index }: { index: number }) {
         </div>
       </div>
       {outcome && <em>{outcome}</em>}
-      <ProjectLinks index={index} />
     </article>
   );
 }
@@ -402,6 +496,7 @@ export function CaseStudy({
           <button onClick={() => turn(-1)}>Prev</button>
           <small>0{current + 1} / 07</small>
           <button onClick={() => turn(1)}>Next</button>
+          <FileLink hash={fileLink("project", projects[current][0])} />
         </div>
         <Study key={current} index={current} />
         <button className="next-case" onClick={() => turn(1)}>
@@ -472,19 +567,35 @@ function Wheel({ index }: { index: number }) {
   const [origin, open] = useState<DOMRect | null>(null);
   const wheel = useRef<HTMLDivElement>(null);
   const prev = useRef(index);
+  const pointer = useRef("");
+  useEffect(() => {
+    const el = wheel.current!;
+    const clear = () => {
+      if (el.classList.contains("intent")) el.classList.remove("intent");
+    };
+    window.addEventListener("scroll", clear, { passive: true });
+    return () => window.removeEventListener("scroll", clear);
+  }, []);
   useEffect(() => {
     show(-1);
     if (prev.current === index) return;
     prev.current = index;
     if (!wheel.current?.classList.contains("in-view")) return;
-    const clicks = [0, 88, 201, 365].map((delay) =>
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      tick();
+      return;
+    }
+    const clicks = [0, 105, 300].map((delay) =>
       window.setTimeout(() => tick(), delay),
     );
     return () => clicks.forEach(clearTimeout);
   }, [index]);
   function expand() {
     const shot = wheel.current?.querySelector(".active .shot");
-    if (shot) open(shot.getBoundingClientRect());
+    if (shot) {
+      show(-1);
+      open(shot.getBoundingClientRect());
+    }
   }
   const item = projects[index];
   return (
@@ -492,10 +603,24 @@ function Wheel({ index }: { index: number }) {
       <div
         ref={wheel}
         className="wheel"
-        style={{ "--turn": index } as CSSProperties}
+        style={{ "--turn": index, "--tint": tints[index] } as CSSProperties}
       >
         <Dial />
+        <div className="work-light" key={item[0]} aria-hidden="true" />
         <Pal pose="peek" />
+        <span className="dial-note" aria-hidden="true" key={"note" + index}>
+          {
+            [
+              "In the field",
+              "On the road",
+              "Underwater",
+              "On the canvas",
+              "Inside the room",
+              "In the neighbourhood",
+              "My first app",
+            ][index]
+          }
+        </span>
         <i key={index} className="ratchet" aria-hidden="true" />
         {projects.map(([name], i) => {
           const distance = ((i - index + 10) % 7) - 3;
@@ -509,18 +634,34 @@ function Wheel({ index }: { index: number }) {
                 (i === 6 ? "phone-shot " : "") +
                 (active ? "active" : near ? "near" : "far")
               }
-              style={{ "--offset": distance } as CSSProperties}
+              style={
+                { "--offset": distance, "--tint": tints[i] } as CSSProperties
+              }
               inert={!active}
             >
               <button
                 className={"shot " + (active && shown === i ? "show" : "")}
+                onPointerDown={(e) => {
+                  pointer.current = e.pointerType;
+                }}
+                onPointerMove={(e) => {
+                  if (
+                    active &&
+                    e.pointerType === "mouse" &&
+                    (e.movementX || e.movementY)
+                  )
+                    wheel.current?.classList.add("intent");
+                }}
                 onPointerLeave={(e) => {
-                  if (e.pointerType === "mouse") show(-1);
+                  if (e.pointerType === "mouse") {
+                    wheel.current?.classList.remove("intent");
+                    show(-1);
+                  }
                 }}
                 onClick={(e) => {
                   if (
                     e.detail === 0 ||
-                    matchMedia("(hover:hover)").matches ||
+                    pointer.current === "mouse" ||
                     shown === i
                   )
                     expand();
@@ -535,17 +676,23 @@ function Wheel({ index }: { index: number }) {
                 }
                 aria-pressed={active ? shown === i : undefined}
               >
+                <span className="device" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
                 <img
-                  src={"/assets/" + name.toLowerCase() + ".webp"}
-                  loading={i < 2 || i === 6 ? "eager" : "lazy"}
+                  src={preview(i)}
+                  loading={active || near ? "eager" : "lazy"}
                   decoding="async"
-                  alt={name + " screenshot"}
+                  alt={name + " interface preview"}
                 />
                 <span className="hint">
                   <span className="touch-hint">How it works</span>
                   <span className="desktop-hint">Case study</span> +
                 </span>
                 {active && <Explanation i={i} />}
+                {shown === i && <span className="tap-study">Case study +</span>}
               </button>
               <span className="neighbour">{name}</span>
             </div>
@@ -554,7 +701,10 @@ function Wheel({ index }: { index: number }) {
       </div>
       <div className="caption" key={index} aria-live="polite">
         <h3>
-          <button onClick={expand} aria-label={"Read case study for " + item[0]}>
+          <button
+            onClick={expand}
+            aria-label={"Read case study for " + item[0]}
+          >
             {item[0]}
             <sup>＋</sup>
           </button>

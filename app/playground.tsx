@@ -2,46 +2,121 @@ import { useState, useRef, useEffect, type PointerEvent } from "react";
 import { record } from "./events";
 import { tick } from "./studio";
 
+const puzzles = [
+  {
+    piece: "queen",
+    symbol: "♕",
+    from: 22,
+    target: 14,
+    black: 7,
+    white: 21,
+    pawns: [] as number[],
+    hint: "Look for a checking square protected by your king.",
+    answer:
+      "Qg7# · The king protects the queen on g7. Every escape is covered.",
+  },
+  {
+    piece: "rook",
+    symbol: "♖",
+    from: 56,
+    target: 0,
+    black: 6,
+    white: 60,
+    pawns: [13, 14, 15],
+    hint: "Black’s own pawns block the king’s escape. Look along the back rank.",
+    answer:
+      "Ra8# · The rook covers the back rank and the three pawns box the king in.",
+  },
+];
 function Chess() {
   const [move, set] = useState(-1);
-  const solved = move === 14;
+  const [round, play] = useState(0);
+  const [hint, reveal] = useState(false);
+  const [focus, select] = useState(puzzles[0].from);
+  const game = puzzles[round];
+  const solved = move === game.target;
   function tryMove(i: number) {
     if (solved) return;
     tick("chess");
-    if (i === 14) record("chess");
-    set(i === 22 ? -1 : i);
+    if (i === game.target) record("chess");
+    set(i === game.from ? -1 : i);
+  }
+  function reset(next: number) {
+    play(next);
+    select(puzzles[next].from);
+    reveal(false);
+    set(-1);
   }
   return (
     <div className="game puzzle">
       <p aria-live="polite">
         {solved
-          ? "Qg7# · The king protects the queen on g7. Every escape is covered."
-          : move < 0
-            ? "White to play. Find mate in one with the queen."
-            : "There’s no mate on " + square(move) + ". Try another square."}
+          ? game.answer
+          : hint
+            ? game.hint
+            : move < 0
+              ? "White to play. Find mate in one with the " + game.piece + "."
+              : "No mate on " + square(move) + ". Try another square."}
       </p>
-      <div className="board">
+      <div
+        className="board"
+        role="group"
+        aria-label="Choose a destination square"
+      >
         {Array.from({ length: 64 }, (_, i) => {
-          const q = i === (solved ? 14 : 22);
-          const piece = i === 7 ? "♚" : i === 21 ? "♔" : q ? "♕" : "";
+          const active = i === (solved ? game.target : game.from);
+          const pawn = game.pawns.includes(i);
+          const piece =
+            i === game.black
+              ? "♚"
+              : i === game.white
+                ? "♔"
+                : pawn
+                  ? "♟"
+                  : active
+                    ? game.symbol
+                    : "";
           return (
             <button
               key={i}
+              tabIndex={i === focus ? 0 : -1}
+              onFocus={() => select(i)}
+              onKeyDown={(e) => {
+                const next = (
+                  {
+                    ArrowUp: i - 8,
+                    ArrowDown: i + 8,
+                    ArrowLeft: i % 8 ? i - 1 : i,
+                    ArrowRight: i % 8 === 7 ? i : i + 1,
+                  } as Record<string, number>
+                )[e.key];
+                if (next === undefined) return;
+                e.preventDefault();
+                (
+                  e.currentTarget.parentElement?.children[next] as
+                    | HTMLElement
+                    | undefined
+                )?.focus();
+              }}
               aria-label={
                 square(i) +
-                (i === 7
+                (i === game.black
                   ? " black king"
-                  : i === 21
+                  : i === game.white
                     ? " white king"
-                    : q
-                      ? " white queen"
-                      : "")
+                    : pawn
+                      ? " black pawn"
+                      : active
+                        ? " white " + game.piece
+                        : "")
               }
-              onClick={() => tryMove(i)}
+              onClick={() => {
+                reveal(false);
+                tryMove(i);
+              }}
               className={[
                 (i + Math.floor(i / 8)) % 2 ? "black" : "",
-                "",
-                q ? "queen" : "",
+                active ? "queen" : "",
                 i === move && !solved ? "miss" : "",
               ].join(" ")}
             >
@@ -52,9 +127,19 @@ function Chess() {
           );
         })}
       </div>
-      <button className="game-link" onClick={() => set(-1)}>
-        Reset board ↺
-      </button>
+      <div className="puzzle-tools">
+        <button className="game-link" onClick={() => reset(round)}>
+          Reset ↺
+        </button>
+        {!solved && (
+          <button className="game-link" onClick={() => reveal(!hint)}>
+            {hint ? "Hide hint" : "Hint"}
+          </button>
+        )}
+        <button className="game-link" onClick={() => reset(1 - round)}>
+          Puzzle {2 - round} →
+        </button>
+      </div>
     </div>
   );
 }

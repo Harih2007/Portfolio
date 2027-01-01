@@ -109,9 +109,12 @@ export function Sheet({
   useEffect(() => {
     const el = ref.current!;
     el.showModal();
-    animate();
+    const enter = animate();
     tick("paper");
-    return () => el.close();
+    return () => {
+      enter.cancel();
+      el.close();
+    };
   }, []);
   const dismiss = () => {
     if (closing.current) return;
@@ -155,22 +158,22 @@ const sections = [
   "home",
   "work",
   "research",
-  "skills",
   "hackathons",
-  "about",
   "experience",
+  "skills",
   "hobbies",
+  "about",
   "contact",
 ];
 const labels = [
   "Home",
   "Projects",
   "CVE findings",
-  "Skills",
   "Hackathons",
-  "About",
   "Journey",
+  "Skills",
   "Hobbies",
+  "About",
   "Contact",
 ];
 export function Progress() {
@@ -184,10 +187,10 @@ export function Progress() {
       "wood",
       "stamp",
       "pencil",
-      "pencil",
-      "paper",
       "whistle",
+      "pencil",
       "hit",
+      "paper",
       "flight",
     ] as const;
     const nodes = sections.map((s) => document.getElementById(s)!);
@@ -211,7 +214,10 @@ export function Progress() {
         links[last]?.removeAttribute("aria-current");
         links[index].setAttribute("aria-current", "location");
         clearTimeout(cue);
-        if (last >= 0) cue = window.setTimeout(() => tick(sounds[index]), 105);
+        if (last >= 0 && !calm())
+          cue = window.setTimeout(() => {
+            if (!document.querySelector("dialog[open]")) tick(sounds[index]);
+          }, 185);
         last = index;
       }
     }

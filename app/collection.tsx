@@ -103,7 +103,7 @@ export function Collection() {
       document.removeEventListener("close", announce, true);
     };
   }, []);
-  if (!points[8]) return null;
+  if (!points.length) return null;
   return (
     <>
       <button
@@ -135,6 +135,11 @@ export function Collection() {
             Travel journal · {points[8] + Number(points[8] === 8)} of 9
           </small>
           <h2>My stamps</h2>
+          <div className="stamp-track" aria-hidden="true">
+            {badges.map(([name, , , count], i) => (
+              <i key={name} data-filled={points[i] === count} />
+            ))}
+          </div>
           <ul className="stamps">
             {badges.map(([name, hint, , n], i) => (
               <li key={name} data-earned={points[i] === n}>
@@ -151,6 +156,17 @@ export function Collection() {
               </li>
             ))}
           </ul>
+          <button
+            className="pill stamp-print"
+            onClick={() => {
+              open(null);
+              window.dispatchEvent(
+                new CustomEvent("hari:desk", { detail: "print" }),
+              );
+            }}
+          >
+            Add stamps to my postcard ↗
+          </button>
         </Sheet>
       )}
     </>

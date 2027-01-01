@@ -55,6 +55,7 @@ function Scanner({
       <svg
         width={w}
         height={h}
+        style={{ width: w, height: h }}
         viewBox="0 0 120 100"
         preserveAspectRatio="none"
       >
@@ -96,6 +97,12 @@ function Terra() {
         </g>
       ))}
       <circle cx="463" cy="158" r="39" className="beacon" />
+      <circle cx="463" cy="158" r="30" className="beacon delayed" />
+      <path
+        className="growing-path"
+        d="M394 177Q370 95 411 101T514 123Q551 199 490 190"
+        pathLength="1"
+      />
       <circle cx="463" cy="158" r="12" fill="currentColor" />
       <path d="M463 154Q404 84 463 75Q522 84 463 154Z" fill="var(--paper)" />
       <circle cx="463" cy="103" r="11" />
@@ -131,6 +138,10 @@ function Road() {
         <path d="M422 201V208M431 201V208M443 201V208M448 201V208M457 201V208" />
       </g>
       <path className="beam" d="M409 212H471" strokeWidth="5" />
+      <path
+        className="plate-lock"
+        d="M404 201v-14h16m39 0h16v14m0 4v14h-16m-39 0h-16v-14"
+      />
       <Scanner x={342} y={104} w={197} h={148} />
       <Label x={133} y={274} step={1}>
         Road camera
@@ -154,6 +165,8 @@ function Seal() {
       <Trail d="M81 225Q215 109 281 182T455 149" />
       <g className="tracking">
         <g className="swim" fill="var(--paper)">
+          <circle className="bubble" cx="510" cy="145" r="5" />
+          <circle className="bubble delayed" cx="525" cy="135" r="3" />
           <path d="M496 154Q437 91 391 147L362 122L367 184L391 162Q450 211 496 154ZM420 129L436 115L452 131M457 136Q440 155 458 175" />
           <circle cx="474" cy="151" r="3" fill="currentColor" />
         </g>
@@ -190,7 +203,7 @@ function Faber() {
         pathLength="1"
         d="M232 228L286 169L310 192L332 168L359 202"
       />
-      <circle cx="258" cy="155" r="9" />
+      <circle cx="258" cy="155" r="9" className="edit-point" />
       <Scanner x={224} y={123} w={143} h={113} />
       <Trail d="M55 181Q96 107 209 137M395 226Q467 262 540 177" />
       <g fill="currentColor">
@@ -216,6 +229,11 @@ function Room() {
         <path d="M31 93L80 124H174L221 93M80 124V209L31 249H221L174 209V124M80 209H174M380 93L426 124H523L569 93M426 124V209L380 249H569L523 209V124M426 209H523" />
       </g>
       <path d="M31 93H221V249H31ZM380 93H569V249H380ZM97 143H149V185H97ZM123 143V185M462 143H496V165H462Z" />
+      <path
+        className="growing-path"
+        pathLength="1"
+        d="M380 249L426 209V124L523 124V209L569 249M426 209H523"
+      />
       <Scanner x={23} y={86} w={206} h={170} />
       <Trail d="M239 163H364" />
       <g className="furnish" fill="var(--paper)">
@@ -252,6 +270,7 @@ function Reclaim() {
         d="M421 150H539V237H421ZM408 151L427 100H533L552 151Q539 173 524 151Q509 173 495 151Q480 173 465 151Q451 173 437 151Q423 173 408 151ZM440 237V189H473V237M490 188H522V210H490Z"
         fill="var(--paper)"
       />
+      <circle className="beacon" cx="456" cy="204" r="10" />
       <Scanner x={396} y={83} w={167} h={173} />
       <Label x={125} y={283} step={1}>
         List scrap
@@ -275,6 +294,10 @@ function Mantis() {
       <g transform="translate(170 82)">
         <path d="M-30 33V-10Q-30 -27 -15 -27H15Q30 -27 30 -10V33Q30 42 20 42H-20Q-30 42 -30 33ZM-10 -27V-36H10V-27M-18 7H18V29H-18Z" />
       </g>
+      <path
+        className="audio-echo"
+        d="M212 55Q235 79 212 107M222 47Q250 79 222 115"
+      />
       <Scanner x={111} y={26} w={118} h={119} />
       <Trail d="M92 392C236 330 38 247 166 149" />
       <circle cx="92" cy="402" r="30" className="beacon" />

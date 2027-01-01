@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Arial,sans-serif" fill="#211f24">
+<rect x="0" y="0" width="960" height="540" rx="0" fill="#faf9f6"/>
+<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".9" fill="#d7d4cd"/></pattern><rect x="0" y="72" width="960" height="468" rx="0" fill="url(#dots)"/>
+<path d="M37 51V30Q37 17 51 17H69L61 27H52Q48 27 48 32H64L56 41H48V51Z" fill="#211f24" />
+<text x="73" y="49" font-size="32" font-weight="bold" letter-spacing="-.065em">faber</text>
+<text x="628" y="43" font-size="16" >Join a board</text>
+<rect x="753" y="14" width="166" height="44" rx="22" fill="#211f24"/>
+<text x="836" y="42" font-size="16" text-anchor="middle" font-weight="bold" fill="#fff">My boards  →</text>
+<g text-anchor="middle"><text x="480" y="210" font-size="107" font-weight="bold" letter-spacing="-.065em">Think it.</text>
+<text x="480" y="303" font-size="116" font-family="Georgia,serif" font-style="italic" letter-spacing="-.05em">Make it.</text>
+<text x="480" y="356" font-size="21" >A shared canvas for ideas, sketches and designs.</text>
+<text x="480" y="385" font-size="21" >Sketch offline. Sync when connected.</text>
+</g><rect x="374" y="415" width="212" height="44" rx="22" fill="#211f24"/>
+<text x="480" y="443" font-size="16" text-anchor="middle" font-weight="bold" fill="#fff">Start a new board   →</text>
+<g transform="rotate(-13 138 190)"><svg x="44" y="104" width="181" height="181"
+      viewBox="0 0 250 250"
+      fill="#b3a2ff"
+      stroke="#1e1b22"
+      stroke-width="3"
+      stroke-linejoin="round"
+    >
+      <path d="M122 40C141 -22 205 6 182 64C243 29 269 103 204 119C265 140 234 206 181 170C214 236 139 257 121 197C100 260 33 232 64 171C1 205 -19 139 40 118C-19 93 16 33 66 64C38 1 113 -18 122 40Z" />
+      <g fill="#201e23">
+        <ellipse cx="99" cy="106" rx="7" ry="17" />
+        <ellipse cx="144" cy="106" rx="7" ry="17" />
+      </g>
+      <path
+        d="M85 137Q121 179 159 135M80 140l9-7m65-2 10 8"
+        stroke-width="5"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </svg></g><g transform="translate(765 121) rotate(10)"><rect x="0" y="0" width="135" height="127" rx="0" fill="#ffe082"/>
+<text x="18" y="52" font-size="26" font-family="Georgia,serif" font-style="italic" letter-spacing="-.05em">Start</text>
+<text x="18" y="81" font-size="26" font-family="Georgia,serif" font-style="italic" letter-spacing="-.05em">here!</text>
+</g><path d="M113 458Q31 371 165 371T159 424Q76 399 254 335M217 338L254 335L237 367" fill="none" stroke="#211f24" stroke-width="5" stroke-linecap="round"/>
+<path d="M717 321L747 402L766 369L806 356Z" fill="#ff8261" stroke="#211f24" stroke-width="3"/>
+<path d="M216 282L257 267L239 311L232 290Z" fill="#ac95ff" stroke="#211f24" stroke-width="3"/>
+</svg>

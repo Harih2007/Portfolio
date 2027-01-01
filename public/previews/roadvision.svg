@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Arial,sans-serif" fill="#171e1e">
+<rect x="0" y="0" width="960" height="540" rx="0" fill="#f2f2ed"/>
+<rect x="0" y="0" width="182" height="540" rx="0" fill="#161e1e"/>
+<text x="19" y="55" font-size="27" font-weight="bold" letter-spacing="-.065em" fill="white">RoadVision</text>
+<rect x="10" y="97" width="161" height="45" rx="9" fill="#ff673d"/>
+<text x="25" y="125" font-size="15" >◉　Overview</text>
+<text x="25" y="178" font-size="15" fill="#d3dad7">◫　Monitoring</text>
+<text x="25" y="231" font-size="15" fill="#d3dad7">⚑　Flagged plates</text>
+<text x="25" y="284" font-size="15" fill="#d3dad7">◷　History</text>
+<text x="25" y="337" font-size="15" fill="#d3dad7">◧　Review queue</text>
+<text x="25" y="390" font-size="15" fill="#d3dad7">≡　Audit log</text>
+<text x="218" y="41" font-size="13" letter-spacing="2" font-family="monospace">TRAFFIC ANALYSIS</text>
+<text x="215" y="98" font-size="56" font-weight="bold" letter-spacing="-.065em">Overview</text>
+<rect x="724" y="43" width="196" height="44" rx="22" fill="#171e1e"/>
+<text x="822" y="71" font-size="16" text-anchor="middle" font-weight="bold" fill="#fff">Live monitoring  ↗</text>
+<rect x="217" y="126" width="224" height="95" rx="12" fill="#ffffff"/>
+<text x="235" y="157" font-size="16" >Plate detections</text>
+<text x="235" y="199" font-size="28" >—</text>
+<rect x="458" y="126" width="224" height="95" rx="12" fill="#ffffff"/>
+<text x="476" y="157" font-size="16" >Flagged plates</text>
+<text x="476" y="199" font-size="28" >—</text>
+<rect x="699" y="126" width="224" height="95" rx="12" fill="#ffffff"/>
+<text x="717" y="157" font-size="16" >Camera</text>
+<text x="717" y="199" font-size="28" >—</text>
+<rect x="217" y="245" width="707" height="244" rx="17" fill="#192426"/>
+<path d="M490 488 Q513 387 836 246" fill="none" stroke="#57716e" stroke-width="1.8" />
+<path d="M532 488 Q555 387 847 246" fill="none" stroke="#57716e" stroke-width="1.8" stroke-dasharray="9 7"/>
+<path d="M574 488 Q597 387 858 246" fill="none" stroke="#57716e" stroke-width="1.8" />
+<path d="M616 488 Q639 387 869 246" fill="none" stroke="#57716e" stroke-width="1.8" stroke-dasharray="9 7"/>
+<path d="M658 488 Q681 387 880 246" fill="none" stroke="#ff673d" stroke-width="4" />
+<path d="M700 488 Q723 387 891 246" fill="none" stroke="#57716e" stroke-width="1.8" stroke-dasharray="9 7"/>
+<path d="M742 488 Q765 387 902 246" fill="none" stroke="#57716e" stroke-width="1.8" />
+<path d="M784 488 Q807 387 913 246" fill="none" stroke="#57716e" stroke-width="1.8" stroke-dasharray="9 7"/>
+<text x="249" y="302" font-size="13" letter-spacing="2" font-family="monospace" fill="#ff8862">VIDEO ANALYSIS</text>
+<text x="247" y="357" font-size="45" font-weight="bold" letter-spacing="-.065em" fill="#fff">Upload footage</text>
+<rect x="248" y="391" width="165" height="44" rx="22" fill="#ff673d"/>
+<text x="330.5" y="419" font-size="16" text-anchor="middle" font-weight="bold" fill="#121e1e">Choose video  ↑</text>
+</svg>

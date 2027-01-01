@@ -57,8 +57,12 @@ export function connectChapters() {
       touched.set(node, keys);
     }
     keys.add(property);
-    node.style.setProperty(property, String(value));
+    const next = typeof value === "number" ? n(value) : value;
+    if (node.style.getPropertyValue(property) !== next)
+      node.style.setProperty(property, next);
   }
+  const tunnel = at<SVGGElement>(".train .tunnel");
+  const shutter = at<SVGRectElement>("#exit-rail rect");
   let frame = 0;
   const clips: {
     from: number;
@@ -116,9 +120,6 @@ export function connectChapters() {
     const railFrame = box(rail, journey.firstElementChild as HTMLElement);
     const trackUnit = railFrame.w / 1320;
     const railStart = railFrame.y + 306 * trackUnit;
-    const bookLine =
-      aboutTop + journal.y + journal.h - Math.min(36, journal.w * 0.052);
-    const distance = trainTop + railStart - bookLine;
     const panelBox = box(panels, hobbies);
     const landing = air.getBoundingClientRect();
     const unit = landing.width / 300;
@@ -127,7 +128,7 @@ export function connectChapters() {
       0,
       document.documentElement.scrollHeight - innerHeight,
     );
-    const launchY = playTop + panelBox.y + panelBox.h;
+    const launchY = aboutTop + journal.y + journal.h - 16;
     clips.length = 0;
     // The actual marquee keeps running as its two cubic segments settle on
     // the dial. Interpolate in the original SVG coordinates, including on phones.
@@ -177,7 +178,8 @@ export function connectChapters() {
     });
     // Two halves of a single flip. The last phone and first poster share
     // one centre and one vertical dimension at the edge-on frame.
-    const mid = Math.min(phone.offsetHeight, page.h) * 0.83;
+    const phoneHeight = phone.offsetHeight;
+    const mid = Math.min(phoneHeight, page.h) * 0.9;
     clip(cveTop - h, cveTop, (p) => {
       const u = ease(0.025, 0.945, p),
         front = Math.min(1, 2 * u),
@@ -195,7 +197,7 @@ export function connectChapters() {
               "deg) rotate(" +
               n(-front * 4) +
               "deg) scale(" +
-              n(mix(1, mid / phone.offsetHeight, front)) +
+              n(mix(1, mid / phoneHeight, front)) +
               ")",
       );
       set(shot, "--front-visible", u >= 0.5 ? "hidden" : "visible");
@@ -216,61 +218,148 @@ export function connectChapters() {
       set(deck, "--stack-in", ease(0.63, 0.96, p));
       set(research, "--research-in", ease(0.69, 0.93, p));
     });
-    clip(skillsTop - h, skillsTop, (p) => {
-      const cut = ease(0.055, 0.43, p);
-      const edge = 100 * cut;
-      set(deck, "translate", cut === 0 ? "none" : "0 " + px(cut * h * 0.25));
-      set(deck, "rotate", cut === 0 ? "none" : n(-cut * 12) + "deg");
-      set(deck, "pointer-events", p > 0.22 ? "none" : "auto");
-      set(deck, "--paper-out", 1 - ease(0.22, 0.425, p));
-      set(
-        deck,
-        "clip-path",
-        cut === 0
-          ? "none"
-          : "polygon(-45% " +
-              n(edge - 23) +
-              "%,14% " +
-              n(edge + 3) +
-              "%,33% " +
-              n(edge - 4) +
-              "%,57% " +
-              n(edge + 7) +
-              "%,78% " +
-              n(edge - 2) +
-              "%,140% " +
-              n(edge + 18) +
-              "%,140% 155%,-45% 155%)",
-      );
-      set(research, "--research-out", 1 - ease(0, 0.335, p));
+    // The outgoing poster unfolds at its bottom seam into a line of ink.
+    const lead = story.querySelector<SVGPathElement>(".unfold-line")!;
+    const tails = [...story.querySelectorAll<SVGPathElement>(".station-line")];
+    const firstStop = edge.start - storyTop;
+    const bottom = edge.end - storyTop;
+    const side = screen * 0.038;
+    const foldX = page.cx,
+      foldY = page.cy + page.h * 0.42 - h;
+    lead.setAttribute(
+      "d",
+      [
+        "M",
+        foldX,
+        foldY,
+        "C",
+        foldX,
+        foldY * 0.52,
+        side,
+        foldY * 0.59,
+        side,
+        0,
+        "S",
+        side,
+        firstStop * 0.66,
+        edge.x * 0.47,
+        firstStop * 0.78,
+        "S",
+        edge.x,
+        firstStop - 54,
+        edge.x,
+        firstStop,
+      ].join(" "),
+    );
+    clip(storyTop - h, edge.start - h * 0.6, (p) => {
+      const turn = ease(0.015, 0.49, p);
+      set(deck, "translate", "0 " + px(turn * page.h * 0.19));
+      set(deck, "rotate", n(-turn * 7) + "deg");
+      set(deck, "pointer-events", p > 0.12 ? "none" : "auto");
+      set(deck, "--paper-out", 1 - ease(0.19, 0.46, p));
+      set(deck, "--unfold", turn);
+      set(research, "--research-out", 1 - ease(0, 0.24, p));
+      set(lead, "stroke-dashoffset", 1 - ease(0.07, 0.98, p));
+      set(lead, "opacity", ease(0.065, 0.17, p));
+      set(story, "--map-in", ease(0.28, 0.68, p));
     });
-    // Delay the title just long enough for the uncoiling line to pass the letters.
-    clip(storyTop - h, storyTop, (p) =>
-      set(story, "--map-in", ease(0.48, 0.78, p)),
+
+    // The route splits and joins the actual rails at the left edge of the train.
+    const edgeY = trainTop - storyTop;
+    const joinX = railFrame.x + railFrame.w * 0.18;
+    tails.forEach((line, i) => {
+      const y = edgeY + railStart + (i ? 4 : -4) * trackUnit;
+      const x = side + (i ? -4 : 4);
+      line.setAttribute(
+        "d",
+        [
+          "M",
+          edge.x,
+          bottom,
+          "C",
+          edge.x,
+          bottom + (edgeY - bottom) * 0.64,
+          x,
+          bottom + (edgeY - bottom) * 0.42,
+          x,
+          edgeY,
+          "V",
+          y - 56,
+          "Q",
+          x,
+          y,
+          x + 56,
+          y,
+          "H",
+          joinX,
+        ].join(" "),
+      );
+    });
+    clip(edge.end - h * 0.61, trainTop, (p) => {
+      const u = ease(0.41, 0.91, p);
+      tails.forEach((line) => {
+        set(line, "stroke-dashoffset", 1 - ease(0, 0.51, p));
+        set(line, "opacity", 1 - ease(0.62, 0.88, p));
+      });
+      const scale = 0.001 + 0.999 * u;
+      track.setAttribute(
+        "transform",
+        "translate(" + n(238 * (1 - scale)) + " 0) scale(" + n(scale) + " 1)",
+      );
+      set(track, "opacity", ease(0.4, 0.55, p));
+      set(track, "--timber", ease(0.51, 0.86, p));
+      set(journey, "--rail-in", ease(0.52, 0.95, p));
+      set(journey, "--journey-in", ease(0.45, 0.84, p));
+    });
+
+    // The outer clip stays in place as the locomotive reaches the tunnel.
+    clip(skillsTop - h, skillsTop, (p) => {
+      const t = ease(0.12, 0.68, p);
+      const portal = ease(0.015, 0.24, p);
+      set(tunnel, "opacity", portal);
+      tunnel.setAttribute(
+        "transform",
+        "translate(" + n(285 * (1 - portal)) + " 0)",
+      );
+      shutter.setAttribute("width", n(1320 - 166 * portal));
+      depart.setAttribute("transform", "translate(" + n(1110 * t) + " 0)");
+      set(journey, "--journey-out", 1 - ease(0, 0.22, p));
+      set(journey, "--rail-out", 1 - ease(0.31, 0.7, p));
+    });
+
+    clip(playTop - h, playTop, (p) => {
+      set(hobbies, "--sport", ease(0.52, 0.79, p));
+      set(hobbies, "--title-wipe", n(106 * (1 - ease(0.26, 0.74, p))) + "%");
+    });
+    clip(
+      playTop + panelBox.y - h * 0.99,
+      playTop + panelBox.y - h * 0.32,
+      (p) => {
+        set(panels, "--spread", ease(0, 0.98, p));
+      },
     );
 
-    // The last point on the measured map grows into an actual pen line
-    // across the gutter. Its endpoint is on the paper above the portrait.
-    const tipX = journal.x + journal.w * (screen <= 760 ? 0.43 : 0.24),
-      tipY = journal.y + Math.min(24, journal.h * 0.03);
-    const gap = aboutTop - edge.end;
+    // Each panel turns on its spine as the notebook opens below it.
+    const tipX = journal.x + journal.w * (screen <= 760 ? 0.43 : 0.24);
+    const tipY = journal.y + Math.min(24, journal.h * 0.03);
+    const gap = aboutTop - (playTop + panelBox.y + panelBox.h);
     thread.setAttribute(
       "d",
       [
         "M",
-        edge.x,
+        panelBox.cx,
         -gap,
         "C",
-        edge.x,
-        -gap * 0.45,
-        screen * 0.69,
-        -gap * 0.3,
-        screen * 0.58,
-        0,
+        panelBox.cx,
+        -gap * 0.2,
+        tipX + 72,
+        -gap * 0.6,
+        tipX + 42,
+        8,
         "S",
-        tipX - 108,
-        tipY - 80,
-        tipX - 31,
+        tipX + 92,
+        tipY - 3,
+        tipX + 32,
         tipY + 8,
       ].join(" "),
     );
@@ -284,61 +373,21 @@ export function connectChapters() {
         Math.min(1.4, screen / 630) +
         ")",
     );
-    clip(edge.end - h * 0.625, aboutTop + tipY - h * 0.295, (p) => {
-      set(thread, "stroke-dashoffset", 1 - ease(0, 0.77, p));
-      set(doodle, "stroke-dashoffset", 1 - ease(0.69, 1, p));
-      set(book, "--open-book", ease(0.23, 0.87, p));
+    clip(aboutTop - gap - h * 0.54, aboutTop + tipY - h * 0.23, (p) => {
+      set(panels, "--close-pages", ease(0.18, 0.82, p));
+      set(thread, "stroke-dashoffset", 1 - ease(0.04, 0.77, p));
+      set(doodle, "stroke-dashoffset", 1 - ease(0.67, 1, p));
+      set(book, "--open-book", ease(0.15, 0.93, p));
     });
-    // Two rules on the lower margin become the same rails the train runs on.
-    const lineWidth = (journal.w * 0.76) / railFrame.w;
-    clip(Math.max(aboutTop, trainTop - h), trainTop, (p) => {
-      const u = ease(0.03, 0.81, p);
-      const scale = mix(lineWidth, 1, u),
-        y = mix(0.39, 1, u);
-      const x = ((journal.cx - railFrame.cx) / trackUnit) * (1 - u);
-      if (u === 1) track.removeAttribute("transform");
-      else
-        track.setAttribute(
-          "transform",
-          "translate(" +
-            n(660 + x) +
-            " " +
-            n(306 - (distance * (1 - u)) / trackUnit) +
-            ") scale(" +
-            n(scale) +
-            " " +
-            n(y) +
-            ") translate(-660 -306)",
-        );
-      set(track, "opacity", 0.42 + 0.58 * u);
-      set(track, "--timber", ease(0.31, 0.77, p));
-      set(journey, "--rail-in", ease(0.56, 0.9, p));
-      set(journey, "--journey-in", ease(0.54, 0.8, p));
-    });
-    // Keep the original express on its own track while the hobby title
-    // is written behind it. Each real illustration has its own reveal.
-    clip(playTop - h, playTop, (p) => {
-      const t = ease(0.04, 0.68, p);
-      depart.setAttribute("transform", "translate(" + n(1530 * t * t) + " 0)");
-      set(rail, "translate", p === 0 ? "none" : "0 " + px(h * 0.28 * t));
-      set(journey, "--journey-out", 1 - ease(0, 0.195, p));
-      set(journey, "--rail-out", 1 - ease(0.49, 0.705, p));
-      set(hobbies, "--sport", ease(0.55, 0.77, p));
-      set(hobbies, "--title-wipe", n(105 * (1 - ease(0.185, 0.685, p))) + "%");
-    });
-    clip(
-      playTop + panelBox.y - h * 0.98,
-      Math.min(endY, playTop + panelBox.y - h * 0.26),
-      (p) => {
-        set(panels, "--spread", p);
-      },
+    clip(launchY - h * 0.8, launchY - h * 0.34, (p) =>
+      set(book, "--signed", ease(0, 1, p)),
     );
-    // The plane flies from the last panel to the existing mail link. The
+    // The plane flies from the notebook to the existing mail link. The
     // measured path is shared by the drawing and the plane itself.
     if (unit > 0) {
       const right = (screen * 0.954 - landing.left) / unit;
       const start = (launchY - planeTop) / unit;
-      const x = (screen * 0.78 - landing.left) / unit;
+      const x = (journal.x + journal.w * 0.85 - landing.left) / unit;
       const bend = (mailTop - planeTop) / unit;
       const line = [
         "M",
@@ -416,7 +465,22 @@ export function connectChapters() {
     }
     draw();
   }
-  const observer = new ResizeObserver(measure);
+  let resizeFrame = 0;
+  let previousWidth = innerWidth;
+  function widthChanged() {
+    // Mobile browser chrome can resize every frame without changing svh geometry.
+    if (previousWidth === innerWidth) return;
+    previousWidth = innerWidth;
+    resize();
+  }
+  function resize() {
+    if (!resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        measure();
+      });
+  }
+  const observer = new ResizeObserver(resize);
   for (const section of [
     document.body,
     work,
@@ -431,16 +495,19 @@ export function connectChapters() {
     observer.observe(section);
   measure();
   window.addEventListener("scroll", queue, { passive: true });
-  window.addEventListener("resize", measure);
+  window.addEventListener("resize", widthChanged);
   return () => {
     observer.disconnect();
+    cancelAnimationFrame(resizeFrame);
     cancelAnimationFrame(frame);
     window.removeEventListener("scroll", queue);
-    window.removeEventListener("resize", measure);
+    window.removeEventListener("resize", widthChanged);
     for (const [el, keys] of touched)
       for (const key of keys) el.style.removeProperty(key);
     wave.setAttribute("d", originalWave);
-    for (const el of [track, depart, plane]) el.removeAttribute("transform");
+    for (const el of [track, depart, plane, tunnel])
+      el.removeAttribute("transform");
+    shutter.setAttribute("width", "1320");
     trail.setAttribute("d", originalTrail);
   };
 }

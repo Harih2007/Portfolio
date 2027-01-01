@@ -1,3 +1,4 @@
+import { FileLink, fileLink } from "./files";
 import { useRef, useState, useEffect } from "react";
 import { Sheet, tick } from "./studio";
 import { Skull } from "./drawings";
@@ -22,12 +23,16 @@ export function Timeline({
   close: () => void;
 }) {
   const [index, select] = useState(initial);
+  useEffect(() => record("cve" + index), [index]);
   const item = records[index];
   const id = "CVE-2026-" + item[1];
   return (
     <Sheet title="CVE case files" origin={origin} close={close}>
       <div className="case-board">
-        <small>Research archive · Public records</small>
+        <div className="research-tools">
+          <small>Research archive · Public records</small>
+          <FileLink hash={fileLink("research", id)} />
+        </div>
         <div className="case-pins">
           <svg
             viewBox="0 0 600 64"

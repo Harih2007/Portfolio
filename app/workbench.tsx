@@ -5,7 +5,7 @@ import {
   type PointerEvent,
   type CSSProperties,
 } from "react";
-import { chapters, desk } from "./guide";
+import { chapters, desk, artwork } from "./guide";
 import { brim, band, glyphs } from "./identity";
 import { tick } from "./studio";
 import { clamp } from "./scroll";
@@ -299,8 +299,8 @@ export function Corner({ active }: { active: number }) {
           <small>
             0{active + 1} / {chapters[active][1]} · Construction
           </small>
-          <Construction index={active} />
-          <p>{details[active]}</p>
+          <Construction index={artwork[active]} />
+          <p>{details[artwork[active]]}</p>
           {locked && (
             <div className="layer-tabs">
               <button

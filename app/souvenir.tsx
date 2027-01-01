@@ -74,13 +74,14 @@ export default function Souvenir({
 }) {
   const card = useRef<SVGSVGElement>(null),
     [chapter, select] = useState(active),
+    [name, personalize] = useState(""),
     [include, show] = useState(true),
     [status, message] = useState("");
   const [lines] = useState(loadSketch),
     [stamps] = useState(collected);
   useEffect(() => {
     message("");
-  }, [chapter, include]);
+  }, [chapter, include, name]);
   async function download() {
     if (!card.current) return;
     const svg = new XMLSerializer().serializeToString(card.current);
@@ -180,7 +181,9 @@ export default function Souvenir({
           fontStyle="italic"
           fontSize="32"
         >
-          Thanks for riding along. — Hari
+          {name.trim()
+            ? "For " + name.trim() + "  —  Hari"
+            : "Thanks for riding along. — Hari"}
         </text>
         <g
           transform="translate(984 60) rotate(12 75 45)"
@@ -268,6 +271,16 @@ export default function Souvenir({
         )}
       </svg>
       <div className="print-tools">
+        <label>
+          For
+          <input
+            value={name}
+            onChange={(e) => personalize(e.target.value)}
+            maxLength={18}
+            placeholder="Your name"
+            autoComplete="off"
+          />
+        </label>
         <label>
           Favorite chapter{" "}
           <select value={chapter} onChange={(e) => select(+e.target.value)}>

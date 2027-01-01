@@ -25,6 +25,8 @@ import { Guide, desk } from "./guide";
 import { Margin } from "./pad";
 import { Timeline, Postcard } from "./paper";
 import { orbitPassage } from "./passage";
+import { Archive } from "./archive";
+import { fileLink } from "./files";
 import { Voyage } from "./voyage";
 const Playground = lazy(() => import("./playground"));
 
@@ -47,7 +49,7 @@ function Header() {
         <Hat /> HARI
       </a>
       <nav aria-label="Main">
-        {["Work", "Skills", "Hackathons", "About", "Experience", "Contact"].map(
+        {["Work", "Hackathons", "Experience", "Skills", "About", "Contact"].map(
           (name) => (
             <a key={name} href={"#" + name.toLowerCase()}>
               {name}
@@ -336,7 +338,7 @@ const groups = [
 // Only reference implementations supported by repository data.
 const workLinks: Record<number, number[]> = {
   0: [1, 2, 4],
-  1: [6, 3, 4],
+  1: [6, 3, 5, 1, 2, 0, 4],
   2: [0],
   4: [0, 3, 4],
   5: [3],
@@ -346,7 +348,7 @@ const workLinks: Record<number, number[]> = {
   12: [0, 1, 2, 3, 4, 5, 6],
   13: [0],
   15: [0],
-  19: [3],
+  19: [3, 1, 2],
   22: [1, 2, 4],
 };
 function Skills() {
@@ -517,29 +519,24 @@ function Skills() {
 
 const events = [
   ["Hack to the Future", "2025", "Participant", "Easwari Engineering College"],
-  [
-    "NxtGen Hackathon",
-    "Mar 2026",
-    "Participant",
-    "Destination Mall Innovation Sprint at SRMIST × TN Startup.",
-  ],
+  ["NxtGen Hackathon", "", "", ""],
   [
     "Cyberthon’26",
-    "Mar 2026",
+    "2026",
     "Top 5",
     "Built RoadVision to detect and read vehicle number plates.",
   ],
   [
     "Hindsight Hackathon",
-    "Apr 2026",
+    "2026",
     "Participant",
-    "Built the live alerts map and statistics pipeline for TerraShield.",
+    "TerraShield · Invasive species alerts and map.",
   ],
   [
     "Clash of Commits",
-    "Dec 2026",
+    "VIT Chennai",
     "Track Prize · Special Mention",
-    "Won the Web Development track prize at VIT Chennai with Faber, a collaborative design tool.",
+    "Built Faber, a shared design canvas.",
   ],
 ];
 function HandTitle({ text }: { text: string }) {
@@ -563,6 +560,18 @@ function Story() {
     "M25 0C25 50 175 50 175 100S25 150 25 200S175 250 175 300S25 350 25 400";
   return (
     <section id="hackathons" className="space">
+      <svg
+        className="story-thread"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+      >
+        <path className="unfold-line" pathLength="1" strokeDasharray="1" />
+        <path className="station-line" pathLength="1" strokeDasharray="1" />
+        <path className="station-line" pathLength="1" strokeDasharray="1" />
+      </svg>
       <HandTitle text="Hackathons" />
       <svg
         className="cloud-map"
@@ -594,18 +603,32 @@ function Story() {
         {events.map(([name, date, result, detail], i) => (
           <article key={name}>
             <Landmark i={i} />
-            <small>{date}</small>
+            {date && <small>{date}</small>}
             <h3>{name}</h3>
-            <em className="result">{result}</em>
-            <p>{detail}</p>
+            {result && <em className="result">{result}</em>}
+            {detail && <p>{detail}</p>}
+            {i >= 2 && (
+              <a
+                className="event-project"
+                href={fileLink("project", projects[[1, 0, 3][i - 2]][0])}
+              >
+                {projects[[1, 0, 3][i - 2]][0]} <span>Case study ↗</span>
+              </a>
+            )}
           </article>
         ))}
       </div>
     </section>
   );
 }
+const phrases = [
+  ["また明日！", "Mata ashita", "See you tomorrow!"],
+  ["一歩ずつ", "Ippo zutsu", "One step at a time."],
+  ["ありがとう", "Arigatō", "Thank you."],
+];
 function About() {
   const [secret, show] = useState(false);
+  const [phrase, turn] = useState(0);
   return (
     <section id="about">
       <Margin />
@@ -653,9 +676,21 @@ function About() {
             <Hat />
           </button>
           {secret && (
-            <em className="secret-note" role="status">
-              <span lang="ja">また明日！</span>See you tomorrow!
-            </em>
+            <button
+              className="secret-note"
+              aria-label={"Next Japanese note. " + phrases[phrase].join(", ")}
+              onClick={() => {
+                turn((phrase + 1) % phrases.length);
+                tick("paper");
+              }}
+            >
+              <span key={phrase} aria-live="polite">
+                <b lang="ja">{phrases[phrase][0]}</b>
+                <i>{phrases[phrase][1]}</i>
+                {phrases[phrase][2]}
+              </span>
+              <small>{phrase + 1} / 3　↻</small>
+            </button>
           )}
           <svg
             viewBox="0 0 260 64"
@@ -685,6 +720,22 @@ function About() {
           <blockquote>
             “As long as I live, there are infinite chances.”
           </blockquote>
+          <svg
+            className="signature"
+            aria-label="Hari"
+            role="img"
+            viewBox="0 0 200 76"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path
+              pathLength="1"
+              d="M11 35C32 22 50 -7 41 17L20 62Q43 34 73 28C104 -15 70 2 55 59Q49 74 85 36C73 27 59 59 74 53L90 35Q78 66 103 36Q106 29 99 53Q113 31 122 36Q114 46 135 36C117 64 145 46 163 30M140 22l3 -4M37 70Q110 49 189 51"
+            />
+          </svg>
         </article>
       </div>
     </section>
@@ -904,11 +955,14 @@ function useScrollArt() {
       skillsHeight = 0,
       roadTop = 0,
       roadHeight = 0;
-    const passage = orbitPassage(orbit, road);
+    const passage = orbitPassage(orbit);
     let stride = 0,
       prevCount = -1;
     let marks: string[] = [];
-    let pause = 0;
+    let samples: DOMPoint[] = [];
+    let pause = 0,
+      pathWidth = -1,
+      pathHeight = -1;
     function measure() {
       const a = skills.getBoundingClientRect(),
         b = road.getBoundingClientRect();
@@ -922,6 +976,9 @@ function useScrollArt() {
       const width = svg.clientWidth,
         height = svg.clientHeight,
         unit = height / 4;
+      if (width === pathWidth && height === pathHeight) return;
+      pathWidth = width;
+      pathHeight = height;
       const x1 = Math.max(10, width * 0.125),
         x2 = width - x1;
       const path =
@@ -938,13 +995,21 @@ function useScrollArt() {
       first.setAttribute("d", path);
       ink.setAttribute("d", path);
       length = ink.getTotalLength();
+      samples = Array.from({ length: 257 }, (_, i) =>
+        ink.getPointAtLength((length * i) / 256),
+      );
       stride = width < 100 ? 0.57 : width < 180 ? 0.8 : 1.04;
       const n = Math.floor(length / (width < 100 ? 13 : 19));
       marks = Array.from({ length: n }, (_, i) => {
-        const distance = ((i + 0.46) / n) * length,
-          p = ink.getPointAtLength(distance),
-          next = ink.getPointAtLength(distance + 1);
-        const angle = Math.atan2(next.y - p.y, next.x - p.x),
+        const position = ((i + 0.46) / n) * 256;
+        const idx = Math.min(255, Math.floor(position));
+        const a = samples[idx],
+          next = samples[idx + 1];
+        const p = {
+          x: a.x + (next.x - a.x) * (position - idx),
+          y: a.y + (next.y - a.y) * (position - idx),
+        };
+        const angle = Math.atan2(next.y - a.y, next.x - a.x),
           dx = Math.cos(angle),
           dy = Math.sin(angle);
         const side = (i % 2 ? 1 : -1) * stride * 4.2;
@@ -970,11 +1035,14 @@ function useScrollArt() {
       });
       prevCount = -1;
     }
+    let ribbonVisible = true;
     const observer = new IntersectionObserver(
       (items) => {
         for (const { isIntersecting, target } of items) {
           if (target === ribbon) {
-            if (!isIntersecting || reduced.matches) ribbon.pauseAnimations();
+            ribbonVisible = isIntersecting;
+            if (!isIntersecting || reduced.matches || document.hidden)
+              ribbon.pauseAnimations();
             else ribbon.unpauseAnimations();
           } else if (isIntersecting) target.classList.add("visible");
         }
@@ -986,7 +1054,8 @@ function useScrollArt() {
         "h2,.notebook,.hobbies>div,.end,.ribbon,.intro,.stage,.research,.wheel,.rail",
       )
       .forEach((node) => observer.observe(node));
-    let frame = 0;
+    let frame = 0,
+      orbitVisible: boolean | undefined;
     function draw() {
       frame = 0;
       const h = innerHeight,
@@ -1001,8 +1070,11 @@ function useScrollArt() {
           bottom: roadTop + roadHeight - scrollY,
           height: roadHeight,
         };
-      const seen = a.bottom > 0 && a.top < h;
-      orbit.style.visibility = seen ? "" : "hidden";
+      const seen = a.bottom > -h * 0.36 && a.top < h * 1.05;
+      if (seen !== orbitVisible) {
+        orbitVisible = seen;
+        orbit.style.visibility = seen ? "" : "hidden";
+      }
       if (seen) {
         const p = clamp((h - a.top) / (a.height + h)),
           spin = reduced.matches ? 0 : (p - 0.5) * 340;
@@ -1026,9 +1098,12 @@ function useScrollArt() {
           const point = pose(i, dx, dy);
           const left = point.x - (size * x) / 100,
             top = point.y - (size * y) / 100;
-          node.style.opacity = point.opacity === 1 ? "" : String(point.opacity);
-          node.style.setProperty("--logo", String(point.logo));
-          node.style.pointerEvents = point.logo < 0.9 ? "none" : "";
+          const opacity = point.opacity === 1 ? "" : point.opacity.toFixed(3);
+          if (node.style.opacity !== opacity) node.style.opacity = opacity;
+          const logo = point.logo.toFixed(3);
+          if (node.style.getPropertyValue("--logo") !== logo)
+            node.style.setProperty("--logo", logo);
+          if (node.inert !== point.logo < 0.9) node.inert = point.logo < 0.9;
           const scale =
             point.size * zoom * (i < 3 ? 0.94 : 1 + 0.042 * Math.cos(a));
           node.style.transform =
@@ -1039,6 +1114,7 @@ function useScrollArt() {
             "px),0) scale(" +
             scale +
             ")";
+          if (point.logo < 0.9) return;
           const middle = w / 2 + dx;
           const adjust =
             Math.max(0, 85 - middle) - Math.max(0, middle - w + 85);
@@ -1058,7 +1134,14 @@ function useScrollArt() {
         const progress = reduced.matches
           ? 1
           : clamp((((h * 0.61 - b.top) / b.height) * 5 - 0.5) / 4);
-        const point = ink.getPointAtLength(length * progress);
+        const at = Math.min(255, Math.floor(progress * 256));
+        const start = samples[at],
+          end = samples[at + 1],
+          fraction = progress * 256 - at;
+        const point = {
+          x: start.x + (end.x - start.x) * fraction,
+          y: start.y + (end.y - start.y) * fraction,
+        };
         const count = Math.round(marks.length * progress);
         if (count !== prevCount) {
           steps.setAttribute("d", marks.slice(0, count).join(" "));
@@ -1099,7 +1182,8 @@ function useScrollArt() {
       queue();
     };
     function sync() {
-      if (reduced.matches) ribbon.pauseAnimations();
+      if (reduced.matches || !ribbonVisible || document.hidden)
+        ribbon.pauseAnimations();
       else ribbon.unpauseAnimations();
       queue();
     }
@@ -1109,6 +1193,7 @@ function useScrollArt() {
     draw();
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     return () => {
       clearTimeout(pause);
@@ -1117,6 +1202,7 @@ function useScrollArt() {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", sync);
     };
   }, []);
@@ -1134,16 +1220,17 @@ export default function Page() {
       <Progress />
       <Voyage />
       <Collection />
+      <Archive records={cves} />
       <Guide records={cves} email={email} skills={skills} />
       <main>
         <Hero />
         <Work />
         <Research />
-        <Skills />
         <Story />
-        <About />
         <Journey />
+        <Skills />
         <Hobbies />
+        <About />
         <Contact />
       </main>
     </>

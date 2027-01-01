@@ -20,7 +20,28 @@ export function Walker() {
             d="M-11 -38Q-12 -31 -8 -27L-5 -32L-3 -30L0 -38Z"
             fill="var(--ink)"
           />
-          <circle cx="7" cy="-32" r=".7" />
+          <circle
+            className="pal-eye"
+            cx="7"
+            cy="-32"
+            r="1.1"
+            fill="#291b12"
+            stroke="none"
+          />
+          <path
+            d="M4 -28q2 2 4 0"
+            stroke="#291b12"
+            strokeWidth="1.1"
+            fill="none"
+          />
+          <ellipse
+            cx="2"
+            cy="-30"
+            rx="2.1"
+            ry="1.2"
+            fill="#e98664"
+            stroke="none"
+          />
           <path
             fill="#f4c35d"
             d="M-10 -40Q-9 -51 1 -50Q10 -50 11 -39C22 -38 23 -34 0 -35S-24 -39 -10 -40Z"

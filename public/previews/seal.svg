@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Arial,sans-serif" fill="#072f47">
+<rect x="0" y="0" width="960" height="540" rx="0" fill="#f8fcfd"/>
+<text x="40" y="51" font-size="39" font-weight="bold" letter-spacing="-.065em">Seal.</text>
+<text x="270" y="43" font-size="16" >Home　　 Upload　　 Live monitoring　　 Results　　 Statistics　　 Species</text>
+<rect x="0" y="75" width="960" height="1" rx="0" fill="#c8e1ea"/>
+<text x="480" y="135" font-size="14" letter-spacing="2" font-family="monospace" text-anchor="middle" fill="#087fa7">◈  OCEAN VISION  /  AI-ASSISTED MONITORING</text>
+<g text-anchor="middle"><text x="480" y="222" font-size="83" font-weight="bold" letter-spacing="-.065em">See what moves</text>
+<text x="480" y="298" font-size="83" font-weight="bold" letter-spacing="-.065em">beneath the <tspan fill="#087fa7">surface.</tspan></text>
+<text x="480" y="348" font-size="19" >Fish detection and visual tracking for underwater footage.</text>
+</g><rect x="377" y="378" width="206" height="44" rx="22" fill="#087fa7"/>
+<text x="480" y="406" font-size="16" text-anchor="middle" font-weight="bold" fill="#fff">Start an analysis   →</text>
+<path d="M0 427C156 401 248 474 483 451S757 407 960 452V540H0Z" fill="#d8f1f7" />
+<path d="M0 449C196 431 277 482 467 466S768 443 960 483V540H0Z" fill="#42b8dc" />
+<path d="M0 488C165 515 350 452 521 491S864 499 960 476V540H0Z" fill="#087fa7" />
+<g transform="translate(111 485) scale(0.68)"><path d="M-38 -13L-20 -3Q5 -23 36 0Q8 24 -20 4L-38 14Z" fill="#0a4961" />
+</g><g transform="translate(167 511) scale(0.5)"><path d="M-38 -13L-20 -3Q5 -23 36 0Q8 24 -20 4L-38 14Z" fill="#0a4961" />
+</g><g transform="translate(784 468) scale(0.45)"><path d="M-38 -13L-20 -3Q5 -23 36 0Q8 24 -20 4L-38 14Z" fill="#0a4961" />
+</g><g transform="translate(866 493) scale(0.84)"><path d="M-38 -13L-20 -3Q5 -23 36 0Q8 24 -20 4L-38 14Z" fill="#0a4961" />
+</g></svg>
