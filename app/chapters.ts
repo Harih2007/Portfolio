@@ -263,7 +263,9 @@ export function connectChapters() {
     ].map((node, i) => {
       const lane = i % letters.length;
       const trail = i >= letters.length * 2;
-      const q = trail ? (i - 20) / 11 : lane / 9;
+      const q = trail
+        ? (i - 2 * letters.length) / 11
+        : lane / (letters.length - 1);
       const birth = 0.058 + (0.3 * ((i * 13) % 32)) / 31;
       const cut = ease(0.055, 0.43, birth);
       const dx = Math.sin(2.4 * i + 0.9) * page.w * 0.41;
@@ -275,6 +277,9 @@ export function connectChapters() {
       return {
         node,
         i,
+        secondary: !trail && i >= letters.length,
+        cos: Math.cos(i * 2.4),
+        sin: Math.sin(i * 2.4),
         birth,
         meet: mix(birth, end, 0.43),
         end,
@@ -303,7 +308,19 @@ export function connectChapters() {
         );
       });
       const plane = route.flight(p);
+      const compact =
+        document.documentElement.classList.contains("lightweight");
+      const spin = p * 12,
+        cos = Math.cos(spin),
+        sin = Math.sin(spin);
+      const sway = Math.min(screen * 0.086, 96),
+        lift = Math.min(h * 0.063, 52);
       for (const f of flecks) {
+        // Keep one fleck for each letter and the full connecting stroke.
+        if (p <= f.birth || p >= f.end || (compact && f.secondary)) {
+          set(f.node, "opacity", 0);
+          continue;
+        }
         const inWake = ease(f.birth, f.meet, p),
           out = ease(f.meet, f.end, p);
         const alpha =
@@ -311,13 +328,13 @@ export function connectChapters() {
         set(f.node, "opacity", alpha);
         if (!alpha) continue;
         const swirl = inWake * (1 - out);
-        const phase = f.i * 2.4 + p * 12;
+        const phase = f.i * 2.4 + spin;
         const x =
           mix(mix(f.x, plane.x - plane.size * 34, inWake), f.tx, out) +
-          swirl * Math.cos(phase) * Math.min(screen * 0.086, 96);
+          swirl * (f.cos * cos - f.sin * sin) * sway;
         const y =
           mix(mix(f.y, plane.y - (1 - p) * h, inWake), f.ty, out) +
-          swirl * Math.sin(phase) * Math.min(h * 0.063, 52);
+          swirl * (f.sin * cos + f.cos * sin) * lift;
         set(
           f.node,
           "transform",
@@ -598,6 +615,9 @@ export function connectChapters() {
     trail.setAttribute("d", originalTrail);
     for (const art of [at(".route .traveler"), at(".train .boarding")])
       art.style.removeProperty("visibility");
+    at(".sign-off path").style.removeProperty("stroke-dashoffset");
+    at(".end").removeAttribute("data-landed");
+    at(".traveller").removeAttribute("data-bare");
     delete at(".traveller").dataset.act;
     delete at(".traveller").dataset.returning;
     for (const key of ["opacity", "transform"])

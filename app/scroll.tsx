@@ -50,8 +50,9 @@ export function travel(y: number, duration = 0.5, easing = ease) {
         : "smooth",
     });
 }
-function stepTo(y: number) {
-  travel(y, 0.5, stepEase);
+// Let the train take a little longer than the lighter paper transitions.
+function stepTo(y: number, duration = 0.45) {
+  travel(y, duration, stepEase);
 }
 function remember() {
   if (history.state?.hariY !== scrollY)
@@ -67,7 +68,19 @@ function metrics(section: HTMLElement) {
   const start = section.getBoundingClientRect().top + scrollY;
   const distance =
     section.offsetHeight - section.firstElementChild!.clientHeight;
-  return { start, end: start + distance, step: distance / steps, steps };
+  const duration =
+    section.id === "experience"
+      ? 0.57
+      : section.id === "research"
+        ? 0.49
+        : 0.435;
+  return {
+    start,
+    end: start + distance,
+    step: distance / steps,
+    steps,
+    duration,
+  };
 }
 export function useNavigation() {
   useEffect(() => {
@@ -103,6 +116,7 @@ export function useNavigation() {
     let lastScroll = scrollY,
       lastTime = 0,
       lockedUntil = 0,
+      lastMagnitude = 0,
       lastDirection = 0,
       delta = 0;
     function update() {
@@ -141,6 +155,12 @@ export function useNavigation() {
           return start + step * (i + direction);
       }
     }
+    function pace(y: number) {
+      return (
+        stops.find((stop) => y >= stop.start - 2 && y <= stop.end + 2)
+          ?.duration ?? 0.45
+      );
+    }
     function key(e: KeyboardEvent) {
       if (
         !!document.querySelector(".underside.pinned") ||
@@ -167,7 +187,7 @@ export function useNavigation() {
       );
       if (next !== undefined) {
         e.preventDefault();
-        if (!e.repeat) stepTo(next);
+        if (!e.repeat) stepTo(next, pace(next));
       }
     }
     // Once a phone swipe begins on a stop, consume only that swipe. Outside
@@ -278,7 +298,7 @@ export function useNavigation() {
       pendingStop = undefined;
       swiping = false;
       guard = undefined;
-      stepTo(target);
+      stepTo(target, pace(target));
     }
     function cancelSwipe() {
       pendingStop = guard = undefined;
@@ -301,8 +321,10 @@ export function useNavigation() {
       if (performance.now() < lockedUntil && lastDirection === direction)
         return;
       lastDirection = direction;
-      lockedUntil = performance.now() + 360;
-      stepTo(next);
+      const duration = pace(next);
+      lockedUntil =
+        performance.now() + (reduced.matches ? 200 : duration * 1000);
+      stepTo(next, duration);
     }
     function init() {
       engine?.destroy();
@@ -320,8 +342,16 @@ export function useNavigation() {
             elapsed = now - lastTime;
           if (direction !== lastDirection || elapsed > 150) delta = 0;
           lastTime = now;
+          // Consume the decaying tail of a trackpad swipe after a stop.
+          // A fresh impulse, a reverse gesture or a wheel notch can move on.
+          const magnitude = Math.abs(deltaY);
           const momentum =
-            elapsed < 65 && now - lockedUntil < 350 && Math.abs(deltaY) < 12;
+            lockedUntil > 0 &&
+            elapsed < 55 &&
+            now - lockedUntil < 380 &&
+            (magnitude < 12 ||
+              (magnitude < 46 && magnitude <= lastMagnitude + 1));
+          lastMagnitude = magnitude;
           if ((now < lockedUntil || momentum) && direction === lastDirection) {
             event.preventDefault();
             return false;
@@ -335,9 +365,10 @@ export function useNavigation() {
           event.preventDefault();
           delta += Math.abs(deltaY);
           if (delta >= 18) {
-            lockedUntil = now + 530;
+            const duration = pace(next);
+            lockedUntil = now + duration * 1000 + 18;
             delta = 0;
-            stepTo(next);
+            stepTo(next, duration);
           }
           return false;
         },
@@ -366,7 +397,9 @@ export function useNavigation() {
         target.tabIndex = -1;
         target.focus({ preventScroll: true });
       }
-      travel(destinationY, 1.12);
+      const distance =
+        Math.abs(destinationY - scrollY) / Math.max(1, innerHeight);
+      travel(destinationY, Math.min(1.18, 0.5 + 0.16 * Math.sqrt(distance)));
     }
     function clearGuard() {
       guard = undefined;
@@ -497,7 +530,11 @@ export function Stage({ id, count, title, children }: StageProps) {
           Skip to {next[1]}
         </a>
         {children(active)}
-        <div className="pager">
+        <div
+          className="pager"
+          aria-label={title + " · " + (active + 1) + " of " + count}
+          role="group"
+        >
           {id !== "experience" && (
             <span className="swipe-note" aria-hidden="true">
               Swipe
@@ -505,6 +542,11 @@ export function Stage({ id, count, title, children }: StageProps) {
           )}
           <span>
             0{active + 1} <i>/</i> 0{count}
+            <span
+              className="counter-mark"
+              aria-hidden="true"
+              style={{ "--step": active, "--total": count } as CSSProperties}
+            />
           </span>
         </div>
       </div>

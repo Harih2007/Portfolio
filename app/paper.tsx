@@ -1,7 +1,7 @@
 import { FileLink, fileLink } from "./files";
 import { useRef, useState, useEffect } from "react";
 import { Sheet, tick } from "./studio";
-import { Skull } from "./drawings";
+import { CaseEmblem } from "./drawings";
 import { record } from "./events";
 import { Arrow } from "./art";
 import { Pal } from "./pal";
@@ -11,6 +11,12 @@ const dates = [
   ["15", "15", "16"],
   ["27", "27", "28"],
 ];
+const caseNotes = [
+  "A route setting could change how the proxy handled requests. The distinction that mattered here was between a route name and a server instruction.",
+  "A request could reach a protected route without the intended sign-in check. The issue sat at the handoff between the proxy and the authentication service.",
+  "A saved password belongs to the server it was saved for. Posta could send it to a different server after a host change.",
+];
+
 export function Timeline({
   index: initial,
   records,
@@ -62,7 +68,7 @@ export function Timeline({
         </div>
         <article key={id} aria-live="polite" className="case-doc">
           <div className="case-portrait">
-            <Skull index={index} />
+            <CaseEmblem index={index} />
             <span>File 0{index + 1}</span>
           </div>
           <small>
@@ -70,6 +76,10 @@ export function Timeline({
           </small>
           <h2>{item[0]}</h2>
           <p>{item[2]}</p>
+          <div className="case-observation">
+            <small>Why it matters</small>
+            <p>{caseNotes[index]}</p>
+          </div>
           <ol className="records">
             {["CVE ID reserved", "Record published", "Record updated"].map(
               (event, j) => (

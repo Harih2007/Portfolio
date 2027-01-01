@@ -274,6 +274,47 @@ export function useStudio() {
       stars.style.translate = px * 12 + "px " + py * 12 + "px";
       plane.style.translate = -px * 17 + "px " + -py * 9 + "px";
     }
+    // A deliberate tap on the hat tips it. Swiping past the face won't trigger it.
+    let nod: Animation | undefined, blink: Animation | undefined;
+    function tip(e: MouseEvent) {
+      if (
+        reduced.matches ||
+        !e.detail ||
+        (e.target as Element).closest("a,button")
+      )
+        return;
+      const bounds = portrait.getBoundingClientRect();
+      const u = (e.clientX - bounds.left) / bounds.width;
+      const v = (e.clientY - bounds.top) / bounds.height;
+      if (((u - 0.5) / 0.31) ** 2 + ((v - 0.18) / 0.14) ** 2 > 1) return;
+      nod?.cancel();
+      blink?.cancel();
+      nod = head.animate(
+        [
+          { transform: "none" },
+          { transform: "translateY(-.38%) rotate(1.4deg)", offset: 0.17 },
+          { transform: "translateY(1.25%) rotate(-3.3deg)", offset: 0.44 },
+          { transform: "translateY(-.22%) rotate(.65deg)", offset: 0.79 },
+          { transform: "none" },
+        ],
+        { duration: 655, easing: "ease-in-out" },
+      );
+      blink = head
+        .querySelector(".lids")!
+        .animate(
+          [
+            { opacity: 0 },
+            { opacity: 1, offset: 0.4 },
+            { opacity: 1, offset: 0.65 },
+            { opacity: 0 },
+          ],
+          { delay: 172, duration: 145 },
+        );
+      tick("paper");
+    }
+    function lift(e: PointerEvent) {
+      if (e.pointerType !== "mouse") reset();
+    }
     function point(e: PointerEvent) {
       if (reduced.matches) return;
       px = (2 * e.clientX) / innerWidth - 1;
@@ -281,6 +322,7 @@ export function useStudio() {
       if (!moving) moving = requestAnimationFrame(look);
     }
     function reset() {
+      cancelAnimationFrame(moving);
       px = py = 0;
       look();
     }
@@ -298,6 +340,8 @@ export function useStudio() {
       });
     }
     function change() {
+      nod?.cancel();
+      blink?.cancel();
       reset();
       requestPaint();
     }
@@ -317,6 +361,9 @@ export function useStudio() {
     home.addEventListener("pointermove", point, { passive: true });
     home.addEventListener("pointerdown", point, { passive: true });
     home.addEventListener("pointerleave", reset);
+    home.addEventListener("pointerup", lift);
+    home.addEventListener("pointercancel", reset);
+    home.addEventListener("click", tip);
     let taps = 0;
     const hat = document.querySelector<SVGSVGElement>(".brand .hat")!;
     const brand = hat.closest("a")!;
@@ -344,6 +391,11 @@ export function useStudio() {
       home.removeEventListener("pointermove", point);
       home.removeEventListener("pointerdown", point);
       home.removeEventListener("pointerleave", reset);
+      home.removeEventListener("pointerup", lift);
+      home.removeEventListener("pointercancel", reset);
+      home.removeEventListener("click", tip);
+      nod?.cancel();
+      blink?.cancel();
       brand.removeEventListener("click", surprise);
       unsubscribe();
     };

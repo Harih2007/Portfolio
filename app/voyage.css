@@ -34,7 +34,7 @@
     z-index: 40;
     pointer-events: none;
     background: var(--paper);
-    animation: leave-page 0.36s 0.56s both;
+    animation: leave-page 0.31s 0.36s both;
   }
   .overture button {
     position: absolute;
@@ -46,27 +46,27 @@
   }
   .overture .hat {
     width: clamp(100px, 14vw, 230px);
-    animation: hat-drop 0.88s var(--snap) both;
+    animation: hat-drop 0.67s var(--snap) both;
     overflow: visible;
   }
   .overture path {
     stroke-dasharray: 450;
-    animation: sketch-hat 0.51s ease-in-out both;
+    animation: sketch-hat 0.38s ease-in-out both;
   }
   .opening #home .stage .word {
-    animation: word-ink 0.65s 0.5s var(--ease) both;
+    animation: word-ink 0.56s 0.32s var(--ease) both;
   }
   .opening #home .stage .portrait {
-    animation: portrait-enter 0.64s 0.75s var(--ease) both;
+    animation: portrait-enter 0.63s 0.49s var(--ease) both;
   }
   .opening #home .stage .ribbon {
-    animation: unroll 0.62s 0.72s var(--ease) both;
+    animation: unroll 0.58s 0.44s var(--ease) both;
   }
   .opening #home .intro,
   .opening .hello,
   .opening .stage > .stars,
   .opening .stage > .breeze {
-    animation: fade-in 0.35s 1s both;
+    animation: fade-in 0.34s 0.76s both;
   }
 }
 @keyframes leave-page {
@@ -108,10 +108,9 @@
   }
 }
 @keyframes portrait-enter {
-  from {
-    transform: translate(-50%, 25%) scale(0.93);
-    opacity: 0;
-  }
+  from {transform:translate(-50%,14%) rotate(-1deg) scale(.968); opacity:0}
+  68% {transform:translate(-50%,-.7%) rotate(.35deg) scale(1.004);opacity:1}
+  to { transform:translateX(-50%);opacity:1 }
 }
 @keyframes unroll {
   from {

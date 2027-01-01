@@ -51,6 +51,8 @@ const cues = {
 const get = (selector: string) =>
   document.querySelector<HTMLElement>(selector)!;
 
+// Pointer reactions read the last painted position without measuring the SVG.
+const marker = { x: 0, y: 0 };
 // All positions are in viewport pixels at the soles of the boots. At the
 // path and carriage the local SVG takes over so the scenery can occlude him.
 export function planRoute({
@@ -74,6 +76,8 @@ export function planRoute({
 }: Layout) {
   const pal = get(".traveller");
   const hat = get(".end .hat");
+  const signature = get(".sign-off path");
+  const ending = get(".end");
   const wake = get(".slipstream");
   const walker = get(".route .traveler");
   const passenger = get(".train .boarding");
@@ -139,6 +143,8 @@ export function planRoute({
   let facingLeft = pal.dataset.facing === "left";
   function place(point: typeof hello, action: Action, left = false, tilt = 0) {
     const { x, y, size } = point;
+    marker.x = x;
+    marker.y = y;
     if (prevAction !== action) {
       const now = performance.now();
       if (
@@ -153,7 +159,7 @@ export function planRoute({
       }
       walker.style.visibility = action === "walk" ? "visible" : "hidden";
       passenger.style.visibility = action === "board" ? "visible" : "hidden";
-      pal.dataset.act = action;
+      if (pal.dataset.act !== action) pal.dataset.act = action;
       prevAction = action;
     }
     if (action === "walk" || action === "board") return;
@@ -223,6 +229,17 @@ export function planRoute({
     const throwing = ease(0.15 * h, 0, nearEnd);
     if (throwing !== previousThrow) {
       const flight = Math.sin(throwing * Math.PI);
+      const landed = throwing >= 0.998;
+      ending.toggleAttribute("data-landed", landed);
+      if (
+        landed &&
+        previousThrow >= 0 &&
+        previousThrow < 0.998 &&
+        !pal.hasAttribute("data-returning")
+      )
+        sound("paper", -0.12);
+      // A slight second lift as the straw brim meets the top of the A.
+      const recoil = Math.sin(Math.PI * ease(0.81, 1, throwing));
       const dx = offsetX * (1 - throwing),
         dy =
           (offsetY - 48 * s) * (1 - throwing) -
@@ -231,15 +248,20 @@ export function planRoute({
         "translate3d(" +
         dx.toFixed(1) +
         "px," +
-        dy.toFixed(1) +
+        (dy - recoil * Math.min(6, word.w * 0.008)).toFixed(1) +
         "px,0) rotate(" +
-        (throwing * 14 - flight * 34).toFixed(1) +
+        (throwing * 14 - flight * 34 + recoil * 2.5).toFixed(1) +
         "deg) scale(" +
         mix(hatScale, 1, throwing).toFixed(3) +
         ")";
       hat.style.opacity = String(ease(0, 0.12, throwing));
       pal.toggleAttribute("data-bare", throwing > 0.07);
       previousThrow = throwing;
+    }
+    const autograph = ease(0.42 * h, 0.11 * h, nearEnd);
+    if (autograph !== lastSign) {
+      signature.style.strokeDashoffset = String(1 - autograph);
+      lastSign = autograph;
     }
     const returnY = Number(pal.dataset.returning);
     if (returnY) {
@@ -360,7 +382,8 @@ export function planRoute({
       return soar(letter, landing, ease(turn, sit, y), h * 0.065, true);
     place(landing, "home", true);
   }
-  let previousThrow = -1,
+  let lastSign = -1,
+    previousThrow = -1,
     wind = 0;
   function follow(y: number) {
     paint(y);
@@ -386,6 +409,89 @@ export function Traveller() {
     const sites = ["#work", "#research"].map(get);
     const hobbies = get("#hobbies");
     let hop: Animation | undefined;
+    let landing: Animation | undefined,
+      hatTip: Animation | undefined,
+      grinTimer = 0;
+    const feet = get(".traveller .walker");
+    const straw = get(".traveller .woven");
+    const visited = new Set<string>();
+    let lastPose = actor.dataset.act;
+    let arrived = 0;
+    function smile(ms = 650) {
+      clearTimeout(grinTimer);
+      actor.setAttribute("data-happy", "");
+      grinTimer = window.setTimeout(
+        () => actor.removeAttribute("data-happy"),
+        ms,
+      );
+    }
+    function greet() {
+      smile(910);
+      if (actor.hasAttribute("data-bare")) return;
+      hatTip?.cancel();
+      hatTip = straw.animate(
+        [
+          { transform: "none" },
+          { transform: "translateY(1px) rotate(-4deg)", offset: 0.16 },
+          { transform: "translateY(-4px) rotate(13deg)", offset: 0.43 },
+          { transform: "translateY(0) rotate(-2deg)", offset: 0.83 },
+          { transform: "none" },
+        ],
+        { duration: 670, easing: "ease-in-out" },
+      );
+    }
+    function arrive() {
+      const next = actor.dataset.act;
+      const prior = lastPose;
+      lastPose = next;
+      hop?.cancel();
+      landing?.cancel();
+      hatTip?.cancel();
+      actor.removeAttribute("data-happy");
+      if (
+        !next ||
+        next === "fly" ||
+        next === "walk" ||
+        next === "board" ||
+        document.hidden ||
+        !document.documentElement.classList.contains("moving-art")
+      )
+        return;
+      const seen = visited.has(next);
+      visited.add(next);
+      if (prior !== "fly" || actor.hasAttribute("data-returning")) return;
+      if (next !== "stars" && next !== "wave") {
+        landing = feet.animate(
+          [
+            { transform: "translateY(-3px) scale(.98,1.04)" },
+            { transform: "scale(1.09,.84)", offset: 0.23 },
+            { transform: "translateY(-1.8px) scale(.98,1.03)", offset: 0.56 },
+            { transform: "none" },
+          ],
+          { duration: 345, easing: "ease-out" },
+        );
+      }
+      const now = performance.now();
+      if (next === "home") smile(1500);
+      else if ((seen || next === "wave") && now - arrived > 980) greet();
+      arrived = now;
+    }
+    if (lastPose) visited.add(lastPose);
+    const stageObserver = new MutationObserver(arrive);
+    stageObserver.observe(actor, {
+      attributes: true,
+      attributeFilter: ["data-act"],
+    });
+    function discover() {
+      if (
+        !document.documentElement.classList.contains("moving-art") ||
+        document.hidden ||
+        actor.dataset.act === "fly"
+      )
+        return;
+      smile(950);
+      respond();
+    }
     let turn: Animation | undefined, reach: Animation | undefined;
     let gaze = 0,
       px = 0,
@@ -403,7 +509,7 @@ export function Traveller() {
       if (!gaze)
         gaze = requestAnimationFrame(() => {
           gaze = 0;
-          const pos = actor.getBoundingClientRect();
+          const pos = marker;
           const x =
             Math.max(-1, Math.min(1, (px - pos.x) / 180)) *
             (actor.dataset.facing === "left" ? -1 : 1);
@@ -494,7 +600,7 @@ export function Traveller() {
       attributeFilter: ["data-hobby"],
     });
     sites.forEach((site) => site.addEventListener("hari:step", respond));
-    window.addEventListener("hari:stamped", respond);
+    window.addEventListener("hari:stamped", discover);
     document.addEventListener("click", pick);
     document.addEventListener("pointermove", follow, { passive: true });
     window.addEventListener("wheel", interrupt, { passive: true });
@@ -508,7 +614,11 @@ export function Traveller() {
       document.removeEventListener("pointermove", follow);
       observer.disconnect();
       sites.forEach((site) => site.removeEventListener("hari:step", respond));
-      window.removeEventListener("hari:stamped", respond);
+      window.removeEventListener("hari:stamped", discover);
+      stageObserver.disconnect();
+      clearTimeout(grinTimer);
+      landing?.cancel();
+      hatTip?.cancel();
       document.removeEventListener("click", pick);
       window.removeEventListener("wheel", interrupt);
       window.removeEventListener("pointerdown", interrupt);

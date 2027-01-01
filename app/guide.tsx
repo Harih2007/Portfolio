@@ -5,7 +5,7 @@ import { tick } from "./studio";
 import { stops } from "./rail";
 import { Commands } from "./commands";
 import { fileLink } from "./files";
-import { projects, categories } from "./work";
+import { projects, categories, editions, repo } from "./work";
 import { Corner, Lens, Blueprint } from "./workbench";
 const Souvenir = lazy(() => import("./souvenir"));
 
@@ -25,7 +25,7 @@ const entries = [
   [
     "research",
     "CVE findings",
-    "The dates on each card come from the public CVE record. Open one to see its history.",
+    "Open a poster to read why the finding matters, see its publication history and follow the advisory.",
   ],
   [
     "skills",
@@ -66,7 +66,7 @@ export function desk(tool: Tool) {
 const sketches = [
   "M11 33Q9 15 31 15Q50 15 52 33Q65 36 58 42Q30 51 5 40Q1 35 11 33ZM12 28Q31 36 51 27M11 33Q32 41 52 33",
   "M5 46A27 27 0 0 1 59 46M19 46A13 13 0 0 1 45 46M32 9V23M5 22L14 29M59 22L50 29M31 43L46 25",
-  "M14 7H51V56H14ZM21 15H44M20 49H45M26 37Q14 23 32 21Q49 23 38 37V42H26ZM28 29V31M36 29V31",
+  "M14 7H51V56H14ZM21 15H44M20 49H45M21 41V31a11 11 0 0 1 22 0V41ZM32 23L40 30V41L32 45ZM25 32h4M27 30v4",
   "M33 32Q29 29 32 26C45 21 47 45 31 45C6 45 7 9 34 10S69 56 30 56Q8 56 4 34M20 12l-2 -6M51 17l6 -6",
   "M9 53C-5 31 60 57 50 31S-6 34 12 13Q25 3 40 18M40 24V5L57 10L40 16M5 50l9 7M6 57l7-8",
   "M12 7H54V56H12ZM6 15H18M6 25H18M6 35H18M6 45H18M24 18H46M24 28H46M24 38H35M43 49L58 34",
@@ -185,17 +185,10 @@ function Quick({
                   </a>
                   {site && (
                     <a href={site} target="_blank" rel="noreferrer">
-                      Visit site ↗
+                      {editions[i][0]} ↗
                     </a>
                   )}
-                  <a
-                    href={
-                      "https://github.com/Harih2007/" +
-                      (i === 6 ? "MANTIS" : name)
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href={repo(i)} target="_blank" rel="noreferrer">
                     GitHub ↗
                   </a>
                   <p>{description}</p>

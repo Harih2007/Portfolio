@@ -1,45 +1,173 @@
-export function Skull({ index }: { index: number }) {
+// All three copperplate illustrations also appear on the smaller case files.
+function Threshold() {
+  return (
+    <>
+      <g strokeWidth="1.4" fill="none">
+        <path d="M21 150H221M43 155H180M10 146H60M184 146H228M34 136H65M183 137H208" />
+        <path d="M56 91V72Q56 8 120 8Q184 8 184 72V91M52 56L39 52M189 56L203 50M67 23L60 14M173 23L181 13" />
+      </g>
+      <path d="M63 137V71a57 57 0 0 1 114 0V137Z" />
+      <path fill="currentColor" d="M75 137V71a45 45 0 0 1 90 0V137Z" />
+      <path
+        d="M61 70H76M65 49L78 54M77 32L88 41M97 18L103 29M143 19L137 29M163 32L153 41M174 49L162 54M165 70H179M63 89H76M63 110H76M164 89H177M164 110H177"
+        strokeWidth="2"
+      />
+      <path d="M109 10H131L127 31H113Z" />
+      <path d="M59 133H181L186 141H54ZM51 141H189L202 149H39Z" />
+      <g stroke="var(--paper)" fill="none" strokeWidth="1.7">
+        <path d="M89 130L109 107H134L155 130M99 129L112 108M119 130V108M106 113L135 113M101 120H144M94 126H151" />
+        <path
+          className="threshold-glint"
+          d="M110 47L112 57L120 59L112 61L110 71L108 61L100 59L108 57ZM92 77V87M87 82H97"
+        />
+      </g>
+      <g className="door-leaf">
+        <path d="M128 41L171 65V136L128 158Z" fill="#e9c993" />
+        <path
+          d="M134 53L164 69V93L134 91ZM134 109L164 105V131L134 146Z"
+          strokeWidth="2"
+        />
+        <path
+          d="M138 60L159 71V89M138 141V113L159 109M157 77V88M154 81V88M142 115V133"
+          fill="none"
+          strokeWidth="1.4"
+        />
+        <circle cx="136" cy="100" r="4.2" />
+      </g>
+      <path
+        fill="currentColor"
+        d="M40 74L43 86L51 88L43 90L40 102L38 90L29 88L38 86ZM198 104L201 112L208 115L201 117L198 125L196 117L188 115L196 112Z"
+        strokeWidth="1"
+      />
+    </>
+  );
+}
+function Junction() {
+  return (
+    <>
+      <g fill="none" strokeWidth="1.4">
+        <circle cx="120" cy="86" r="64" strokeDasharray="3 5" />
+        <circle cx="120" cy="86" r="58" />
+        <path d="M70 18L79 26M81 12L86 21M59 27L70 32M170 18L161 26M159 12L154 21M181 27L170 32M112 14H128M112 157H128" />
+      </g>
+      <path
+        d="M39 40H71Q82 40 82 51V60Q82 66 98 66M39 132H71Q82 132 82 121V110Q82 104 98 104M41 85H199M150 67H158Q168 67 168 57V44Q168 33 178 33H197M150 105H158Q168 105 168 115V128Q168 139 180 139H197"
+        strokeWidth="9"
+        fill="none"
+      />
+      <g
+        stroke="var(--paper)"
+        fill="none"
+        strokeWidth="2.5"
+        strokeDasharray="4 7"
+        className="junction-flow"
+      >
+        <path d="M39 40H71Q82 40 82 51V60Q82 66 98 66M39 132H71Q82 132 82 121V110Q82 104 98 104M41 85H199M150 67H158Q168 67 168 57V44Q168 33 178 33H197M150 105H158Q168 105 168 115V128Q168 139 180 139H197" />
+      </g>
+      {[
+        [33, 40],
+        [33, 85],
+        [33, 132],
+        [205, 33],
+        [205, 85],
+        [205, 139],
+      ].map(([x, y], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r="12" />
+          <circle
+            cx={x}
+            cy={y}
+            r="5"
+            fill={i === 3 ? "#a95035" : "currentColor"}
+            stroke="none"
+          />
+        </g>
+      ))}
+      <path
+        fill="currentColor"
+        d="M120 31L160 48V93Q159 119 120 140Q81 119 80 93V48Z"
+      />
+      <path
+        d="M120 39L153 53V91Q152 112 120 132Q88 112 87 91V53Z"
+        stroke="var(--paper)"
+        strokeWidth="1.6"
+        fill="none"
+      />
+      <path d="M109 108L114 87A15 15 0 1 1 126 87L131 108Z" stroke="none" />
+      <path
+        strokeWidth="1.2"
+        d="M107 54L98 62M114 51L98 68M142 93L135 101M140 101L134 108"
+        fill="none"
+        stroke="var(--paper)"
+      />
+    </>
+  );
+}
+function Dispatch() {
+  return (
+    <g transform="rotate(-6 120 85)">
+      <path
+        d="M11 66H39M22 76H46M8 124H29M198 65H229M198 72H215M201 133H225M54 155H172"
+        strokeWidth="1.8"
+      />
+      <path
+        d="M42 64L111 19Q119 13 127 19L198 64V145H42Z"
+        fill="currentColor"
+      />
+      <g className="torn-message">
+        <path d="M57 111V26L73 21L84 27L102 17L118 24L131 14L143 20L159 12L181 18V108Z" />
+        <path
+          d="M72 41H116M72 53H155M72 65H136M72 77H148"
+          fill="none"
+          strokeWidth="2.5"
+        />
+        <path d="M72 41H90M122 53H143M93 65H110" strokeWidth="6" />
+        <path
+          d="M138 30L157 21L169 24M94 14L104 5L115 9M161 49L170 41M163 55L172 47"
+          strokeWidth="1.5"
+          fill="none"
+        />
+      </g>
+      <path d="M42 63L120 111L198 63V145H42Z" />
+      <path d="M42 144L99 99L114 109L127 103L135 99L198 144Z" fill="#ecd0a0" />
+      <path
+        d="M52 78L79 95M159 99L185 82M53 139L79 118M63 139L80 125M177 137L166 128"
+        strokeWidth="1.5"
+      />
+      <g className="postal-seal">
+        <path
+          d="M101 101Q102 85 118 87Q130 82 136 94Q147 104 137 116Q133 128 120 125Q105 130 103 116Q95 111 101 101Z"
+          fill="#a95035"
+        />
+        <circle
+          cx="120"
+          cy="106"
+          r="13"
+          stroke="var(--paper)"
+          strokeWidth="1.4"
+          fill="none"
+        />
+        <path
+          d="M113 107Q114 97 120 98T127 107Q140 112 120 112T113 107Z"
+          stroke="none"
+        />
+      </g>
+    </g>
+  );
+}
+export function CaseEmblem({ index }: { index: number }) {
   return (
     <svg
+      className="case-emblem"
       viewBox="0 0 240 170"
       aria-hidden="true"
       fill="var(--paper)"
       stroke="currentColor"
-      strokeWidth="4"
+      strokeWidth="3.4"
+      strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {[-1, 1].map((i) => (
-        <g key={i} transform={"translate(120 85) rotate(" + i * 32 + ")"}>
-          <path d="M-90 -8H90C94 -31 121 -15 109 0C121 15 94 31 90 8H-90C-94 31 -121 15 -109 0C-121 -15 -94 -31 -90 -8Z" />
-        </g>
-      ))}
-      <path d="M65 83C36 -14 204 -14 175 83Q172 100 149 106L154 129Q120 161 86 129L91 106Q68 100 65 83Z" />
-      <g fill="currentColor">
-        <circle cx="93" cy="77" r="16" />
-        <circle cx="147" cy="77" r="16" />
-        <path d="M115 98L120 91L125 98Z" />
-      </g>
-      <path
-        fill="none"
-        strokeWidth="3"
-        d="M90 111Q120 128 150 111M88 123Q120 143 152 123M104 116L102 139M136 116L138 139M120 119V144"
-      />
-      {index === 0 ? (
-        <>
-          <path d="M57 42Q68 -9 118 17Q172 -5 183 44Q120 60 57 42Z" />
-          <path fill="currentColor" d="M52 41Q120 49 190 37V51Q118 62 52 53Z" />
-        </>
-      ) : index === 1 ? (
-        <path
-          fill="currentColor"
-          d="M65 52Q119 26 175 48L202 30L191 51L207 66L173 59Q119 42 65 63ZM64 48L158 71Q163 94 143 94Q121 95 128 67Z"
-        />
-      ) : (
-        <>
-          <path d="M57 61Q68 -18 170 22L189 64Q122 34 57 61Z" />
-          <path d="M43 62Q108 27 199 62L191 72Q135 47 50 71Z" />
-        </>
-      )}
+      {index === 0 ? <Threshold /> : index === 1 ? <Junction /> : <Dispatch />}
     </svg>
   );
 }

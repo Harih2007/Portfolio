@@ -12,7 +12,7 @@ export const site = {
   established: "EST. 2024",
   location: "Chennai, India",
   resumePath: "/resume.pdf",
-  url: "https://hariharan-gv.vercel.app",
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://hariharan-gv.vercel.app").replace(/\/+$/, ""),
   description:
     "Hariharan G V — cybersecurity student at SRMIST Ramapuram who builds like a product engineer. AI products, computer vision, secure systems.",
 } as const;

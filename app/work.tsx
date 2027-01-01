@@ -72,58 +72,86 @@ export const categories = [
   ["Web"],
   ["AI", "Mobile"],
 ];
+// Label the capabilities of the linked edition independently from the full project.
+export const editions = [
+  [
+    "Preview",
+    "The web interface is available to explore. Species identification needs a configured service.",
+  ],
+  [
+    "Preview",
+    "Explore the dashboard. Processing new footage requires the recognition service.",
+  ],
+  [
+    "Preview",
+    "Explore the video workflow. New tracking runs require the inference service.",
+  ],
+  [
+    "Open app",
+    "Try the canvas in your browser. A live room needs a sync server.",
+  ],
+  [
+    "Open studio",
+    "Use palettes and 3D layouts in your browser. Image generation is unavailable in this edition.",
+  ],
+  ["Open app", "Listings and receipts are stored in this browser."],
+  [
+    "Prototype",
+    "Object search uses the camera. Voice input also needs microphone access.",
+  ],
+] as const;
 const notes = [
   [
     "Which sightings need attention?",
-    "A photo of an unfamiliar plant is a clue. Its location and what’s growing around it give the sighting context.",
-    "A geo-tagged photo goes through species identification. Vegetation data adds environmental context, and previous sightings help trace how the species spreads.",
-    "Gemini Vision · Leaflet.js · Agent memory",
+    "A plant photo can tell you what someone saw. To investigate a possible spread, you also need to know where it grew and what people saw there before.",
+    "I built TerraShield around a map of reports. The photo and location stay together as the report moves through species identification, vegetation analysis and comparison with previous sightings.",
+    "Gemini Vision · Leaflet · Hindsight",
     "Hindsight Hackathon 2026 · Participant.",
   ],
   [
-    "Can a camera read the plate and flag an unusual result?",
-    "A plate can occupy a tiny part of a traffic frame. Reading it starts with separating that area from the rest of the road.",
-    "YOLO locates the plate. The recognition step reads the characters and checks Indian registration formats and signs of character manipulation.",
-    "YOLOv8 · Computer vision · ANPR",
+    "Can I trust the plate reading?",
+    "A camera can capture a whole road while a number plate occupies just a few pixels. Even a well-framed crop can leave a character ambiguous.",
+    "I split RoadVision into three steps. YOLO locates the plate, OCR reads the crop and a separate check flags unusual characters or registration formats for review.",
+    "YOLOv8 · OpenCV · OCR",
     "Top 5 at Cyberthon ’26.",
   ],
   [
     "Is that the same fish?",
-    "A fish appears in many frames as it swims past a camera. Tracking connects those individual sightings.",
-    "YOLO detects the fish. ByteTrack links detections across frames. Optional species classification can be cross-checked with occurrence records from OBIS.",
+    "A fish swimming across a camera can appear in dozens of frames. Counting each box would count that fish again every time.",
+    "I used YOLO to detect fish and ByteTrack to connect sightings across frames. A track gives me something I can follow through the footage. Species identification is a separate step.",
     "YOLOv8 · ByteTrack · OBIS",
     "",
   ],
   [
-    "What happens when a designer loses their connection?",
-    "A shared canvas needs to let people keep working through a network interruption. When they reconnect, both sets of edits matter.",
-    "Faber merges offline edits with live changes. Each designer has their own undo history, so a correction can stay local to the person who made it.",
-    "Shared canvas · Offline editing · Per-user undo",
+    "Whose edit does Undo reverse?",
+    "Imagine two people editing a board. I go offline, you move a shape, and I come back and press Undo. Your shape should stay where you put it.",
+    "Faber saves changes locally in IndexedDB and uses Yjs to merge them on reconnect. The undo history tracks local edits, so two people can share a canvas and still undo their own work.",
+    "Yjs · IndexedDB · WebSockets",
     "Web Development Track Prize · Special Mention at Clash of Commits, VIT Chennai.",
   ],
   [
-    "Which colors work in this room?",
-    "Compare a room photo with a reference interior, then take the palette into a 3D workspace.",
-    "Adjust the walls and floor, move furniture and save the layout locally. The live edition uses a sample room and runs without the image generation model.",
+    "Would I paint a whole wall that color?",
+    "A swatch looks different when it fills a room. I wanted a way to carry a color from a reference photo into a layout I could actually change.",
+    "I built a browser studio where you can compare photos, adjust wall and floor colors, move furniture and save a layout locally. These controls work independently of the image generation model.",
     "React · Three.js · Browser storage",
     "",
   ],
   [
-    "Where can I take the scrap I have at home?",
-    "A pile of scrap and a shop willing to take it can be just a few streets apart. Finding that shop is the first problem.",
-    "Choose a material, look up nearby shops on the map and compare offers. Reclaim keeps listings, shops and receipts in the browser.",
-    "Local discovery · Scrap listings",
+    "Who nearby takes this material?",
+    "Getting rid of a stack of newspapers and selling an old appliance are different jobs. Both start with a local scrap shop.",
+    "I designed Reclaim around what the seller has. Pick a material to find a nearby shop, or make a listing and compare offers for a larger item.",
+    "JavaScript · Leaflet · Browser storage",
     "",
   ],
   [
     "Where did I leave my bag?",
-    "My first mobile app started with a simple question. How can someone find an object without needing to keep looking at a screen?",
-    "A voice request names the object. The camera feeds an on-device detector, and spoken directions guide the person towards the item.",
+    "For my first mobile app, I wanted someone to be able to ask for an object and keep their eyes on the room.",
+    "I connected voice input to an on-device detector. The camera looks for the requested object, then the app turns its position in the frame into a spoken direction.",
     "JavaScript · YOLOv8n · ONNX Runtime · Web Speech API",
     "",
   ],
-];
-const repo = (i: number) =>
+] as const;
+export const repo = (i: number) =>
   "https://github.com/Harih2007/" + (i === 6 ? "MANTIS" : projects[i][0]);
 
 const flows = [
@@ -184,34 +212,34 @@ const architecture = [
 ];
 const takeaways = [
   [
-    "Context changes the meaning of a sighting.",
-    "Pair the species name with a location so the next sighting can be compared with it.",
+    "One photo can be misidentified.",
+    "I keep the report attached to its location so the next observation can be checked against it.",
   ],
   [
-    "A plate is only a small part of the frame.",
-    "Keep locating the plate separate from reading it. A format check can then flag a reading for review.",
+    "A plausible string can still be a misread.",
+    "A format check tells me which readings to inspect. It can’t establish who owns a vehicle.",
   ],
   [
-    "Counting every detection can count one fish many times.",
-    "Link detections across frames before treating a sighting as a new individual.",
+    "A fish can disappear behind another one.",
+    "I treat the track as a link between observations. A new track alone doesn’t prove a new fish arrived.",
   ],
   [
-    "Offline edits can arrive after another designer has changed the canvas.",
-    "A shared canvas still needs a personal undo history.",
+    "People can move the same object while disconnected.",
+    "A merge resolves the board state. Faber also flags conflicting moves so the people editing can see what happened.",
   ],
   [
-    "A palette is easier to judge across a whole room.",
-    "Carry the same swatches from the reference photo to the walls, floor and furniture.",
+    "The model needs resources the browser edition doesn’t have.",
+    "Separating layout editing from generation keeps the room useful even with the model offline.",
   ],
   [
-    "A seller needs a shop that’s both relevant and nearby.",
-    "Start with the material someone has, then narrow the search to local shops.",
+    "The closest shop may not buy the material on offer.",
+    "I start with the material and use distance to narrow down the options.",
   ],
   [
-    "A visual result alone leaves the user looking at their phone.",
-    "Close the loop with a spoken direction that helps the person find the object.",
+    "A bounding box still asks someone to look at the screen.",
+    "The useful part of a detection is the next instruction, like “on your left”.",
   ],
-];
+] as const;
 function ProjectLinks({
   index,
   compact = false,
@@ -228,9 +256,9 @@ function ProjectLinks({
           href={url}
           target="_blank"
           rel="noreferrer"
-          aria-label={"Visit site for " + name}
+          aria-label={editions[index][0] + " · " + name}
         >
-          Visit site <Arrow />
+          {compact && index === 4 ? "Studio" : editions[index][0]} <Arrow />
         </a>
       )}
       <a
@@ -293,6 +321,7 @@ function Study({ index }: { index: number }) {
       <h2 aria-live="polite">{title}</h2>
       <p>{summary}</p>
       <ProjectLinks index={index} />
+      <div className="edition-note">{editions[index][1]}</div>
       <div className="study-mode" role="group" aria-label="Project preview">
         <button aria-pressed={!interactive} onClick={() => showSketch(false)}>
           Interface
@@ -341,12 +370,12 @@ function Study({ index }: { index: number }) {
         )}
       </div>
       <div className="study-copy">
-        <small>Problem</small>
+        <small>Why I built it</small>
         <h3>{question}</h3>
         <p>{problem}</p>
       </div>
       <div className="study-copy">
-        <small>Approach</small>
+        <small>Inside the build</small>
         <p>{method}</p>
         <div className="stack">
           {stacks[index].map((s) => (
@@ -390,7 +419,7 @@ function Study({ index }: { index: number }) {
           <p>{takeaways[index][0]}</p>
         </div>
         <div>
-          <small>Takeaway</small>
+          <small>What matters here</small>
           <p>{takeaways[index][1]}</p>
         </div>
       </div>
@@ -570,9 +599,10 @@ function Wheel({ index }: { index: number }) {
   useEffect(() => {
     show(-1);
     if (prev.current === index) return;
+    const direction = Math.sign(index - prev.current);
     prev.current = index;
     if (!wheel.current?.classList.contains("in-view")) return;
-    tick();
+    tick("wood", direction * 0.23);
   }, [index]);
   function expand() {
     const shot = wheel.current?.querySelector(".active .shot");

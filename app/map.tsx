@@ -65,7 +65,17 @@ export function Walker({ props = false }: { props?: boolean }) {
               d="M4 -33v1.8M10 -33v1.5"
               strokeWidth="2.1"
             />
-            <path d="M5 -28Q7 -26 9 -28" strokeWidth="1.2" />
+            <path
+              className="rest-smile"
+              d="M5 -28Q7 -26 9 -28"
+              strokeWidth="1.2"
+            />
+            {props && (
+              <g className="pal-grin" strokeWidth="1.45">
+                <path d="M2 -31Q4 -35 6 -31M8 -31Q10 -35 12 -31" />
+                <path d="M4 -28Q7 -24 10 -28Z" fill="#bc5335" />
+              </g>
+            )}
             <ellipse
               cx=".5"
               cy="-29.7"

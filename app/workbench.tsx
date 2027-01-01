@@ -135,8 +135,8 @@ export function Blueprint() {
             [
               "Clash Display gives the headings their weight. Caveat carries the handwritten notes. The four letters of HARI are drawn as individual SVG paths.",
               "The binding, paper grain, folds and shadows sit on separate layers. The rough edge of the notebook comes from a cutout drawn point by point.",
-              "Scrolling moves the artwork between measured positions. The end of the spiral lands at the first point on the hackathon path.",
-              "The site starts muted. Short sound effects use bursts of filtered noise and oscillators, rendered into WAV files. Try the speaker in the header to hear them.",
+              "The last poster breaks into flecks of ink. They follow the paper plane into the Hackathons heading. Farther down the page, the railway curls into the skills spiral.",
+              "The site opens quietly. Turn on the speaker in the header to hear the wheel click, the stamp hit paper and the paired clacks of the train crossing a rail joint.",
             ][feature]
           }
         </p>

@@ -594,11 +594,17 @@ function trainPainter(svg: SVGSVGElement) {
     const departure = ease(3, 4, position);
     const x = 32 + progress * (stopX - 32) + departure * (1260 - stopX);
     const rotation =
-      "rotate(" + ((x - 32 + value * 170) * 180) / (17 * zoom * Math.PI) + ")";
+      "rotate(" +
+      (((x - 32 + value * 170) * 180) / (17 * zoom * Math.PI)).toFixed(2) +
+      ")";
     axles.forEach((el) => el.setAttribute("transform", rotation));
     set(
       ".carriage",
-      "translate(" + x + " 300) scale(" + zoom + ") translate(0 -300)",
+      "translate(" +
+        x.toFixed(2) +
+        " 300) scale(" +
+        zoom +
+        ") translate(0 -300)",
     );
     if (sameScenery) return;
     fade(".dusk", dusk);
@@ -707,7 +713,8 @@ function trainPainter(svg: SVGSVGElement) {
     set(".fittings", "translate(0 180) scale(1 " + old + ") translate(0 -180)");
     fade(".fittings", old);
     fade(".engine-details", old);
-    set(".engine-details", "translate(0 " + t * 94 + ")");
+    if (old > 0)
+      set(".engine-details", "translate(0 " + (t * 94).toFixed(2) + ")");
     set(
       ".drivers",
       "translate(0 300) scale(1 " + mix(1, 0.72) + ") translate(0 -300)",
@@ -728,7 +735,7 @@ function trainPainter(svg: SVGSVGElement) {
     set(".express-details", "translate(0 " + -9 * (1 - modern) + ")");
     fade(".streamline", clamp((t - 0.65) / 0.35));
     const angle = ((x - 32 + value * 170) * 180) / (38 * zoom * Math.PI);
-    if (t < 0.5) {
+    if (t < 0.37) {
       spokes.forEach((el) =>
         el.setAttribute("transform", "rotate(" + angle + ")"),
       );
@@ -842,6 +849,19 @@ function JourneyArt() {
       const next = position();
       if (target === next) return;
       target = next;
+      // Native anchor jumps can pass all four stations in one frame.
+      // Avoid scheduling an invisible interpolation on the next frame.
+      if (
+        (next === 0 && scrollY < start - innerHeight) ||
+        (next === 4 && scrollY > start + length + innerHeight) ||
+        reduced.matches
+      ) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        current = target;
+        paint(current, compact);
+        return;
+      }
       if (!frame) {
         last = performance.now();
         frame = requestAnimationFrame(tick);

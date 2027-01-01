@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Hat, Word, Ribbon, Stars, Arrow } from "./art";
-import { Skull, Sketch } from "./drawings";
+import { CaseEmblem, Sketch } from "./drawings";
 import {
   Stage,
   clamp,
@@ -240,7 +240,7 @@ function Posters({ active }: { active: number }) {
           >
             <i className="peg" aria-hidden="true" />
             <strong>WANTED</strong>
-            <Skull index={i} />
+            <CaseEmblem index={i} />
             <b>DEAD OR ALIVE</b>
             <h3>{name}</h3>
             <span className="autograph">
@@ -989,9 +989,38 @@ function Contact() {
         </a>
         <Resume />
       </div>
-      <p className="farewell">Every ending is another beginning.</p>
+      <p className="farewell">
+        Thanks for coming along.
+        <span className="sign-off" aria-label="Hari" role="img">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 200 76"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path
+              pathLength="1"
+              d="M11 35C32 22 50 -7 41 17L20 62Q43 34 73 28C104 -15 70 2 55 59Q49 74 85 36C73 27 59 59 74 53L90 35Q78 66 103 36Q106 29 99 53Q113 31 122 36Q114 46 135 36C117 64 145 46 163 30M140 22l3 -4M37 70Q110 49 189 51"
+            />
+          </svg>
+        </span>
+      </p>
       <a className="end" onClick={launch} href="#home" aria-label="Back to top">
         <JourneyPrint />
+        <svg
+          className="brim-impact"
+          viewBox="0 0 220 76"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M26 44L8 34M30 31L21 16M193 32L208 18M197 45L217 40" />
+        </svg>
         <span className="home-note" aria-hidden="true">
           Back to the start
         </span>
@@ -1136,6 +1165,11 @@ function useScrollArt() {
       .forEach((node) => observer.observe(node));
     let orbitVisible: boolean | undefined;
     let orbitFrame = NaN;
+    let settleOrbit = 0;
+    const idleOrbit = () => {
+      settleOrbit = 0;
+      orbit.removeAttribute("data-spinning");
+    };
     let lastProgress = -1;
     function draw(scroll: number, w: number, h: number) {
       const textVisible = scroll < stageHeight * ribbonExit;
@@ -1166,6 +1200,13 @@ function useScrollArt() {
         ? 0
         : Math.max(-stageHeight * 0.74, Math.min(a.height, -a.top));
       if (seen && orbitFrame !== frame) {
+        // The scroll already supplies motion. Pause the secondary logo bob
+        // while the reader is turning the spiral, then resume in place.
+        if (!reduced.matches && Number.isFinite(orbitFrame)) {
+          if (!settleOrbit) orbit.setAttribute("data-spinning", "");
+          clearTimeout(settleOrbit);
+          settleOrbit = window.setTimeout(idleOrbit, 128);
+        }
         orbitFrame = frame;
         const p = clamp((stageHeight - a.top) / (a.height + stageHeight)),
           spin = reduced.matches ? 0 : (p - 0.5) * 340;
@@ -1193,6 +1234,12 @@ function useScrollArt() {
           const dx = rotatedX * radius * stretch,
             dy = (x * sin + y * cos) * radius * vertical;
           const point = pose(i, dx, dy);
+          const hidden = point.logo < 0.9;
+          if (node.inert !== hidden) node.inert = hidden;
+          if (point.opacity === 0) {
+            if (node.style.opacity !== "0") node.style.opacity = "0";
+            return;
+          }
           const left = point.x - unit * x,
             top = point.y - unit * y;
           const opacity = point.opacity === 1 ? "" : point.opacity.toFixed(3);
@@ -1200,18 +1247,17 @@ function useScrollArt() {
           const logo = point.logo === 1 ? "1" : point.logo.toFixed(3);
           if (node.style.getPropertyValue("--logo") !== logo)
             node.style.setProperty("--logo", logo);
-          if (node.inert !== point.logo < 0.9) node.inert = point.logo < 0.9;
           const scale =
             point.size * zoom * (i < 3 ? 0.94 : 1 + (0.042 * rotatedX) / r);
           node.style.transform =
-            "translate3d(calc(-50% + " +
+            "translate(-50%,-50%) translate3d(" +
             left.toFixed(2) +
-            "px),calc(-50% + " +
+            "px," +
             top.toFixed(2) +
-            "px),0) scale(" +
+            "px,0) scale(" +
             scale.toFixed(4) +
             ")";
-          if (point.logo < 0.9) return;
+          if (hidden) return;
           const middle = w / 2 + dx;
           const adjust =
             Math.max(0, 85 - middle) - Math.max(0, middle - w + 85);
@@ -1300,6 +1346,8 @@ function useScrollArt() {
     reduced.addEventListener("change", sync);
     return () => {
       clearTimeout(pause);
+      clearTimeout(settleOrbit);
+      idleOrbit();
       observer.disconnect();
       resizeObserver.disconnect();
       unsubscribe();

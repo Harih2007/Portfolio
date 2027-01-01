@@ -52,6 +52,15 @@ const media = new Map<Effect, HTMLAudioElement>();
 const routed = new Map<HTMLAudioElement, MediaElementAudioSourceNode>();
 const buffers = new Map<Effect, AudioBuffer>();
 const voices = new Set<AudioBufferSourceNode>();
+// Small changes in pressure keep repeated mechanical sounds from feeling identical.
+const pressure = new Map<Effect, number>();
+const variation: Partial<Record<Effect, number>> = {
+  wood: 0.027,
+  rail: 0.035,
+  paper: 0.038,
+  pencil: 0.024,
+  stamp: 0.019,
+};
 const url = (kind: Effect) => "/foley/" + kind + ".wav";
 function element(kind: Effect) {
   let player = media.get(kind);
@@ -100,24 +109,36 @@ function prepare() {
     /* Browsers without Web Audio use the media elements directly. */
   }
 }
-function playBuffer(kind: Effect, pan = 0) {
+function playBuffer(kind: Effect, pan = 0, delay = 0) {
   const buffer = buffers.get(kind);
   if (!buffer || !ctx || ctx.state !== "running" || !bus) return false;
   const voice = ctx.createBufferSource();
   voice.buffer = buffer;
+  const stroke = pressure.get(kind) ?? 0;
+  const rate = 1 + (variation[kind] ?? 0) * [0, -0.78, 1, -0.35][stroke];
+  pressure.set(kind, (stroke + 1) % 4);
+  voice.playbackRate.value = rate;
+  const start = ctx.currentTime + delay;
+  const duration = buffer.duration / rate;
+  const end = start + duration;
   const channel = ctx.createGain();
-  channel.gain.value = strength(kind) / Math.sqrt(1 + voices.size);
+  const level =
+    ((delay ? 0.35 : 1) * strength(kind)) / Math.sqrt(1 + voices.size);
+  const attack = kind === "paper" || kind === "flight" ? 0.005 : 0.001;
+  channel.gain.setValueAtTime(0, start);
+  channel.gain.linearRampToValueAtTime(
+    level,
+    start + Math.min(attack, duration * 0.2),
+  );
+  channel.gain.setValueAtTime(level, end - Math.min(0.028, duration * 0.22));
+  channel.gain.linearRampToValueAtTime(0, end);
   voice.connect(channel);
   const stereo =
     pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null;
   if (stereo) {
     const position = Math.max(-0.46, Math.min(0.46, pan));
-    stereo.pan.value = position;
-    if (kind === "flight")
-      stereo.pan.linearRampToValueAtTime(
-        -position,
-        ctx.currentTime + buffer.duration,
-      );
+    stereo.pan.setValueAtTime(position, start);
+    if (kind === "flight") stereo.pan.linearRampToValueAtTime(-position, end);
     channel.connect(stereo).connect(bus);
   } else channel.connect(bus);
   voices.add(voice);
@@ -127,7 +148,7 @@ function playBuffer(kind: Effect, pan = 0) {
     channel.disconnect();
     stereo?.disconnect();
   };
-  voice.start();
+  voice.start(start);
   return true;
 }
 function stop() {
@@ -171,7 +192,11 @@ export function sound(kind: Effect = "wood", pan = 0) {
   if (active >= (ambient ? 1 : 3)) return;
   played.set(kind, now);
   last = now;
-  if (playBuffer(kind, pan)) return;
+  if (playBuffer(kind, pan)) {
+    // Two axles passing a rail joint, scheduled on the same audio clock.
+    if (kind === "rail") playBuffer("rail", pan + 0.06, 0.084);
+    return;
+  }
   void playNative(kind).catch((error) => {
     if (enabled && error.name !== "AbortError" && !playBuffer(kind, pan))
       window.dispatchEvent(new Event("hari:audio-blocked"));
@@ -277,8 +302,13 @@ export function SoundSwitch() {
   }, []);
   useEffect(() => {
     if (!on) return;
+    let lastScroll = -Infinity;
+    function scrolling() {
+      lastScroll = performance.now();
+    }
     function over(e: PointerEvent) {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse" || performance.now() - lastScroll < 130)
+        return;
       const el = (e.target as Element).closest(
         "button,a,.poster,.shot,.bend path",
       );
@@ -294,6 +324,7 @@ export function SoundSwitch() {
           : el.closest(".planet,.bend")
             ? "pencil"
             : "hover",
+        (e.clientX / innerWidth - 0.5) * 0.48,
       );
     }
     function click(e: MouseEvent) {
@@ -328,6 +359,7 @@ export function SoundSwitch() {
     document.addEventListener("touchend", resume, { passive: true });
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pageshow", resume);
+    window.addEventListener("scroll", scrolling, { passive: true });
     document.addEventListener("pointerover", over, { passive: true });
     document.addEventListener("pointerdown", unlock, { passive: true });
     document.addEventListener("click", click);
@@ -336,6 +368,7 @@ export function SoundSwitch() {
       document.removeEventListener("touchend", resume);
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pageshow", resume);
+      window.removeEventListener("scroll", scrolling);
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerdown", unlock);
       document.removeEventListener("click", click);

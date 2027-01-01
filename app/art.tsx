@@ -35,13 +35,15 @@ const shapes = glyphs.map((d, index) => {
   let x = 0,
     y = 0;
   function push(cmd: string, px: number, py: number) {
-    const weight = 1 - py / 300;
+    // Let the top edge follow the pointer and keep the baseline on the page.
+    const height = 1 - py / 300;
+    const weight = height * (0.58 + 0.42 * height);
     points.push({
       cmd,
       x: px,
       y: py,
       weight,
-      bend: (center - px) * 0.065 * weight + Math.cos(py / 100) * 9 + 3,
+      bend: ((center - px) * 0.065 + Math.cos(py / 100) * 9 + 3) * weight,
     });
   }
   for (const [, cmd, raw] of d.matchAll(/([MLHVCZ])([0-9 ]*)/g)) {
@@ -78,13 +80,18 @@ type Spring = {
   last: number;
 };
 const springs = new WeakMap<SVGPathElement, Spring>();
+const touchReleases = new WeakMap<SVGPathElement, number>();
+let reducedMotion: MediaQueryList | undefined;
 function flex(
   path: SVGPathElement,
   index: number,
   clientX?: number,
   enter = false,
 ) {
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  reducedMotion ??= matchMedia("(prefers-reduced-motion:reduce)");
+  if (reducedMotion.matches) return;
+  clearTimeout(touchReleases.get(path));
+  touchReleases.delete(path);
   let state = springs.get(path);
   if (!state) {
     state = {
@@ -117,6 +124,11 @@ function flex(
   function frame(now: number) {
     s.frame = 0;
     if (!path.isConnected) return;
+    if (reducedMotion?.matches) {
+      path.setAttribute("d", glyphs[index]);
+      springs.delete(path);
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0, (now - s.last) / 1000));
     s.last = now;
     const delta = s.amount - s.target,
@@ -184,7 +196,10 @@ export function Word({ interactive = false }) {
             if (interactive && e.pointerType !== "mouse") {
               const node = e.currentTarget;
               flex(node, i, e.clientX, true);
-              setTimeout(() => flex(node, i), 260);
+              touchReleases.set(
+                node,
+                window.setTimeout(() => flex(node, i), 260),
+              );
             }
           }}
         />
