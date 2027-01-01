@@ -1,57 +1,77 @@
-/* A cut-paper night sky folds out from the mouth of the tunnel. */
-.night-crossing {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 100lvh;
-  pointer-events: none;
-  visibility: hidden;
-  overflow: hidden;
-  background: linear-gradient(#10192a 5%, #26364f 65%, #536477 100%);
+/* The rail line and the spiral both live on the current sheet of paper. */
+.rail-link,
+.coil-ink {
+  display: none;
 }
-.star-sheet,
-.night-peaks,
-.sky-moon {
-  position: absolute;
+.moving-art .rail-link {
   display: block;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+  stroke-width: 1.45;
+  stroke-linecap: round;
 }
-.star-sheet {
+.moving-art .coil-ink {
+  display: inline;
+  stroke-linecap: round;
+}
+.moving-art .deck:after {
+  content: "";
+  position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    #4d362b,
+    #af7745 32%,
+    #674431 62%,
+    #be8850
+  );
+  opacity: var(--char-ink, 0);
+  transform: translateY(var(--char-edge, 0));
+  clip-path: polygon(
+    0 32%,
+    14% 51%,
+    33% 44%,
+    57% 55%,
+    78% 46%,
+    100% 54%,
+    100% 58%,
+    78% 50%,
+    57% 58%,
+    33% 47%,
+    14% 54%,
+    0 48%
+  );
 }
-.night-peaks {
-  width: 100%;
-  height: 25svh;
-  bottom: -1px;
+.ink-leader,
+.ink-stop {
+  stroke: var(--ink);
+  stroke-width: 1.4;
 }
-.sky-moon {
-  width: clamp(55px, 7vw, 130px);
-  right: 12%;
-  top: 19%;
+.moving-art .story-thread {
+  z-index: 2;
+}
+#hackathons .paper-ink {
+  transform-origin: 0 0;
 }
 #skills h2 {
   position: relative;
   background: transparent;
 }
 .moving-art .planet:before {
-  background: #fffbea;
-  clip-path: polygon(
-    50% 0,
-    60% 38%,
-    100% 50%,
-    60% 59%,
-    50% 100%,
-    40% 59%,
-    0 50%,
-    40% 38%
-  );
+  background: var(--ink);
+  clip-path: none;
 }
 #skills .guide {
   color: color-mix(in srgb, var(--ink) 31%, var(--paper));
 }
-#skills.in-view .guide,
-#skills.in-view .night-crossing,
-#skills.in-view .night-peaks {
+#skills.in-view .guide {
   will-change: transform;
 }
 #skills .planet button {
@@ -316,12 +336,6 @@
     align-items: center;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .night-crossing {
-    display: none;
-  }
-}
-
 /* The invitation and the handoff of the hat bookend the same trip. */
 #home .gaze {
   transition: transform 0.24s var(--ease);

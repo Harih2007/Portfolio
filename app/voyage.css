@@ -279,10 +279,6 @@ header.away:not(:focus-within) .level {
 .moving-art .planet button {
   opacity: var(--logo, 1);
 }
-.moving-art #hackathons h2 {
-  opacity: var(--map-in, 1);
-  transform: translateY(calc(24px * (1 - var(--map-in, 1))));
-}
 .moving-art .journal-line {
   display: block;
   position: absolute;

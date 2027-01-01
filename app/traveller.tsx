@@ -119,10 +119,10 @@ export function planRoute({
     railFrame.y + 296 * unit,
     zoom * unit * 1.52,
   );
-  const star = anchor(
-    railFrame.x + 1150 * unit,
-    railFrame.y + 59 * unit + h * (railOffset(tunnelEnd) - tunnelEnd),
-    0.12,
+  const tunnelMouth = anchor(
+    railFrame.x + 1140 * unit,
+    railFrame.y + 242 * unit + h * (railOffset(tunnelEnd) - tunnelEnd),
+    0.55 * s,
   );
   const skills = anchor(
     Math.max(44 * s, w * (small ? 0.106 : 0.118)),
@@ -200,6 +200,24 @@ export function planRoute({
       (lean ? -1 : 1) * (t - 0.5) * 31 * arc,
     );
   }
+  // Both the paper plane and the ash sample this same banked turn.
+  const arrival = (walkStart - storyTop + h) / h;
+  function flight(p: number) {
+    const turn = Math.min(0.63, arrival * 0.68);
+    const bank = ease(0.11, turn, p);
+    const land = ease(turn, arrival, p);
+    const away = ease(0, turn, p);
+    const right = w - Math.max(w * 0.085, 44 * s);
+    return anchor(
+      mix(mix(poster.x, right, bank), crossing.x, land),
+      mix(
+        mix(poster.y, h * 0.43, away) - Math.sin(Math.PI * away) * h * 0.16,
+        crossing.y,
+        land,
+      ),
+      mix(mix(s, 0.78 * s, away), crossing.size, land),
+    );
+  }
   function paint(y: number) {
     const nearEnd = docHeight - innerHeight - y;
     const throwing = ease(0.15 * h, 0, nearEnd);
@@ -273,17 +291,18 @@ export function planRoute({
       );
     }
     if (y < walkStart) {
-      const exit = anchor(small ? 30 : 0.105 * w, 0.39 * h, s * 0.85);
-      const corner = mix(storyTop - h, walkStart, 0.54);
-      if (y < corner)
-        return soar(
-          poster,
-          exit,
-          ease(storyTop - h, corner, y),
-          0.053 * h,
-          true,
-        );
-      return soar(exit, crossing, ease(corner, walkStart, y), 0.022 * h);
+      const p = (y - storyTop + h) / h;
+      const turn = Math.min(0.63, arrival * 0.68);
+      const bank = ease(turn - 0.075, turn + 0.075, p);
+      wake.style.opacity = String(
+        0.64 * ease(0.04, 0.21, p) * (1 - ease(turn, arrival, p)),
+      );
+      return place(
+        flight(p),
+        "fly",
+        p > turn,
+        -12 * Math.sin((Math.PI * p) / turn) + bank * 5,
+      );
     }
     if (y < walkEnd) return place(crossing, "walk");
     if (y < trainTop) {
@@ -295,7 +314,13 @@ export function planRoute({
     }
     if (y <= tunnel) return place(platform, "board");
     if (y < skillsTop)
-      return soar(star, skills, ease(tunnel, skillsTop, y), 0.085 * h, true);
+      return soar(
+        tunnelMouth,
+        skills,
+        ease(tunnel, skillsTop, y),
+        0.095 * h,
+        true,
+      );
     if (y <= playTop - h) {
       const t = ease(skillsTop, playTop - h, y);
       return place(
@@ -337,7 +362,7 @@ export function planRoute({
   }
   let previousThrow = -1,
     wind = 0;
-  return (y: number) => {
+  function follow(y: number) {
     paint(y);
     if (prevAction === "fly") {
       const next = Math.round(Math.min(15, Math.abs(y - (prevY || 0)) * 0.59));
@@ -347,7 +372,8 @@ export function planRoute({
       }
     }
     prevY = y;
-  };
+  }
+  return { follow, flight, arrival };
 }
 
 export function Traveller() {

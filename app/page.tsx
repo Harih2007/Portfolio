@@ -35,7 +35,6 @@ import { Archive } from "./archive";
 import { fileLink } from "./files";
 import { Voyage } from "./voyage";
 import { Traveller } from "./traveller";
-import { Night } from "./night";
 const Playground = lazy(() => import("./playground"));
 
 const email = "hariharan070620@gmail.com";
@@ -413,7 +412,14 @@ function Skills() {
       }}
     >
       <div className="stick">
-        <Night />
+        <svg
+          className="rail-link"
+          fill="none"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path pathLength="1" strokeDasharray="1" />
+        </svg>
         <h2>Skills</h2>
         <div
           className="orbit"
@@ -427,26 +433,15 @@ function Skills() {
               strokeDasharray=".65 .85"
               points={spiralPoints}
             />
-            <g className="star-knots" fill="currentColor">
-              {positions.slice(1).map((_, i) => {
-                const point = spiral(i + 0.5);
-                return (
-                  <path
-                    key={i}
-                    transform={
-                      "translate(" +
-                      (50 + point.x) +
-                      " " +
-                      (50 + point.y) +
-                      ") scale(" +
-                      (i % 4 === 0 ? 0.94 : 0.4) +
-                      ")"
-                    }
-                    d="M0 -1.2Q.13 -.1 1 0Q.12 .08 0 1.2Q-.07 .06 -1 0Q-.13 -.1 0 -1.2"
-                  />
-                );
-              })}
-            </g>
+            <polyline
+              className="coil-ink"
+              fill="none"
+              pathLength="1"
+              stroke="var(--ink)"
+              strokeWidth=".21"
+              strokeDasharray="1"
+              points={spiralPoints}
+            />
             {focus >= 0 && (
               <g
                 className="links"
@@ -614,13 +609,21 @@ function Story() {
         strokeWidth="1.65"
         strokeLinecap="round"
       >
-        {Array.from("Hackathons", (_, i) => (
-          <circle
+        <path className="ink-leader" pathLength="1" strokeDasharray="1" />
+        <circle className="ink-stop" r="4" fill="var(--paper)" />
+        {Array.from({ length: 32 }, (_, i) => (
+          <path
             key={i}
             className="paper-ink"
-            fill="currentColor"
             stroke="none"
-            r={2 + (i % 3)}
+            fill={i % 5 === 0 ? "#b48450" : "currentColor"}
+            d={
+              i % 3 === 0
+                ? "M-4 -1L0 -3L4 0L-2 2Z"
+                : i % 3 === 1
+                  ? "M-2 -3L3 -1L1 3L-2 2Z"
+                  : "M-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+            }
             opacity="0"
           />
         ))}
@@ -1150,8 +1153,10 @@ function useScrollArt() {
           bottom: roadTop + roadHeight - scroll,
           height: roadHeight,
         };
+      // Avoid updating the individual logos while only the train is visible.
       const seen = a.bottom > -h * 0.36 && a.top < h * 1.05;
       if (seen !== orbitVisible) {
+        if (seen) orbitFrame = NaN;
         orbitVisible = seen;
         orbit.style.visibility = seen ? "" : "hidden";
       }
@@ -1159,7 +1164,7 @@ function useScrollArt() {
       // phone must not move the spiral relative to its buttons.
       const frame = reduced.matches
         ? 0
-        : Math.max(-stageHeight, Math.min(a.height, -a.top));
+        : Math.max(-stageHeight * 0.74, Math.min(a.height, -a.top));
       if (seen && orbitFrame !== frame) {
         orbitFrame = frame;
         const p = clamp((stageHeight - a.top) / (a.height + stageHeight)),

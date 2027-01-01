@@ -986,9 +986,6 @@ html:has(.lens-mode) .collection {
   }
   #hackathons .hand-title i {
     animation: none;
-    transform: translateY(
-      calc((1 - var(--map-in, 1)) * (0.08em + 0.025em * var(--n)))
-    );
   }
   .notebook .hand-title.visible i {
     animation-delay: calc(0.24s + 0.031s * var(--n));

@@ -1,13 +1,5 @@
 import { clamp, onScrollFrame } from "./scroll";
-import {
-  box,
-  ease,
-  mix,
-  railOffset,
-  ribbonExit,
-  routeEdge,
-  tunnelEnd,
-} from "./passage";
+import { box, ease, mix, railOffset, ribbonExit, routeEdge } from "./passage";
 import { planRoute } from "./traveller";
 type Art = HTMLElement | SVGElement;
 const at = <T extends Art = HTMLElement>(selector: string) =>
@@ -29,9 +21,6 @@ export function connectChapters() {
     hobbies = at("#hobbies"),
     footer = at("#contact");
   const stage = at(".stage"),
-    sky = at(".night-crossing"),
-    peaks = at<SVGSVGElement>(".night-peaks"),
-    moon = at<SVGSVGElement>(".sky-moon"),
     ribbon = at<SVGSVGElement>(".ribbon"),
     wave = at<SVGPathElement>("#wave"),
     type = ribbon.querySelector("text")!;
@@ -107,13 +96,13 @@ export function connectChapters() {
       journal = box(paper, book);
     const css = getComputedStyle(ribbon);
     const left = parseFloat(css.left) || 0,
-      top = stage.offsetTop + (parseFloat(css.top) || 0);
+      ribbonTop = stage.offsetTop + (parseFloat(css.top) || 0);
     const sx = 1440 / Math.max(1, parseFloat(css.width)),
       sy = 220 / Math.max(1, parseFloat(css.height));
     const center = (rim.cx - left) * sx,
       rx = (rim.w * sx) / 2,
       ry = (rim.w * sy) / 2;
-    const apex = workTop + rim.y - top;
+    const apex = workTop + rim.y - ribbonTop;
     const sourceY =
       rim.y +
       phone.offsetTop +
@@ -135,7 +124,7 @@ export function connectChapters() {
       document.documentElement.scrollHeight - innerHeight,
     );
     const launchY = aboutTop + journal.y + journal.h - 16;
-    follow = planRoute({
+    const route = planRoute({
       screen,
       h,
       workTop,
@@ -154,6 +143,7 @@ export function connectChapters() {
       panelBox,
       edge,
     });
+    follow = route.follow;
     clips.length = 0;
     // Let the printed text leave before curving the ribbon. Changing the
     // textPath geometry while it is typesetting is expensive on mobile.
@@ -250,32 +240,97 @@ export function connectChapters() {
       set(deck, "--stack-in", ease(0.63, 0.96, p));
       set(research, "--research-in", ease(0.69, 0.93, p));
     });
-    // Let the torn edge scatter ink into the next title, as it did for
-    // the spiral before the chapters changed order.
+    // Each fleck leaves the cutting edge, curls through the plane's wake,
+    // then transfers its ink to a letter or the route's first segment.
     const letters = [...story.querySelectorAll<HTMLElement>(".hand-title i")];
-    const specks = [...story.querySelectorAll<SVGCircleElement>(".paper-ink")];
     const targets = letters.map((letter) => box(letter, story));
+    const leader = at<SVGPathElement>(".ink-leader"),
+      pinDot = at<SVGCircleElement>(".ink-stop");
+    const top = targets[0].y + targets[0].h + 6;
+    const start = targets[4].cx;
+    const base = edge.start - storyTop;
+    const span = Math.min(1, route.arrival);
+    const pathX = (t: number) => mix(start, edge.x, ease(0, 1, t));
+    const pathY = (t: number) => mix(top, base, t);
+    leader.setAttribute(
+      "d",
+      `M${start} ${top} C${start} ${pathY(1 / 3)} ${edge.x} ${pathY(2 / 3)} ${edge.x} ${base}`,
+    );
+    pinDot.setAttribute("cx", String(edge.x));
+    pinDot.setAttribute("cy", String(base));
+    const flecks = [
+      ...story.querySelectorAll<SVGPathElement>(".paper-ink"),
+    ].map((node, i) => {
+      const lane = i % letters.length;
+      const trail = i >= letters.length * 2;
+      const q = trail ? (i - 20) / 11 : lane / 9;
+      const birth = 0.058 + (0.3 * ((i * 13) % 32)) / 31;
+      const cut = ease(0.055, 0.43, birth);
+      const dx = Math.sin(2.4 * i + 0.9) * page.w * 0.41;
+      const dy = page.h * (cut - 0.5);
+      const a = (-cut * Math.PI) / 15;
+      const end = trail
+        ? (0.755 + q * 0.23) * span
+        : (0.555 + 0.17 * q + 0.02 * Math.floor(i / 10)) * span;
+      return {
+        node,
+        i,
+        birth,
+        meet: mix(birth, end, 0.43),
+        end,
+        x: page.cx + dx * Math.cos(a) - dy * Math.sin(a),
+        y: page.cy - h + dx * Math.sin(a) + dy * Math.cos(a) + cut * h * 0.25,
+        tx: trail ? pathX(q) : targets[lane].cx,
+        ty: trail ? pathY(q) : targets[lane].cy,
+        size: (screen < 700 ? 0.7 : 1) * (0.81 + (i % 4) * 0.16),
+      };
+    });
     clip(storyTop - h, storyTop, (p) => {
       const cut = ease(0.055, 0.43, p);
       const edge = 100 * cut;
-      set(story, "--map-in", ease(0.38, 0.69, p));
-      specks.forEach((speck, i) => {
-        const target = targets[i];
-        const q = i / Math.max(1, specks.length - 1);
-        const t = ease(0.085 + 0.16 * q, 0.48 + 0.19 * q, p);
-        const alpha = ease(0, 0.15, t) * (1 - ease(0.78, 1, t));
-        set(speck, "opacity", alpha);
-        if (!alpha) return;
-        const spread = Math.sin(i * 2.4);
-        const x = mix(page.cx + spread * page.w * 0.39, target.cx, t);
-        const y = mix(page.y + page.h * (0.18 + 0.7 * q) - h, target.cy, t);
-        const arc = Math.sin(t * Math.PI);
+      const time = p / span;
+      const landing = ease(0.735, 0.99, time);
+      set(leader, "stroke-dashoffset", 1 - landing);
+      set(leader, "opacity", ease(0.73, 0.76, time));
+      set(pinDot, "opacity", ease(0.95, 1, time));
+      letters.forEach((letter, i) => {
+        const ink = ease(0.515 + i * 0.019, 0.602 + i * 0.019, time);
+        set(letter, "opacity", 0.16 * ease(0.31, 0.5, time) + 0.84 * ink);
         set(
-          speck,
+          letter,
           "transform",
-          move(x + arc * spread * screen * 0.09, y - arc * h * 0.09),
+          ink === 1 ? "none" : move(0, (1 - ink) * targets[i].h * 0.09),
         );
       });
+      const plane = route.flight(p);
+      for (const f of flecks) {
+        const inWake = ease(f.birth, f.meet, p),
+          out = ease(f.meet, f.end, p);
+        const alpha =
+          ease(f.birth, f.birth + 0.038, p) * (1 - ease(0.82, 1, out));
+        set(f.node, "opacity", alpha);
+        if (!alpha) continue;
+        const swirl = inWake * (1 - out);
+        const phase = f.i * 2.4 + p * 12;
+        const x =
+          mix(mix(f.x, plane.x - plane.size * 34, inWake), f.tx, out) +
+          swirl * Math.cos(phase) * Math.min(screen * 0.086, 96);
+        const y =
+          mix(mix(f.y, plane.y - (1 - p) * h, inWake), f.ty, out) +
+          swirl * Math.sin(phase) * Math.min(h * 0.063, 52);
+        set(
+          f.node,
+          "transform",
+          move(x, y) +
+            " rotate(" +
+            n(phase) +
+            "rad) scale(" +
+            n(f.size * (1 - 0.47 * out)) +
+            ")",
+        );
+      }
+      set(deck, "--char-edge", px((cut - 0.5) * page.h));
+      set(deck, "--char-ink", ease(0, 0.08, cut) * (1 - ease(0.85, 1, cut)));
       set(deck, "translate", cut === 0 ? "none" : "0 " + px(cut * h * 0.25));
       set(deck, "rotate", cut === 0 ? "none" : n(-cut * 12) + "deg");
       set(deck, "pointer-events", p > 0.22 ? "none" : "auto");
@@ -354,44 +409,12 @@ export function connectChapters() {
       set(journey, "--journey-in", ease(0.45, 0.84, p));
     });
 
-    // Keep the track in view through the last carriage, using the same
-    // vertical offset for the stars that become skill icons.
-    const gateX = railFrame.x + 1150 * trackUnit;
-    const gateY = railFrame.y + 205 * trackUnit;
-    const reach = Math.hypot(screen, h * 1.2);
+    // Leave the track in place until the rear axle clears the tunnel.
     clip(skillsTop - h, skillsTop, (p) => {
-      set(
-        trainStage,
-        "transform",
-        p === 0 || p === 1 ? "none" : move(0, railOffset(p) * h),
-      );
-      set(journey, "--journey-out", 1 - ease(0, 0.22, p));
-      set(journey, "--rail-out", 1 - ease(0.53, 0.68, p));
-      // Open the tunnel mouth across the viewport and travel through the
-      // same mountain range that was behind the last train carriage.
-      const iris = ease(0.32, 0.53, p);
-      const night = ease(0.32, 0.36, p) * (1 - ease(0.695, 0.95, p));
-      set(sky, "visibility", night > 0 ? "visible" : "hidden");
-      set(sky, "opacity", night);
-      if (night > 0) {
-        set(sky, "transform", move(0, (p - 1) * h));
-        set(
-          sky,
-          "clip-path",
-          iris === 1
-            ? "none"
-            : "circle(" +
-                px(iris * reach) +
-                " at " +
-                px(gateX) +
-                " " +
-                px(gateY + (railOffset(p) - p) * h) +
-                ")",
-        );
-        set(peaks, "transform", move(0, ease(0.52, 0.86, p) * h * 0.29));
-        set(moon, "transform", move(0, -h * 0.13 * ease(0.4, 0.9, p)));
-        set(moon, "opacity", ease(0.44, 0.55, p));
-      }
+      const lift = railOffset(p);
+      set(trainStage, "transform", lift === 0 ? "none" : move(0, lift * h));
+      set(journey, "--journey-out", 1 - ease(0, 0.23, p));
+      set(journey, "--rail-out", 1 - ease(0.385, 0.57, p));
     });
 
     clip(playTop - h, playTop, (p) => {

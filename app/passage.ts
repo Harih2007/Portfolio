@@ -38,8 +38,8 @@ export const tunnelEnd = 0.39;
 export const railOffset = (p: number) =>
   p * 0.67 * (1 - ease(tunnelEnd, 0.82, p));
 
-// The stars are sampled from the same coordinates as the train's SVG.
-// At the other end the spiral stretches into five folds above the hobby panels.
+// The last rail meets the outside of the live spiral. All coordinates are
+// relative to the sticky skills canvas, including when scrolling backwards.
 export function orbitPassage(orbit: HTMLElement) {
   const guide = orbit.querySelector<SVGSVGElement>(".guide")!;
   const skill = orbit.closest("section")!;
@@ -50,8 +50,16 @@ export function orbitPassage(orbit: HTMLElement) {
   let height = 1,
     exit = 0,
     entry = 0;
-  let starts: { x: number; y: number }[] = [];
-  let ends: typeof starts = [];
+  const link = skill.querySelector<SVGPathElement>(".rail-link path")!;
+  const coil = guide.querySelector<SVGPolylineElement>(".coil-ink")!;
+  const dots = guide.querySelector<SVGPolylineElement>("polyline")!;
+  let ends: { x: number; y: number }[] = [];
+  let cx = 0,
+    cy = 0,
+    tx = 0,
+    ty = 0,
+    outerX = 0,
+    outerY = 0;
   function measure() {
     const sticky = skill.firstElementChild as HTMLElement;
     const center = box(orbit, sticky);
@@ -60,19 +68,14 @@ export function orbitPassage(orbit: HTMLElement) {
     height = sticky.offsetHeight;
     entry = skill.offsetTop;
     exit = entry + skill.offsetHeight;
-    const compact = innerWidth <= 720 && innerHeight > innerWidth;
-    const unit = train.w / 1320;
-    starts = Array.from({ length: count }, (_, i) => ({
-      x: train.x + (19 + ((i * 137) % 1280)) * unit - center.cx,
-      y:
-        train.y +
-        ((15 + ((i * i * 59) % 131)) * (compact ? 1.7 : 1) -
-          (compact ? 111 : 0)) *
-          unit -
-        height -
-        center.cy,
-    }));
-    ends = starts.map((_, i) => ({
+    cx = center.cx;
+    cy = center.cy;
+    tx = train.x + train.w * 0.765;
+    ty = train.y + (train.w * 306) / 1320 - height;
+    const last = coil.points.getItem(coil.points.numberOfItems - 1);
+    outerX = ((last.x - 50) * center.w) / 100;
+    outerY = ((last.y - 50) * center.h) / 100;
+    ends = Array.from({ length: count }, (_, i) => ({
       x: group.x + group.w * (((i % 5) + 0.5) / 5) - center.cx,
       y: height - center.cy + group.y - 12 - Math.floor(i / 5) * 14,
     }));
@@ -85,38 +88,54 @@ export function orbitPassage(orbit: HTMLElement) {
     sy: number,
   ) {
     const entering = reduced ? 1 : clamp(1 + (y - entry) / height);
-    const lift = railOffset(entering) * height;
-    // All the stars reach their own orbit before the discs appear. Move
-    // the guide and lettering with the same centre, including on reversal.
-    const offset = (1 - entering) * height;
-    const ring = 0.74 + 0.26 * ease(0.55, 1, entering);
+    const offset = (1 - entering) * height * ease(0.29, 0.71, entering);
+    const ring = 0.61 + 0.39 * ease(0.41, 1, entering);
+    const winding = ease(0.48, 0.91, entering);
+    const drawing = entering > 0.28 && entering < 0.73;
+    if (drawing) {
+      const cos = Math.cos(spin),
+        sin = Math.sin(spin);
+      const x = cx + sx * ring * (outerX * cos - outerY * sin);
+      const y = cy - offset + sy * ring * (outerX * sin + outerY * cos);
+      const from = ty + railOffset(entering) * height;
+      const bend = Math.min(cx * 0.42, height * 0.18);
+      link.setAttribute(
+        "d",
+        `M${tx} ${from} C${tx + bend} ${from} ${x + bend} ${y} ${x} ${y}`,
+      );
+      link.style.strokeDashoffset = String(
+        1 - ease(0.28, 0.49, entering) - ease(0.51, 0.73, entering),
+      );
+    }
+    link.style.opacity = drawing ? ".68" : "0";
+    coil.style.strokeDashoffset = String(winding - 1);
+    coil.style.opacity = String(1 - ease(0.76, 0.97, entering));
+    dots.style.opacity = String(ease(0.66, 0.96, entering));
     const shift = offset > 0 ? "0 " + (-offset).toFixed(2) + "px" : "";
     if (guide.style.translate !== shift) guide.style.translate = shift;
     if (title.style.translate !== shift) title.style.translate = shift;
     const leaving = reduced ? 0 : clamp(1 + (y - exit) / height);
     title.style.opacity = String(
-      ease(0.83, 0.96, entering) * (1 - ease(0.04, 0.36, leaving)),
+      ease(0.49, 0.69, entering) * (1 - ease(0.04, 0.36, leaving)),
     );
     guide.style.opacity = String(
-      0.65 * ease(0.53, 0.94, entering) * (1 - ease(0, 0.42, leaving)),
+      0.65 * ease(0.45, 0.5, entering) * (1 - ease(0, 0.42, leaving)),
     );
     guide.style.transform =
       "scale(" + sx * ring + "," + sy * ring + ") rotate(" + spin + "rad)";
     return function pose(i: number, dx: number, dy: number) {
       if (entering < 1) {
-        const delay = 0.1 * (i / (count - 1));
-        const t = ease(0.33 + delay * 0.4, 0.55 + delay * 0.3, entering);
-        const point = starts[i];
-        const arc = Math.sin(t * Math.PI);
+        // The outer marks ink first. Reveal each brand in its own slot.
+        const f = i / (count - 1);
+        const along = 1 - f * (0.62 + 0.38 * f);
+        const mark = ease(along - 0.06, along + 0.02, winding);
+        const show = ease(0.53 + along * 0.26, 0.7 + along * 0.26, entering);
         return {
-          x:
-            mix(point.x, dx * ring, t) +
-            arc * height * 0.033 * Math.sin(i * 2.4),
-          y: mix(point.y + lift, dy * ring - offset, t) - arc * height * 0.028,
-          size:
-            ring * (0.18 + 0.82 * ease(0.47 + delay, 0.76 + delay, entering)),
-          opacity: ease(0.37, 0.48, entering),
-          logo: ease(0.55 + delay, 0.71 + delay, entering),
+          x: dx * ring,
+          y: dy * ring - offset,
+          size: ring * (0.105 + 0.895 * show),
+          opacity: Math.max(mark * ease(0.46, 0.52, entering), show),
+          logo: show,
         };
       }
       if (leaving > 0) {
