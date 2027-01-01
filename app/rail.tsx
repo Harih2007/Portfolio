@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { Stage, clamp } from "./scroll";
+import { ease, tunnelEnd } from "./passage";
 import { Walker } from "./map";
 import { sound } from "./foley";
 import { useRead } from "./events";
@@ -333,10 +334,42 @@ const Train = memo(function Train() {
         </g>
       </g>
       <defs>
-        <clipPath id="exit-rail">
-          <rect width="1320" y="-160" height="530" />
+        <clipPath id="tunnel-bounds">
+          <rect width="1320" y="-160" height="462" />
         </clipPath>
+        <clipPath id="exit-rail">
+          <rect width="1248" y="-160" height="462" />
+        </clipPath>
+        <linearGradient id="tunnel-depth">
+          <stop stopColor="#0a1120" stopOpacity="0" />
+          <stop offset=".48" stopColor="#0a1120" stopOpacity=".48" />
+          <stop offset=".94" stopColor="#0a1120" />
+        </linearGradient>
       </defs>
+      {/* Cars pass in front of the far jamb. The clip ends at the near
+          wall, with a foreground shadow across the open span. */}
+      <g clipPath="url(#tunnel-bounds)">
+        <g className="tunnel" transform="translate(300 0)" stroke="#172137">
+          <path d="M1154 60L1320 11V302H1154Z" fill="#213048" />
+          <path
+            d="M1040 302V166Q1040 60 1154 60Q1268 60 1268 166V302Z"
+            fill="#111b2a"
+          />
+          <path
+            d="M1032 302V164C1032 13 1277 13 1277 164V302H1248V164C1248 52 1061 52 1061 164V302Z"
+            fill="#506481"
+          />
+          <path
+            d="M1046 301V164C1046 34 1262 34 1262 164V301"
+            fill="none"
+            stroke="#92a5b5"
+            strokeDasharray="4 13"
+            strokeWidth="24"
+          />
+          <rect x="1134" y="48" width="40" height="21" rx="4" fill="#172137" />
+          <circle cx="1154" cy="59" r="6" fill="#ffcf80" stroke="none" />
+        </g>
+      </g>
       <g clipPath="url(#exit-rail)">
         <g className="depart">
           <g className="carriage">
@@ -479,29 +512,14 @@ const Train = memo(function Train() {
           </g>
         </g>
       </g>
-      <g className="tunnel" opacity="0" fill="#213048" stroke="#172137">
-        <path
-          d="M1040 304V166Q1040 60 1154 60Q1268 60 1268 166V304Z"
-          fill="#111b2a"
-        />
-        <path d="M1154 60L1320 4V303H1154V166Q1154 88 1092 74Q1118 60 1154 60Z" />
-        <path
-          d="M1032 302V164C1032 13 1277 13 1277 164V302H1248V164C1248 52 1061 52 1061 164V302Z"
-          fill="#506481"
-        />
-        <path
-          d="M1046 301V164C1046 34 1262 34 1262 164V301"
-          fill="none"
-          stroke="#92a5b5"
-          strokeDasharray="4 13"
-          strokeWidth="24"
-        />
-        <path
-          d="M1062 302V166Q1062 96 1116 89Q1062 91 1062 166Z"
-          fill="#101b2b"
-        />
-        <rect x="1134" y="48" width="40" height="21" rx="4" fill="#172137" />
-        <circle cx="1154" cy="59" r="6" fill="#ffcf80" stroke="none" />
+      <g clipPath="url(#tunnel-bounds)">
+        <g className="tunnel-front" transform="translate(300 0)">
+          <path
+            d="M1061 300V164C1061 52 1248 52 1248 164V300Z"
+            fill="url(#tunnel-depth)"
+            stroke="none"
+          />
+        </g>
       </g>
     </svg>
   );
@@ -529,7 +547,8 @@ function trainPainter(svg: SVGSVGElement) {
     parts.get(name)!.setAttribute("opacity", String(opacity));
   };
   let lastMorph = -1;
-  return (value: number, compact: boolean) => {
+  return (position: number, compact: boolean) => {
+    const value = Math.min(3, position);
     const progress = value / 3,
       night = clamp(value - 2),
       dusk = clamp(value - 1);
@@ -563,7 +582,14 @@ function trainPainter(svg: SVGSVGElement) {
     const old = 1 - clamp(t * 3.7),
       modern = clamp((t - 0.16) / 0.32);
     const zoom = compact ? 1.37 : 1;
-    const x = 32 + (value / 3) * (1256 - zoom * 686);
+    // Park the nose at the mouth on both layouts. Drive the rear axle
+    // past the near wall before the night scene starts to dissolve.
+    const stopX = 1060 - zoom * 686;
+    const departure = ease(3, 4, position);
+    const x = 32 + progress * (stopX - 32) + departure * (1260 - stopX);
+    const portal = "translate(" + 300 * (1 - ease(2.25, 3, value)) + " 0)";
+    set(".tunnel", portal);
+    set(".tunnel-front", portal);
     set(
       ".carriage",
       "translate(" + x + " 300) scale(" + zoom + ") translate(0 -300)",
@@ -723,6 +749,7 @@ function JourneyArt() {
     let frame = 0,
       start = 0,
       length = 1,
+      exitLength = 1,
       compact = false,
       target = 0,
       current = 0,
@@ -734,6 +761,8 @@ function JourneyArt() {
       current += (target - current) * (1 - Math.exp(-dt / 76));
       if (
         Math.abs(target - current) < 0.002 ||
+        target >= 3 ||
+        current > 3 ||
         reduced.matches ||
         scrollY < start - innerHeight ||
         scrollY > start + length + innerHeight
@@ -750,9 +779,14 @@ function JourneyArt() {
       }
       frame = current === target ? 0 : requestAnimationFrame(tick);
     }
+    function position() {
+      const y = scrollY - start;
+      const progress = 3 * clamp(y / length);
+      if (reduced.matches) return Math.round(progress);
+      return progress + clamp((y - length) / exitLength);
+    }
     function scroll() {
-      const progress = 3 * clamp((scrollY - start) / length);
-      const next = reduced.matches ? Math.round(progress) : progress;
+      const next = position();
       if (target === next) return;
       target = next;
       if (!frame) {
@@ -763,9 +797,10 @@ function JourneyArt() {
     function measure() {
       compact = innerWidth <= 720 && innerHeight > innerWidth;
       start = scene.getBoundingClientRect().top + scrollY;
-      length = scene.offsetHeight - scene.firstElementChild!.clientHeight;
-      target = current = 3 * clamp((scrollY - start) / length);
-      if (reduced.matches) target = current = Math.round(current);
+      const height = scene.firstElementChild!.clientHeight;
+      length = scene.offsetHeight - height;
+      exitLength = height * tunnelEnd;
+      target = current = position();
       paint(current, compact);
     }
     measure();

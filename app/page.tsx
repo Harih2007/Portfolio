@@ -568,7 +568,16 @@ function Story() {
         strokeWidth="1.65"
         strokeLinecap="round"
       >
-        <path className="unfold-line" pathLength="1" strokeDasharray="1" />
+        {Array.from("Hackathons", (_, i) => (
+          <circle
+            key={i}
+            className="paper-ink"
+            fill="currentColor"
+            stroke="none"
+            r={2 + (i % 3)}
+            opacity="0"
+          />
+        ))}
         <path className="station-line" pathLength="1" strokeDasharray="1" />
         <path className="station-line" pathLength="1" strokeDasharray="1" />
       </svg>

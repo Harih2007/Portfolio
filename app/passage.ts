@@ -32,6 +32,10 @@ export function routeEdge(road: HTMLElement) {
     end: top + scrollY + height,
   };
 }
+export const tunnelEnd = 0.39;
+export const railOffset = (p: number) =>
+  p * 0.67 * (1 - ease(tunnelEnd, 0.82, p));
+
 // The stars are sampled from the same coordinates as the train's SVG.
 // At the other end the spiral stretches into five folds above the hobby panels.
 export function orbitPassage(orbit: HTMLElement) {
@@ -79,6 +83,7 @@ export function orbitPassage(orbit: HTMLElement) {
     sy: number,
   ) {
     const entering = reduced ? 1 : clamp(1 + (y - entry) / height);
+    const lift = railOffset(entering) * height;
     const leaving = reduced ? 0 : clamp(1 + (y - exit) / height);
     title.style.opacity = String(
       ease(0.64, 0.94, entering) * (1 - ease(0.04, 0.36, leaving)),
@@ -90,15 +95,15 @@ export function orbitPassage(orbit: HTMLElement) {
       "scale(" + sx + "," + sy + ") rotate(" + spin + "rad)";
     return function pose(i: number, dx: number, dy: number) {
       if (entering < 1) {
-        const delay = 0.14 * (i / (count - 1));
-        const t = ease(0.08 + delay, 0.83 + delay, entering);
+        const delay = 0.1 * (i / (count - 1));
+        const t = ease(0.29 + delay, 0.88 + delay, entering);
         const point = starts[i];
         const arc = Math.sin(t * Math.PI);
         return {
           x: mix(point.x, dx, t) + arc * height * 0.12 * Math.sin(i * 2.4),
-          y: mix(point.y, dy, t) - arc * height * 0.06,
+          y: mix(point.y + lift, dy, t) - arc * height * 0.06,
           size: 0.085 + 0.915 * ease(0.36, 1, t),
-          opacity: ease(0.02, 0.12, entering),
+          opacity: ease(0.24, 0.38, entering),
           logo: ease(0.37, 0.8, t),
         };
       }

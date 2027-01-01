@@ -1,5 +1,5 @@
 import { clamp } from "./scroll";
-import { box, ease, mix, routeEdge } from "./passage";
+import { box, ease, mix, railOffset, routeEdge, tunnelEnd } from "./passage";
 type Art = HTMLElement | SVGElement;
 const at = <T extends Art = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
@@ -37,7 +37,6 @@ export function connectChapters() {
     stamp = pen.querySelector("g")!,
     doodle = stamp.querySelector("path")!;
   const track = at<SVGGElement>(".train .track"),
-    depart = at<SVGGElement>(".train .depart"),
     rail = at(".rail");
   const panels = at(".hobbies>div"),
     air = at<SVGSVGElement>(".airmail"),
@@ -61,8 +60,6 @@ export function connectChapters() {
     if (node.style.getPropertyValue(property) !== next)
       node.style.setProperty(property, next);
   }
-  const tunnel = at<SVGGElement>(".train .tunnel");
-  const shutter = at<SVGRectElement>("#exit-rail rect");
   let frame = 0;
   const clips: {
     from: number;
@@ -117,7 +114,8 @@ export function connectChapters() {
     const flipX = page.cx - rim.cx,
       flipY = h + page.cy - sourceY;
     const edge = routeEdge(road);
-    const railFrame = box(rail, journey.firstElementChild as HTMLElement);
+    const trainStage = journey.firstElementChild as HTMLElement;
+    const railFrame = box(rail, trainStage);
     const trackUnit = railFrame.w / 1320;
     const railStart = railFrame.y + 306 * trackUnit;
     const panelBox = box(panels, hobbies);
@@ -218,51 +216,57 @@ export function connectChapters() {
       set(deck, "--stack-in", ease(0.63, 0.96, p));
       set(research, "--research-in", ease(0.69, 0.93, p));
     });
-    // The outgoing poster unfolds at its bottom seam into a line of ink.
-    const lead = story.querySelector<SVGPathElement>(".unfold-line")!;
+    // Let the torn edge scatter ink into the next title, as it did for
+    // the spiral before the chapters changed order.
+    const letters = [...story.querySelectorAll<HTMLElement>(".hand-title i")];
+    const specks = [...story.querySelectorAll<SVGCircleElement>(".paper-ink")];
+    const targets = letters.map((letter) => box(letter, story));
+    clip(storyTop - h, storyTop, (p) => {
+      const cut = ease(0.055, 0.43, p);
+      const edge = 100 * cut;
+      set(story, "--map-in", ease(0.38, 0.69, p));
+      specks.forEach((speck, i) => {
+        const target = targets[i];
+        const q = i / Math.max(1, specks.length - 1);
+        const t = ease(0.085 + 0.16 * q, 0.48 + 0.19 * q, p);
+        const alpha = ease(0, 0.15, t) * (1 - ease(0.78, 1, t));
+        set(speck, "opacity", alpha);
+        if (!alpha) return;
+        const spread = Math.sin(i * 2.4);
+        const x = mix(page.cx + spread * page.w * 0.39, target.cx, t);
+        const y = mix(page.y + page.h * (0.18 + 0.7 * q) - h, target.cy, t);
+        const arc = Math.sin(t * Math.PI);
+        set(speck, "transform", move(x + arc * spread * screen * 0.09, y - arc * h * 0.09));
+      });
+      set(deck, "translate", cut === 0 ? "none" : "0 " + px(cut * h * 0.25));
+      set(deck, "rotate", cut === 0 ? "none" : n(-cut * 12) + "deg");
+      set(deck, "pointer-events", p > 0.22 ? "none" : "auto");
+      set(deck, "--paper-out", 1 - ease(0.22, 0.425, p));
+      set(
+        deck,
+        "clip-path",
+        cut === 0
+          ? "none"
+          : "polygon(-45% " +
+              n(edge - 23) +
+              "%,14% " +
+              n(edge + 3) +
+              "%,33% " +
+              n(edge - 4) +
+              "%,57% " +
+              n(edge + 7) +
+              "%,78% " +
+              n(edge - 2) +
+              "%,140% " +
+              n(edge + 18) +
+              "%,140% 155%,-45% 155%)",
+      );
+      set(research, "--research-out", 1 - ease(0, 0.335, p));
+    });
+
     const tails = [...story.querySelectorAll<SVGPathElement>(".station-line")];
-    const firstStop = edge.start - storyTop;
     const bottom = edge.end - storyTop;
     const side = screen * 0.038;
-    const foldX = page.cx,
-      foldY = page.cy + page.h * 0.42 - h;
-    lead.setAttribute(
-      "d",
-      [
-        "M",
-        foldX,
-        foldY,
-        "C",
-        foldX,
-        foldY * 0.52,
-        side,
-        foldY * 0.59,
-        side,
-        0,
-        "S",
-        side,
-        firstStop * 0.66,
-        edge.x * 0.47,
-        firstStop * 0.78,
-        "S",
-        edge.x,
-        firstStop - 54,
-        edge.x,
-        firstStop,
-      ].join(" "),
-    );
-    clip(storyTop - h, edge.start - h * 0.6, (p) => {
-      const turn = ease(0.015, 0.49, p);
-      set(deck, "translate", "0 " + px(turn * page.h * 0.19));
-      set(deck, "rotate", n(-turn * 7) + "deg");
-      set(deck, "pointer-events", p > 0.12 ? "none" : "auto");
-      set(deck, "--paper-out", 1 - ease(0.19, 0.46, p));
-      set(deck, "--unfold", turn);
-      set(research, "--research-out", 1 - ease(0, 0.24, p));
-      set(lead, "stroke-dashoffset", 1 - ease(0.07, 0.98, p));
-      set(lead, "opacity", ease(0.065, 0.17, p));
-      set(story, "--map-in", ease(0.28, 0.68, p));
-    });
 
     // The route splits and joins the actual rails at the left edge of the train.
     const edgeY = trainTop - storyTop;
@@ -312,19 +316,12 @@ export function connectChapters() {
       set(journey, "--journey-in", ease(0.45, 0.84, p));
     });
 
-    // The outer clip stays in place as the locomotive reaches the tunnel.
+    // Keep the track in view through the last carriage, using the same
+    // vertical offset for the stars that become skill icons.
     clip(skillsTop - h, skillsTop, (p) => {
-      const t = ease(0.12, 0.68, p);
-      const portal = ease(0.015, 0.24, p);
-      set(tunnel, "opacity", portal);
-      tunnel.setAttribute(
-        "transform",
-        "translate(" + n(285 * (1 - portal)) + " 0)",
-      );
-      shutter.setAttribute("width", n(1320 - 166 * portal));
-      depart.setAttribute("transform", "translate(" + n(1110 * t) + " 0)");
+      set(trainStage, "transform", p === 0 || p === 1 ? "none" : move(0, railOffset(p) * h));
       set(journey, "--journey-out", 1 - ease(0, 0.22, p));
-      set(journey, "--rail-out", 1 - ease(0.31, 0.7, p));
+      set(journey, "--rail-out", 1 - ease(tunnelEnd + 0.01, 0.62, p));
     });
 
     clip(playTop - h, playTop, (p) => {
@@ -505,9 +502,8 @@ export function connectChapters() {
     for (const [el, keys] of touched)
       for (const key of keys) el.style.removeProperty(key);
     wave.setAttribute("d", originalWave);
-    for (const el of [track, depart, plane, tunnel])
+    for (const el of [track, plane])
       el.removeAttribute("transform");
-    shutter.setAttribute("width", "1320");
     trail.setAttribute("d", originalTrail);
   };
 }

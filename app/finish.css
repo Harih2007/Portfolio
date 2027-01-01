@@ -502,7 +502,7 @@
   }
 }
 
-/* Shared ink, from the torn edge of the poster to the last sleeper. */
+/* Ink from the poster lands on the title. The route ends at the rails. */
 .story-thread {
   display: none;
 }
@@ -521,32 +521,6 @@
 }
 .moving-art .train .depart {
   opacity: var(--rail-in, 1);
-}
-.moving-art .deck {
-  transform: var(--back, none);
-  transform-origin: 50% 58%;
-}
-.moving-art .deck:after {
-  content: "";
-  position: absolute;
-  z-index: 6;
-  inset: 66% 0 0;
-  background: linear-gradient(#957647, #f1daad 22%, #f9edcc 100%);
-  transform-origin: top;
-  transform: perspective(800px) rotateX(calc(-165deg * (1 - var(--unfold, 0))));
-  opacity: clamp(0, calc(var(--unfold, 0) * 3.5), 1);
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 94%,
-    82% 99%,
-    65% 92%,
-    43% 100%,
-    28% 96%,
-    10% 100%,
-    0 93%
-  );
-  pointer-events: none;
 }
 .moving-art .planet:before {
   background: color-mix(in srgb, var(--ink) 67%, #e4ad57);
