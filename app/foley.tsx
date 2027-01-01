@@ -100,19 +100,32 @@ function prepare() {
     /* Browsers without Web Audio use the media elements directly. */
   }
 }
-function playBuffer(kind: Effect) {
+function playBuffer(kind: Effect, pan = 0) {
   const buffer = buffers.get(kind);
   if (!buffer || !ctx || ctx.state !== "running" || !bus) return false;
   const voice = ctx.createBufferSource();
   voice.buffer = buffer;
   const channel = ctx.createGain();
   channel.gain.value = strength(kind) / Math.sqrt(1 + voices.size);
-  voice.connect(channel).connect(bus);
+  voice.connect(channel);
+  const stereo =
+    pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  if (stereo) {
+    const position = Math.max(-0.46, Math.min(0.46, pan));
+    stereo.pan.value = position;
+    if (kind === "flight")
+      stereo.pan.linearRampToValueAtTime(
+        -position,
+        ctx.currentTime + buffer.duration,
+      );
+    channel.connect(stereo).connect(bus);
+  } else channel.connect(bus);
   voices.add(voice);
   voice.onended = () => {
     voices.delete(voice);
     voice.disconnect();
     channel.disconnect();
+    stereo?.disconnect();
   };
   voice.start();
   return true;
@@ -146,7 +159,7 @@ async function playNative(kind: Effect) {
   player.currentTime = 0;
   return player.play();
 }
-export function sound(kind: Effect = "wood") {
+export function sound(kind: Effect = "wood", pan = 0) {
   if (!enabled || document.hidden) return;
   const now = performance.now();
   const interval = spacing[kind] ?? 95;
@@ -158,9 +171,9 @@ export function sound(kind: Effect = "wood") {
   if (active >= (ambient ? 1 : 3)) return;
   played.set(kind, now);
   last = now;
-  if (playBuffer(kind)) return;
+  if (playBuffer(kind, pan)) return;
   void playNative(kind).catch((error) => {
-    if (enabled && error.name !== "AbortError" && !playBuffer(kind))
+    if (enabled && error.name !== "AbortError" && !playBuffer(kind, pan))
       window.dispatchEvent(new Event("hari:audio-blocked"));
   });
 }

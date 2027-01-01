@@ -28,6 +28,7 @@ export function routeEdge(road: HTMLElement) {
   const { left, top, width, height } = line.getBoundingClientRect();
   return {
     x: left + Math.max(10, width * 0.125),
+    scale: width < 100 ? 0.57 : width < 180 ? 0.8 : 1.04,
     start: top + scrollY,
     end: top + scrollY + height,
   };

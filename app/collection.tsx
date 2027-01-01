@@ -60,6 +60,71 @@ function Seal({ index }: { index: number }) {
     </svg>
   );
 }
+// A small print of the visitor's own journal, in the same ink as the wordmark.
+export function JourneyPrint() {
+  const [earned, set] = useState<number[]>([]);
+  useEffect(() => {
+    function read() {
+      set(collected());
+    }
+    read();
+    window.addEventListener("hari:stamped", read);
+    return () => window.removeEventListener("hari:stamped", read);
+  }, []);
+  return (
+    <svg
+      className="journey-print"
+      viewBox="0 0 300 70"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path
+        className="return-line"
+        d="M5 56C42 50 42 6 73 14C109 21 57 53 63 26S156 59 204 48Q270 26 295 49"
+        strokeWidth="1.7"
+        strokeDasharray="4 6"
+      />
+      {earned.slice(-3).map((id, i) => (
+        <g
+          key={id}
+          transform={
+            "translate(" +
+            (104 + i * 59) +
+            " " +
+            [9, 23, 13][i] +
+            ") rotate(" +
+            [-16, 9, -8][i] +
+            " 20 20)"
+          }
+        >
+          <g
+            className="impression"
+            style={{ animationDelay: 0.15 + i * 0.13 + "s" }}
+          >
+            <circle
+              cx="20"
+              cy="20"
+              r="25"
+              fill="var(--paper)"
+              strokeWidth="2.2"
+            />
+            <circle
+              cx="20"
+              cy="20"
+              r="21.5"
+              strokeWidth="1.5"
+              strokeDasharray="1 4"
+            />
+            <path d={symbols[id]} strokeWidth="2.6" />
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
 export function Collection() {
   const [points, score] = useState<number[]>([]),
     [notice, setNotice] = useState(-1),
@@ -75,6 +140,7 @@ export function Collection() {
     score(progress);
     function announce() {
       if (waiting < 0 || document.querySelector("dialog[open]")) return;
+      window.dispatchEvent(new Event("hari:stamped"));
       setNotice(waiting);
       waiting = -1;
       tick("stamp");

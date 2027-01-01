@@ -181,18 +181,6 @@ export function Progress() {
   useEffect(() => {
     const root = track.current!,
       links = Array.from(root.querySelectorAll("a"));
-    let cue = 0;
-    const sounds = [
-      "paper",
-      "wood",
-      "stamp",
-      "pencil",
-      "whistle",
-      "pencil",
-      "hit",
-      "paper",
-      "flight",
-    ] as const;
     const nodes = sections.map((s) => document.getElementById(s)!);
     let stops: number[] = [],
       end = 1,
@@ -208,11 +196,6 @@ export function Progress() {
       if (index !== last) {
         links[last]?.removeAttribute("aria-current");
         links[index].setAttribute("aria-current", "location");
-        clearTimeout(cue);
-        if (last >= 0 && !calm())
-          cue = window.setTimeout(() => {
-            if (!document.querySelector("dialog[open]")) tick(sounds[index]);
-          }, 185);
         last = index;
       }
     }
@@ -227,7 +210,6 @@ export function Progress() {
     const unsubscribe = onScrollFrame(update);
     return () => {
       observer.disconnect();
-      clearTimeout(cue);
       unsubscribe();
     };
   }, []);
@@ -433,10 +415,13 @@ export function launch(e: React.MouseEvent<HTMLAnchorElement>) {
     ],
     { duration: 650, easing: "ease-in" },
   );
-  tick("paper");
-  setTimeout(() => {
-    bookmark("#home", 0);
-    travel(0, 1.35);
-  }, 280);
+  const actor = document.querySelector<HTMLElement>(".traveller");
+  if (actor) actor.dataset.returning = String(scrollY);
+  tick("flight");
+  bookmark("#home", 0);
+  const home = document.getElementById("home")!;
+  home.tabIndex = -1;
+  home.focus({ preventScroll: true });
+  travel(0, 1.44, (t) => t * t * (3 - 2 * t));
   flight.onfinish = () => flight.cancel();
 }

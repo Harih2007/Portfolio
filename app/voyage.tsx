@@ -19,60 +19,71 @@ export function Voyage() {
         nav.hardwareConcurrency <= 4 ||
         nav.connection?.saveData === true,
     );
-    // Sample only while the viewport is moving. Avoid switching quality on a
-    // single late frame, and keep the lighter mode for this visit.
+    // Measure adjacent animation frames during scroll bursts, never the
+    // interval between input events. No idle loop or telemetry.
     let last = 0,
       late = 0,
       samples = 0,
+      through = 0,
       frame = 0;
     function sample(now: number) {
       frame = 0;
-      const dt = now - last;
-      last = now;
-      if (dt > 105) {
-        late = samples = 0;
+      if (motion.matches || document.hidden || now > through) {
+        last = 0;
         return;
       }
-      if (dt > 24) late++;
-      if (++samples < 36) return;
-      if (late >= 13) {
-        html.classList.add("lightweight");
-        window.removeEventListener("scroll", moving);
+      if (last) {
+        if (now - last > 24) late++;
+        if (++samples >= 32) {
+          if (late >= 9) {
+            html.classList.add("lightweight");
+            window.removeEventListener("scroll", moving);
+            return;
+          }
+          samples = late = 0;
+        }
       }
-      samples = late = 0;
+      last = now;
+      frame = requestAnimationFrame(sample);
     }
     function moving() {
-      if (!frame && !motion.matches) frame = requestAnimationFrame(sample);
+      if (motion.matches || document.hidden) return;
+      const now = performance.now();
+      if (now > through) last = 0;
+      through = now + 68;
+      if (!frame) frame = requestAnimationFrame(sample);
     }
     if (!html.classList.contains("lightweight"))
       window.addEventListener("scroll", moving, { passive: true });
     let release: (() => void) | undefined;
     function configure() {
       release?.();
+      last = late = samples = through = 0;
       html.classList.toggle("moving-art", !motion.matches);
       release = motion.matches ? undefined : connectChapters();
     }
-    function buzz(e: PointerEvent) {
+    function buzz(e: MouseEvent) {
       if (
+        "pointerType" in e &&
         e.pointerType === "touch" &&
         !motion.matches &&
         navigator.vibrate &&
         (e.target as Element).closest(
-          ".poster,.planet button,.hobbies button,.board button,.shot,.collection",
+          ".poster,.planet button,.hobbies button,.board button,.shot,.collection,.experiment button",
         )
       )
         navigator.vibrate(8);
     }
     configure();
     motion.addEventListener("change", configure);
-    document.addEventListener("pointerup", buzz, { passive: true });
+    document.addEventListener("click", buzz, { passive: true });
     return () => {
       release?.();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", moving);
       html.classList.remove("moving-art");
       motion.removeEventListener("change", configure);
-      document.removeEventListener("pointerup", buzz);
+      document.removeEventListener("click", buzz);
     };
   }, []);
   return (

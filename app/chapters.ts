@@ -1,5 +1,6 @@
 import { clamp, onScrollFrame } from "./scroll";
 import { box, ease, mix, railOffset, routeEdge, tunnelEnd } from "./passage";
+import { planRoute } from "./traveller";
 type Art = HTMLElement | SVGElement;
 const at = <T extends Art = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
@@ -69,7 +70,9 @@ export function connectChapters() {
   function clip(from: number, to: number, paint: (p: number) => void) {
     clips.push({ from, to: Math.max(from + 1, to), last: -1, paint });
   }
+  let follow: (y: number) => void = () => {};
   function draw(y: number) {
+    follow(y);
     for (const clip of clips) {
       const p = clamp((y - clip.from) / (clip.to - clip.from));
       if (p === clip.last) continue;
@@ -121,6 +124,25 @@ export function connectChapters() {
       document.documentElement.scrollHeight - innerHeight,
     );
     const launchY = aboutTop + journal.y + journal.h - 16;
+    follow = planRoute({
+      screen,
+      h,
+      workTop,
+      cveTop,
+      storyTop,
+      trainTop,
+      skillsTop,
+      playTop,
+      aboutTop,
+      mailTop,
+      endY,
+      rim,
+      page,
+      railFrame,
+      journal,
+      panelBox,
+      edge,
+    });
     clips.length = 0;
     // The actual marquee keeps running as its two cubic segments settle on
     // the dial. Interpolate in the original SVG coordinates, including on phones.
@@ -505,5 +527,9 @@ export function connectChapters() {
     wave.setAttribute("d", originalWave);
     for (const el of [track, plane]) el.removeAttribute("transform");
     trail.setAttribute("d", originalTrail);
+    for (const art of [at(".route .traveler"), at(".train .boarding")])
+      art.style.removeProperty("visibility");
+    delete at(".traveller").dataset.act;
+    delete at(".traveller").dataset.returning;
   };
 }

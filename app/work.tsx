@@ -1,7 +1,15 @@
 import { FileLink, fileLink } from "./files";
 import { record } from "./events";
 import { Pal } from "./pal";
-import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  lazy,
+  Suspense,
+  memo,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Arrow } from "./art";
 import { Stage } from "./scroll";
 import { Explanation } from "./diagrams";
@@ -265,84 +273,8 @@ const stacks = [
   ["Javascript"],
   ["Javascript", "Yolo"],
 ];
-// Two layers of original line art demonstrate the input and output, separate from the product screenshot.
-const sketches = [
-  [
-    "M0 80L160 119L285 25L440 72M147 0L122 185M254 0L319 185M227 131Q181 125 178 75Q225 74 227 131ZM228 132Q216 56 273 52Q278 110 228 132Z",
-    "M224 142C134 39 292 0 277 83Q272 111 224 142ZM211 83A16 16 0 1 0 243 83A16 16 0 1 0 211 83M230 145C295 92 338 191 370 67",
-  ],
-  [
-    "M72 135L85 78L121 34H319L355 78L368 135ZM85 78H355M106 98H149V114H106ZM291 98H334V114H291ZM178 107H262V130H178ZM90 135V152H122V135M318 135V152H350V135",
-    "M159 108V92H185M255 92H281V108M159 128V144H185M255 144H281V128M176 118H263M284 92L349 40H395",
-  ],
-  [
-    "M0 30Q55 0 110 30T220 30T330 30T440 30M180 99Q225 39 303 99Q225 155 180 99L142 130V66ZM268 94h2",
-    "M11 136Q50 68 126 116M105 92L126 116L96 120M131 55H312V142H131ZM322 68H384M322 83H361",
-  ],
-  [
-    "M72 33H366V151H72ZM72 58H366M90 45H95M106 45H111M128 76H226V130H128ZM265 81L301 123H254Z",
-    "M94 89L110 136L119 115L138 109ZM259 105L266 155L278 133L302 131ZM226 75H320V140H226Z",
-  ],
-  [
-    "M22 0L130 47H324L418 0M130 47V132L22 185M324 47V132L418 185M130 132H324M170 59H240V106H170ZM205 59V106",
-    "M152 126V106Q152 99 165 99H277Q290 99 290 106V126M140 127H302V148H140ZM154 148V157M286 148V157M335 139V83M313 83L322 57H348L357 83ZM317 139H353",
-  ],
-  [
-    "M70 103L139 66L209 103L139 140ZM70 103V123L139 160L209 123V103M139 140V160M252 70H299V146H252ZM252 88H299M252 128H299M320 65H360V140H320Z",
-    "M203 67Q257 6 321 47L309 27M321 47L296 54M316 81L333 54H386L403 81ZM324 81V135H396V81M350 135V100H371V135",
-  ],
-  [
-    "M20 128H416M187 127V68Q187 58 202 58H250Q265 58 265 68V127ZM209 58V42H240V58M200 88H252V112H200ZM66 90V39H143V90ZM80 90V128M127 90V128",
-    "M171 30H280V143H171ZM315 69Q339 87 315 105M330 52Q375 86 330 122M346 38Q410 86 346 136M132 158L220 112M195 110L220 112L207 135",
-  ],
-];
-function Compare({ index }: { index: number }) {
-  const [split, move] = useState(52);
-  const [base, change] = sketches[index];
-  return (
-    <figure className="compare">
-      <figcaption>
-        Before &amp; after <small>Illustration</small>
-      </figcaption>
-      <div className="compare-art">
-        {[false, true].map((after) => (
-          <svg
-            key={String(after)}
-            viewBox="0 0 440 185"
-            aria-hidden="true"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            fill="none"
-            style={
-              after ? { clipPath: "inset(0 0 0 " + split + "%)" } : undefined
-            }
-          >
-            <path d={base} opacity={after ? 0.4 : 1} />
-            {after && <path d={change} stroke="#bf622e" strokeWidth="4" />}
-          </svg>
-        ))}
-        <i style={{ left: split + "%" }} />
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={split}
-          aria-label="Compare input and output illustrations"
-          onChange={(e) => {
-            move(+e.target.value);
-            tick("pencil");
-          }}
-        />
-      </div>
-      <div className="compare-labels">
-        <span>{flows[index][0]}</span>
-        <span>{flows[index][2]}</span>
-      </div>
-    </figure>
-  );
-}
+// Keep the illustrated controls out of the initial scroll bundle.
+const Experiment = lazy(() => import("./experiments"));
 function Study({ index }: { index: number }) {
   const [title, summary] = projects[index],
     [question, problem, method, tools, outcome] = notes[index];
@@ -418,7 +350,15 @@ function Study({ index }: { index: number }) {
           </p>
         </div>
       </div>
-      <Compare index={index} />
+      <Suspense
+        fallback={
+          <div className="experiment-loading" role="status">
+            Opening the sketch…
+          </div>
+        }
+      >
+        <Experiment index={index} />
+      </Suspense>
       <div className="study-notes">
         <div>
           <small>Challenge</small>
@@ -456,7 +396,7 @@ export function CaseStudy({
         e.metaKey ||
         e.altKey ||
         e.ctrlKey ||
-        (e.target as Element)?.matches("input,textarea")
+        (e.target as Element)?.closest("input,textarea,[data-tool]")
       )
         return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -480,7 +420,7 @@ export function CaseStudy({
           const t = e.touches[0];
           start.current =
             e.touches.length === 1 &&
-            !(e.target as Element).closest("input,.compare")
+            !(e.target as Element).closest("input,[data-tool]")
               ? [t.clientX, t.clientY]
               : null;
         }}

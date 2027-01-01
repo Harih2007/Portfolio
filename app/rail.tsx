@@ -337,6 +337,9 @@ const Train = memo(function Train() {
         <clipPath id="tunnel-bounds">
           <rect width="1320" y="-160" height="462" />
         </clipPath>
+        <clipPath id="window-frame">
+          <rect x="337" y="198" width="56" height="44" rx="9" />
+        </clipPath>
         <clipPath id="exit-rail">
           <rect width="1248" y="-160" height="462" />
         </clipPath>
@@ -508,6 +511,28 @@ const Train = memo(function Train() {
               <path fill="#497a95" d="M7 266H430Q561 268 660 279L632 284H7Z" />
               <path d="M602 253L633 259" strokeWidth="5" />
               <path d="M11 194H379M169 256H308M18 256H148" strokeWidth="1.8" />
+            </g>
+            <g className="rider" opacity="0">
+              <rect
+                x="337"
+                y="198"
+                width="56"
+                height="44"
+                rx="9"
+                fill="#ffdf9d"
+                strokeWidth="4"
+              />
+              <g clipPath="url(#window-frame)">
+                <g transform="translate(361 253) scale(.98)">
+                  <Walker />
+                </g>
+                <path
+                  d="M385 196L361 244M393 199L370 245"
+                  stroke="white"
+                  strokeOpacity=".24"
+                  strokeWidth="4"
+                />
+              </g>
             </g>
           </g>
         </g>
@@ -681,6 +706,7 @@ function trainPainter(svg: SVGSVGElement) {
       "translate(0 300) scale(1 " + mix(1, 0.44) + ") translate(0 -300)",
     );
     fade(".express-details", modern);
+    fade(".rider", ease(0.26, 0.52, t));
     set(".express-details", "translate(0 " + -9 * (1 - modern) + ")");
     fade(".streamline", clamp((t - 0.65) / 0.35));
     const angle = ((x - 32 + value * 170) * 180) / (38 * zoom * Math.PI);

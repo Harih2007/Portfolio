@@ -1,52 +1,193 @@
-// Coordinates stay in the measured path's user space so the walker never stretches.
-export function Walker() {
+// All poses share a foot pivot at (0,0), including the small train passenger.
+export function Walker({ props = false }: { props?: boolean }) {
   return (
     <g
       className="walker"
-      strokeWidth="2.2"
-      stroke="var(--ink)"
+      fill="none"
+      strokeWidth="1.8"
+      stroke="#241f1d"
       strokeLinejoin="round"
       strokeLinecap="round"
     >
       <g className="stride">
-        <path d="M-3 -11L-7 -1H-11" className="boot" />
-        <path d="M3 -11L8 -1H12" className="boot back" />
+        <g className="boot back">
+          <path d="M-4 -14L-8 -4" strokeWidth="4" />
+          <path fill="#674737" d="M-11 -5L-5 -4Q-1 -5 0 -1Q-4 0 -12 -1Z" />
+          <path d="M-11 -1H-2" stroke="#fff2d9" strokeWidth="1" />
+        </g>
+        <g className="boot">
+          <path d="M3 -13L6 -4" strokeWidth="4" />
+          <path d="M3 -5H8Q14 -6 14 -1H3Z" fill="#94664b" />
+          <path d="M4 -1H13" stroke="#fff2d9" strokeWidth="1" />
+        </g>
         <g className="bob">
-          <path fill="#9ebab6" d="M-8 -27Q-15 -28 -13 -14L-7 -15" />
-          <path d="M-6 -28L-9 -10H8L6 -27Z" fill="#db6a49" />
-          <path d="M-4 -24L3 -17L9 -20" fill="none" />
-          <path d="M-9 -38Q-14 -21 5 -24Q14 -25 11 -37Z" fill="#ffdfbd" />
           <path
-            d="M-11 -38Q-12 -31 -8 -27L-5 -32L-3 -30L0 -38Z"
-            fill="var(--ink)"
+            d="M-7 -26L-11 -27Q-16 -28 -16 -22L-15 -13Q-15 -11 -11 -11L-6 -12Z"
+            fill="#729c99"
           />
-          <circle
-            className="pal-eye"
-            cx="7"
-            cy="-32"
-            r="1.1"
-            fill="#291b12"
-            stroke="none"
-          />
+          <path d="M-15 -23H-8M-12 -23v3" strokeWidth="1.2" />
+          <path d="M-12 -26Q-12 -30 -7 -27" />
+          <path d="M-7 -28L-10 -12Q-2 -9 9 -13L5 -28Z" fill="#d95e36" />
           <path
-            d="M4 -28q2 2 4 0"
-            stroke="#291b12"
-            strokeWidth="1.1"
-            fill="none"
+            d="M-5 -25L6 -14M-8 -15L6 -16"
+            stroke="#81381f"
+            strokeWidth="1.2"
           />
-          <ellipse
-            cx="2"
-            cy="-30"
-            rx="2.1"
-            ry="1.2"
-            fill="#e98664"
-            stroke="none"
-          />
+          <path d="M-5 -23Q-10 -23 -10 -16L-6 -15L-3 -20" fill="#f37b48" />
+          <circle cx="-8" cy="-15" r="2.3" fill="#ffdfbd" />
+          <path d="M-5 -26L-8 -24L-3 -20L1 -25Z" fill="#f5c958" />
           <path
-            fill="#f4c35d"
-            d="M-10 -40Q-9 -51 1 -50Q10 -50 11 -39C22 -38 23 -34 0 -35S-24 -39 -10 -40Z"
+            className="kerchief"
+            d="M-6 -25Q-14 -30 -22 -26L-18 -24L-21 -21Q-14 -20 -6 -25Z"
+            fill="#d55535"
           />
-          <path d="M-9 -41L10 -40" stroke="#b35335" />
+          <g className="look">
+            <path
+              d="M-11 -39Q-13 -25 -1 -24Q12 -22 12 -33L11 -39Z"
+              fill="#ffddaf"
+            />
+            <path
+              d="M-13 -38Q-13 -30 -9 -27L-8 -30L-5 -28L-3 -35L0 -33L2 -37L6 -34L9 -38Z"
+              fill="#352c29"
+            />
+            <path
+              d="M-6 -32Q-11 -35 -9 -30Q-8 -28 -5 -29"
+              fill="#ffddaf"
+              strokeWidth="1.2"
+            />
+            <path
+              className="pal-eye"
+              d="M4 -33v1.8M10 -33v1.5"
+              strokeWidth="2.1"
+            />
+            <path d="M5 -28Q7 -26 9 -28" strokeWidth="1.2" />
+            <ellipse
+              cx=".5"
+              cy="-29.7"
+              rx="2.4"
+              ry="1.3"
+              fill="#e98664"
+              stroke="none"
+            />
+            <g className="woven">
+              <path
+                fill="#f0bd53"
+                d="M-12 -41Q-11 -52 0 -52Q10 -53 12 -41Q23 -40 21 -37Q19 -35 2 -36Q-20 -35 -20 -39Q-20 -41 -12 -41Z"
+              />
+              <path
+                fill="#c04a2a"
+                d="M-12 -44Q0 -43 11 -45L12 -41Q1 -39 -12 -41Z"
+                strokeWidth="1.2"
+              />
+              <path
+                d="M-8 -46l3 -4m1 4 3 -5M2 -46l2 -4M7 -47l1 -1M-15 -39l2 1m4 -1 1 1M8 -38l3 -1m3 1 2 -1"
+                stroke="#815223"
+                strokeWidth=".9"
+              />
+              <path
+                d="M-5 -49Q-2 -51 1 -50"
+                stroke="#fff2b5"
+                strokeWidth="1.6"
+              />
+            </g>
+          </g>
+          <g className="near-arm">
+            <path d="M5 -22L9 -18L14 -22" strokeWidth="5" />
+            <path d="M5 -22L9 -18L14 -22" stroke="#e47744" strokeWidth="2.3" />
+            <circle cx="14" cy="-22" r="2.1" fill="#ffdfbd" />
+            {props && (
+              <>
+                <g className="prop pal-lens">
+                  <path d="M15 -23L21 -30" strokeWidth="3" />
+                  <circle
+                    cx="27"
+                    cy="-37"
+                    r="10"
+                    fill="#c0e4ec"
+                    fillOpacity=".82"
+                  />
+                  <path
+                    d="M21 -37Q22 -42 27 -43"
+                    stroke="white"
+                    strokeWidth="2.2"
+                  />
+                </g>
+                <g className="prop fieldbook">
+                  <path
+                    d="M10 -24L17 -31L21 -26L31 -27L27 -15L18 -13L12 -17Z"
+                    fill="#fff6e3"
+                  />
+                  <path
+                    d="M21 -26L18 -13M23 -23L28 -24M22 -20L26 -21"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    d="M13 -23L16 -26L17 -22Z"
+                    fill="#d45933"
+                    stroke="none"
+                  />
+                </g>
+                <g className="prop pencil">
+                  <path d="M9 -12L18 -36L23 -34L13 -11L9 -8Z" fill="#efbd51" />
+                  <path d="M17 -33L21 -31M10 -13L13 -11" />
+                </g>
+                <g className="prop racket">
+                  <path d="M14 -22L23 -32" />
+                  <ellipse
+                    cx="28"
+                    cy="-39"
+                    rx="7"
+                    ry="10"
+                    transform="rotate(32 28 -39)"
+                    fill="#fff7e9"
+                  />
+                  <path
+                    d="M24 -35L31 -46M27 -33L34 -43M22 -40L31 -34M25 -44L34 -38"
+                    strokeWidth=".85"
+                  />
+                  <path
+                    className="bird"
+                    d="M36 -51L33 -60L42 -56L39 -50Z"
+                    fill="#f6c95c"
+                  />
+                </g>
+                <g className="prop knight" fill="#f0b763">
+                  <path d="M14 -22H30L27 -26Q32 -36 20 -40L21 -36L15 -30L19 -28L23 -31L18 -26Z" />
+                  <path d="M22 -34h.1M19 -26H27" />
+                </g>
+                <g className="prop film">
+                  <path
+                    d="M13 -29H31V-17H13ZM13 -29L29 -36L28 -39L12 -32Z"
+                    fill="#fff6e5"
+                  />
+                  <path d="M14 -26H30M17 -35l3 2M22 -37l3 2M17 -22h8" />
+                </g>
+                <g className="prop wand">
+                  <path d="M15 -22L25 -35" />
+                  <path
+                    d="M27 -48Q28 -39 38 -38Q28 -36 27 -26Q25 -36 17 -38Q25 -39 27 -48Z"
+                    fill="#ffcf66"
+                  />
+                </g>
+                <g className="prop mail">
+                  <path d="M11 -25L30 -32L35 -18L16 -12Z" fill="#fff6de" />
+                  <path d="M12 -24L25 -20L30 -31" strokeWidth="1.15" />
+                  <circle
+                    cx="24"
+                    cy="-21"
+                    r="1.7"
+                    fill="#c04a2a"
+                    stroke="none"
+                  />
+                </g>
+                <path
+                  className="prop hello-hand"
+                  d="M12 -23L11 -27M14 -23V-28M16 -23L18 -26"
+                  strokeWidth="1.5"
+                />
+              </>
+            )}
+          </g>
         </g>
       </g>
     </g>

@@ -24,7 +24,7 @@ import {
   useStudio,
   Sheet,
 } from "./studio";
-import { Collection } from "./collection";
+import { Collection, JourneyPrint } from "./collection";
 import { record, useRead } from "./events";
 import { Pal } from "./pal";
 import { Guide, desk } from "./guide";
@@ -34,6 +34,7 @@ import { orbitPassage } from "./passage";
 import { Archive } from "./archive";
 import { fileLink } from "./files";
 import { Voyage } from "./voyage";
+import { Traveller } from "./traveller";
 const Playground = lazy(() => import("./playground"));
 
 const email = "hariharan070620@gmail.com";
@@ -153,7 +154,19 @@ function Hero() {
             Cybersecurity <span>•</span> Polyglot <span>•</span> AI Builder
           </p>
         </div>
-        <span className="scroll-note">Scroll to explore</span>
+        <a href="#work" className="scroll-note">
+          <Pal pose="wave" />
+          Scroll with me
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 112 9"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+          >
+            <path pathLength="1" d="M2 7Q48 -1 109 4Q76 4 55 7" />
+          </svg>
+        </a>
       </div>
     </section>
   );
@@ -308,6 +321,13 @@ function spiral(i: number) {
   return { angle, r, x: r * Math.cos(angle), y: r * Math.sin(angle) };
 }
 const positions = skills.map((_, i) => spiral(i));
+const spiralPoints = Array.from(
+  { length: (skills.length - 1) * 12 + 1 },
+  (_, step) => {
+    const { x, y } = spiral(step / 12);
+    return (50 + x).toFixed(2) + "," + (50 + y).toFixed(2);
+  },
+).join(" ");
 const skillColors = [
   "#3577ab",
   "#e3ae0c",
@@ -403,13 +423,7 @@ function Skills() {
               stroke="currentColor"
               strokeWidth=".23"
               strokeDasharray=".65 .85"
-              points={Array.from(
-                { length: (skills.length - 1) * 12 + 1 },
-                (_, step) => {
-                  const { x, y } = spiral(step / 12);
-                  return (50 + x).toFixed(2) + "," + (50 + y).toFixed(2);
-                },
-              ).join(" ")}
+              points={spiralPoints}
             />
             {focus >= 0 && (
               <g
@@ -453,6 +467,10 @@ function Skills() {
                 <button
                   aria-label={s}
                   aria-pressed={i === picked}
+                  onFocus={(e) => {
+                    if (e.currentTarget.matches(":focus-visible")) highlight(i);
+                  }}
+                  onBlur={() => highlight(-1)}
                   onClick={() => {
                     record("skill" + i);
                     pick(picked === i ? -1 : i);
@@ -787,7 +805,7 @@ function Hobbies() {
   const [active, set] = useState(0);
   const [game, play] = useState<{ i: number; origin: DOMRect } | null>(null);
   return (
-    <section className="hobbies space" id="hobbies">
+    <section className="hobbies space" id="hobbies" data-hobby={active}>
       <Pal pose="serve" />
       <h2>Hobbies</h2>
       <div>
@@ -795,6 +813,9 @@ function Hobbies() {
           <button
             key={name}
             aria-expanded={active === i}
+            onFocus={(e) => {
+              if (e.currentTarget.matches(":focus-visible")) set(i);
+            }}
             onPointerEnter={(e) => {
               if (!game && e.pointerType === "mouse") set(i);
             }}
@@ -944,6 +965,10 @@ function Contact() {
         <Resume />
       </div>
       <a className="end" onClick={launch} href="#home" aria-label="Back to top">
+        <JourneyPrint />
+        <span className="home-note" aria-hidden="true">
+          Back to the start
+        </span>
         <Word />
         <Hat />
       </a>
@@ -972,11 +997,13 @@ function useScrollArt() {
       skillsTop = 0,
       skillsHeight = 0,
       roadTop = 0,
+      stageHeight = 0,
       roadHeight = 0;
     const passage = orbitPassage(orbit);
     let stride = 0,
       prevCount = -1;
     let marks: string[] = [];
+    let footprints: string[] = [];
     let samples: DOMPoint[] = [];
     let pause = 0,
       pathWidth = -1,
@@ -988,6 +1015,8 @@ function useScrollArt() {
       skillsHeight = a.height;
       roadTop = b.top + scrollY;
       roadHeight = b.height;
+      stageHeight = (skills.firstElementChild as HTMLElement).offsetHeight;
+      orbitFrame = NaN;
       size = orbit.clientWidth;
       passage.measure();
       const svg = ink.ownerSVGElement!;
@@ -1052,6 +1081,7 @@ function useScrollArt() {
         );
       });
       prevCount = -1;
+      footprints = [""];
     }
     let ribbonVisible = true;
     const observer = new IntersectionObserver(
@@ -1073,6 +1103,7 @@ function useScrollArt() {
       )
       .forEach((node) => observer.observe(node));
     let orbitVisible: boolean | undefined;
+    let orbitFrame = NaN;
     let lastProgress = -1;
     function draw(scroll: number, w: number, h: number) {
       const a = {
@@ -1090,12 +1121,21 @@ function useScrollArt() {
         orbitVisible = seen;
         orbit.style.visibility = seen ? "" : "hidden";
       }
-      if (seen) {
-        const p = clamp((h - a.top) / (a.height + h)),
+      // The sticky composition uses svh. Browser chrome resizing on a
+      // phone must not move the spiral relative to its buttons.
+      const frame = reduced.matches
+        ? 0
+        : Math.max(-stageHeight, Math.min(a.height, -a.top));
+      if (seen && orbitFrame !== frame) {
+        orbitFrame = frame;
+        const p = clamp((stageHeight - a.top) / (a.height + stageHeight)),
           spin = reduced.matches ? 0 : (p - 0.5) * 340;
         const zoom = reduced.matches ? 1 : 0.84 + 0.16 * Math.sin(Math.PI * p);
         const stretch = Math.min(1.38, (w * 0.96) / size);
-        const vertical = Math.max(1, Math.min(1.42, (h * 0.83) / size));
+        const vertical = Math.max(
+          1,
+          Math.min(1.42, (stageHeight * 0.83) / size),
+        );
         const radians = (spin * Math.PI) / 180;
         const pose = passage.frame(
           scroll,
@@ -1118,7 +1158,7 @@ function useScrollArt() {
             top = point.y - unit * y;
           const opacity = point.opacity === 1 ? "" : point.opacity.toFixed(3);
           if (node.style.opacity !== opacity) node.style.opacity = opacity;
-          const logo = point.logo.toFixed(3);
+          const logo = point.logo === 1 ? "1" : point.logo.toFixed(3);
           if (node.style.getPropertyValue("--logo") !== logo)
             node.style.setProperty("--logo", logo);
           if (node.inert !== point.logo < 0.9) node.inert = point.logo < 0.9;
@@ -1143,14 +1183,17 @@ function useScrollArt() {
               : "";
           const above =
             dy < 0 && h / 2 + dy > size * 0.08 + Math.max(120, h * 0.09 + 57);
-          node.classList.toggle("low", above || dy > h / 2 - size * 0.11 - 58);
+          node.classList.toggle(
+            "low",
+            above || dy > stageHeight / 2 - size * 0.11 - 58,
+          );
           node.classList.toggle("left-half", dx < 0);
         });
       }
       if (b.bottom > 0 && b.top < h) {
         const progress = reduced.matches
           ? 1
-          : clamp((((h * 0.61 - b.top) / b.height) * 5 - 0.5) / 4);
+          : clamp((((stageHeight * 0.61 - b.top) / b.height) * 5 - 0.5) / 4);
         if (progress === lastProgress && prevCount >= 0) return;
         lastProgress = progress;
         const at = Math.min(255, Math.floor(progress * 256));
@@ -1163,7 +1206,12 @@ function useScrollArt() {
         };
         const count = Math.round(marks.length * progress);
         if (count !== prevCount) {
-          steps.setAttribute("d", marks.slice(0, count).join(" "));
+          // Reuse the path prefixes when the reader scrolls back.
+          while (footprints.length <= count) {
+            const last = footprints.length - 1;
+            footprints.push(footprints[last] + " " + marks[last]);
+          }
+          steps.setAttribute("d", footprints[count]);
           prevCount = count;
           if (count > 0 && !reduced.matches) tick("pencil");
           lead.classList.add("walking");
@@ -1198,6 +1246,7 @@ function useScrollArt() {
       requestPaint();
     };
     function sync() {
+      orbitFrame = NaN;
       if (reduced.matches || !ribbonVisible || document.hidden)
         ribbon.pauseAnimations();
       else ribbon.unpauseAnimations();
@@ -1235,6 +1284,7 @@ export default function Page() {
       <Header />
       <Progress />
       <Voyage />
+      <Traveller />
       <Collection />
       <Archive records={cves} />
       <Guide records={cves} email={email} skills={skills} />

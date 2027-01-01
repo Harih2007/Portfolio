@@ -172,7 +172,10 @@ export function useNavigation() {
     }
     // Once a phone swipe begins on a stop, consume only that swipe. Outside
     // the scene the browser keeps normal scrolling and pinch zoom.
-    let startY = 0,
+    let startX = 0,
+      startY = 0,
+      sideways = false,
+      axis: "x" | "y" | null = null,
       touchOrigin = 0,
       swiping = false,
       stepped = false,
@@ -193,6 +196,12 @@ export function useNavigation() {
         return;
       }
       startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      axis = null;
+      sideways =
+        startX > 26 &&
+        startX < innerWidth - 26 &&
+        !!(e.target as Element).closest("#work,#research");
       touchOrigin = scrollY;
       guard = undefined;
       swipeDir = 0;
@@ -212,17 +221,31 @@ export function useNavigation() {
         document.querySelector("dialog[open]")
       )
         return;
-      const dy = startY - e.touches[0].clientY;
+      const dy = startY - e.touches[0].clientY,
+        dx = startX - e.touches[0].clientX;
+      if (stepped) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      // Resolve a gesture once. A diagonal movement never advances both axes.
+      if (swiping && sideways && !axis) {
+        if (Math.max(Math.abs(dy), Math.abs(dx)) < 4) return;
+        axis = Math.abs(dx) > Math.abs(dy) * 1.55 ? "x" : "y";
+      }
+      if (swiping && axis === "x") {
+        if (e.cancelable) e.preventDefault();
+        if (Math.abs(dx) < 36) return;
+        stepped = true;
+        const target = destination(Math.sign(dx), 0, touchOrigin);
+        if (target !== undefined) stepTo(target);
+        return;
+      }
       if (!dy) return;
       if (!swiping) {
         if (!swipeDir) {
           swipeDir = Math.sign(dy);
           guard = destination(swipeDir, Infinity);
         }
-        return;
-      }
-      if (stepped) {
-        if (e.cancelable) e.preventDefault();
         return;
       }
       // At a chapter's outer edge return control to native scrolling instead of
@@ -322,7 +345,7 @@ export function useNavigation() {
       event.preventDefault();
       const destinationY = target.getBoundingClientRect().top + scrollY;
       bookmark(link.hash, destinationY);
-      if (link.classList.contains("skip-main")) {
+      if (event.detail === 0 || link.classList.contains("skip-main")) {
         target.tabIndex = -1;
         target.focus({ preventScroll: true });
       }
@@ -406,27 +429,59 @@ type StageProps = {
 };
 export function Stage({ id, count, title, children }: StageProps) {
   const root = useRef<HTMLElement>(null);
+  const transfer = useRef(false);
+  const next =
+    id === "work"
+      ? ["research", "CVE findings"]
+      : id === "research"
+        ? ["hackathons", "Hackathons"]
+        : ["skills", "Skills"];
   const [active, setActive] = useState(0);
   useEffect(() => {
     const el = root.current!;
     function step(event: Event) {
+      const focused = document.activeElement;
+      transfer.current =
+        !!focused &&
+        el.contains(focused) &&
+        focused.matches(".shot:focus-visible,.poster:focus-visible");
       setActive((event as CustomEvent<number>).detail);
     }
     el.addEventListener("hari:step", step);
     return () => el.removeEventListener("hari:step", step);
   }, []);
+  useEffect(() => {
+    if (!transfer.current) return;
+    transfer.current = false;
+    root.current
+      ?.querySelector<HTMLElement>('.active .shot, .poster[data-depth="0"]')
+      ?.focus({ preventScroll: true });
+  }, [active]);
   return (
     <section
       id={id}
       className="scene"
       ref={root}
+      aria-labelledby={id + "-chapter"}
+      aria-describedby={id + "-instructions"}
       data-steps={count - 1}
       style={{ "--steps": count - 1 } as CSSProperties}
     >
       <div className="stick">
-        <h2>{title}</h2>
+        <h2 id={id + "-chapter"}>{title}</h2>
+        <span className="chapter-help" id={id + "-instructions"}>
+          Use the up and down arrow keys to move one stop at a time.
+        </span>
+        <a className="chapter-skip" href={"#" + next[0]}>
+          Skip to {next[1]}
+        </a>
         {children(active)}
         <div className="pager">
+          {id !== "experience" && (
+            <span className="swipe-note" aria-hidden="true">
+              Swipe
+            </span>
+          )}
           <span>
             0{active + 1} <i>/</i> 0{count}
           </span>

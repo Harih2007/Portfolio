@@ -15,12 +15,12 @@ const entries = [
   [
     "home",
     "Hello",
-    "The portrait is split into two layers. Move over the face to see them shift.",
+    "Follow the little straw hat from the portrait to the last page. Select HARI at the end to fly home.",
   ],
   [
     "work",
     "Projects",
-    "Mantis was my first mobile app. Ask it to find an object and it guides you by voice.",
+    "Scroll or swipe through the wheel. Open a case study to try its interactive sketch.",
   ],
   [
     "research",
@@ -45,7 +45,7 @@ const entries = [
   [
     "experience",
     "Journey",
-    "Look at the sky above the train. Each stop brings the sun closer to the horizon.",
+    "Watch the sky change as the train leaves campus. Look for the straw hat in the window.",
   ],
   [
     "hobbies",

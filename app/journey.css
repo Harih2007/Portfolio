@@ -1,0 +1,398 @@
+/* The cutout's pivot is the point where the soles touch the drawing. */
+.traveller {
+  position: fixed;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.traveller > svg {
+  position: absolute;
+  left: -48px;
+  top: -80px;
+  overflow: visible;
+  transform-origin: 48px 80px;
+  transition: transform 0.21s var(--ease);
+}
+.traveller[data-facing="left"] > svg {
+  transform: scaleX(-1);
+}
+.traveller:not([data-act="fly"]) .slipstream,
+.lightweight .slipstream {
+  display: none;
+}
+.traveller[data-returning] ~ main .rider {
+  display: none;
+}
+.dark .traveller .woven path:first-child {
+  stroke: #ffe4ac;
+}
+.moving-art:not(.opening)
+  .traveller[data-act]:not([data-act="walk"], [data-act="board"]),
+.moving-art .traveller[data-returning] {
+  visibility: visible;
+}
+.moving-art .pal,
+.walker .prop {
+  display: none;
+}
+.pal.wave .hello-hand,
+.pal.peek .fieldbook,
+.pal.serve .racket,
+.pal.detective .pal-lens,
+.traveller:is([data-act="home"], [data-act="wave"]) .hello-hand,
+.traveller[data-act="explore"] .fieldbook,
+.traveller[data-act="inspect"] .pal-lens,
+.traveller[data-act="stars"] .wand,
+.traveller[data-act="play"][data-hobby="0"] .knight,
+.traveller[data-act="play"][data-hobby="1"] .racket,
+.traveller[data-act="play"][data-hobby="2"] .film,
+.traveller[data-act="play"][data-hobby="3"] .wand,
+.traveller[data-act="play"][data-hobby="4"] .pencil,
+.traveller[data-act="write"] .pencil,
+.traveller[data-act="post"] .mail {
+  display: inline;
+}
+.travel-pose,
+.glider,
+.traveller .stride {
+  transform-origin: 0 0;
+}
+.traveller .look {
+  transform-origin: 0 -25px;
+  transition: transform 0.4s var(--ease);
+}
+.traveller .near-arm,
+.rider .near-arm {
+  transform-origin: 5px -22px;
+  transition: transform 0.26s var(--ease);
+}
+.traveller .kerchief {
+  transform-origin: -6px -25px;
+}
+.traveller .glider,
+.traveller .twinkle {
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 0.16s ease,
+    transform 0.32s var(--ease);
+}
+.traveller .twinkle {
+  transform-origin: 32px -56px;
+}
+.traveller:is([data-act="fly"], [data-act="stars"], [data-returning]) .glider,
+.traveller:is([data-act="home"], [data-act="stars"]) .twinkle {
+  opacity: 1;
+  transform: scale(1);
+}
+.traveller:is([data-act="fly"], [data-act="stars"], [data-returning])
+  .shoe-shadow {
+  display: none;
+}
+.traveller[data-act="fly"] .look {
+  transform: rotate(-9deg);
+}
+.traveller[data-act="fly"] .stride {
+  transform: translateY(-2px) rotate(6deg);
+}
+.traveller[data-act="explore"] .look {
+  transform: rotate(13deg);
+}
+.traveller[data-act="inspect"] .look {
+  transform: translateX(2px) rotate(6deg);
+}
+.traveller[data-act="inspect"] .near-arm {
+  animation: investigate 3.8s ease-in-out infinite;
+}
+.traveller[data-act="stars"] .look {
+  transform: rotate(-12deg);
+}
+.traveller[data-act="stars"] .travel-pose {
+  animation: stargaze 3.6s ease-in-out infinite;
+}
+.traveller[data-act="write"] .near-arm {
+  animation: journal-sketch 1.8s ease-in-out infinite;
+}
+.traveller[data-act="play"] .bird {
+  animation: lob 2s ease-in-out infinite;
+  transform-origin: 34px -49px;
+}
+.traveller:is([data-act="home"], [data-act="wave"]) .near-arm,
+.rail.in-view .rider .near-arm {
+  animation: greet 3.6s ease-in-out infinite;
+}
+.traveller[data-act="fly"] .kerchief {
+  animation: ruffle 0.6s ease-in-out alternate infinite;
+}
+.traveller[data-returning] .prop {
+  display: none;
+}
+.traveller:is([data-act="walk"], [data-act="board"]) * {
+  animation-play-state: paused;
+}
+@keyframes greet {
+  0%,
+  52%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  12%,
+  36% {
+    transform: rotate(-73deg);
+  }
+  24%,
+  44% {
+    transform: rotate(-38deg);
+  }
+}
+@keyframes ruffle {
+  from {
+    transform: rotate(12deg);
+  }
+  to {
+    transform: rotate(-17deg);
+  }
+}
+@keyframes investigate {
+  0%,
+  100% {
+    transform: rotate(5deg);
+  }
+  47%,
+  65% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes stargaze {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+@keyframes journal-sketch {
+  15%,
+  35%,
+  55% {
+    transform: rotate(14deg);
+  }
+  25%,
+  45%,
+  65% {
+    transform: rotate(27deg);
+  }
+}
+.scroll-note {
+  position: relative;
+  min-height: 50px;
+  padding-inline-start: clamp(54px, 5vw, 80px);
+  font: 600 clamp(21px, 1.65vw, 34px) / 1.1 var(--script);
+  white-space: nowrap;
+}
+.scroll-note .pal {
+  left: 0;
+  bottom: 3px;
+  width: 52px;
+}
+.scroll-note > svg:last-child {
+  position: absolute;
+  width: 64%;
+  right: 0;
+  top: 78%;
+  height: 8px;
+}
+.scroll-note > svg:last-child path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0.64;
+  transition: stroke-dashoffset 0.5s var(--ease);
+}
+.scroll-note:is(:hover, :focus-visible) path {
+  stroke-dashoffset: 0;
+}
+.home-note {
+  position: absolute;
+  right: 0;
+  bottom: 104%;
+  transform: rotate(-5deg);
+  font: 600 clamp(18px, 2.1vw, 44px) / 1.1 var(--script);
+  transition: transform 0.45s var(--ease);
+}
+.end:is(:hover, :focus-visible) .home-note {
+  transform: translateY(-0.16em) rotate(-2deg);
+}
+.end .word {
+  width: 100%;
+}
+.journey-print {
+  position: absolute;
+  left: 0;
+  bottom: 101%;
+  width: 29%;
+  overflow: visible;
+}
+.journey-print .impression {
+  transform-origin: 20px 20px;
+}
+.moving-art .end.visible .journey-print .impression {
+  animation: leave-stamp 0.34s var(--snap) both;
+}
+@keyframes leave-stamp {
+  from {
+    transform: scale(1.45) rotate(10deg);
+    opacity: 0;
+  }
+  63% {
+    transform: scale(0.92);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+.chapter-help,
+.chapter-skip:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.chapter-skip:focus {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--bar) + 10px);
+  z-index: 10;
+  padding: 12px 18px;
+  border-radius: 32px;
+  color: var(--paper);
+  background: var(--ink);
+  outline-color: var(--ink);
+}
+.chapter-skip:focus::after {
+  display: none;
+}
+.swipe-note {
+  display: none;
+}
+@media (pointer: coarse) and (min-height: 560px) {
+  .pager .swipe-note {
+    position: absolute;
+    display: block;
+    right: calc(100% + 16px);
+    color: var(--gray);
+    text-transform: none;
+    letter-spacing: 0;
+    font: 600 18px/1 var(--script);
+    rotate: -6deg;
+  }
+}
+:is(#home, .scene, #skills, #about, #hobbies, #contact, #hackathons):focus {
+  outline: none;
+}
+.planet button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.hobbies button:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: -6px;
+}
+.poster[role="button"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
+.traveller[data-act="fly"] .travel-pose {
+  transform: rotate(-3deg);
+}
+.travel-pose .stride {
+  transition: transform 0.29s var(--ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .traveller[data-act="home"] .woven {
+    animation: hat-tip 0.72s var(--snap);
+    transform-origin: 0 -38px;
+  }
+  @keyframes hat-tip {
+    0% {
+      transform: rotate(-3deg);
+    }
+    38% {
+      transform: translateY(-8px) rotate(-18deg);
+    }
+    76% {
+      transform: rotate(5deg);
+    }
+    100% {
+      transform: rotate(0);
+    }
+  }
+}
+:where(
+    .notebook article,
+    .study-copy,
+    .study-notes,
+    .case,
+    .station,
+    .research,
+    .hobbies
+  )
+  p {
+  text-wrap: pretty;
+}
+.study-copy h3,
+.notebook blockquote,
+.case > p,
+.station h3,
+.research h3 {
+  text-wrap: balance;
+}
+.case .study-copy p {
+  max-width: 64ch;
+  line-height: 1.62;
+}
+.study :is(.system-detail, small) {
+  letter-spacing: 0.045em;
+}
+:where(.study-nav, .study-flow, .station, .progress) button {
+  min-height: 44px;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .intro {
+    gap: 1.7svh;
+  }
+  .home-note {
+    font-size: clamp(14px, 3.75vw, 21px);
+  }
+  .end {
+    margin-top: 4vw;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .scroll-note {
+    font-size: 18px;
+    min-height: 38px;
+    padding-inline-start: 46px;
+  }
+}
+.lightweight .traveller :is(.kerchief, .twinkle, .travel-pose),
+.lightweight .rail.in-view .rider .near-arm {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .walker *,
+  .scroll-note *,
+  .end .home-note,
+  .end.visible .hat,
+  .end.visible .word {
+    animation: none !important;
+    transition: none !important;
+  }
+}
