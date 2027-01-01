@@ -27,7 +27,11 @@ export const projects = [
     "A shared design canvas for working together.",
     "https://faber-kohl.vercel.app",
   ],
-  ["VisionSpace", "AI interior redesign from a room photo."],
+  [
+    "VisionSpace",
+    "Room palettes, photo comparison and 3D layouts.",
+    "https://visionspace-zeta.vercel.app",
+  ],
   [
     "Reclaim",
     "Bringing local scrap shops online.",
@@ -49,16 +53,14 @@ const tints = [
   "#9ad957",
 ];
 function preview(index: number) {
-  return index === 4
-    ? "/assets/visionspace.webp"
-    : "/previews/" + projects[index][0].toLowerCase() + ".svg";
+  return "/previews/" + projects[index][0].toLowerCase() + ".svg";
 }
 export const categories = [
   ["AI", "Web"],
   ["AI", "Web"],
   ["AI", "Web"],
   ["Web", "Design"],
-  ["AI", "Design"],
+  ["Web", "Design"],
   ["Web"],
   ["AI", "Mobile"],
 ];
@@ -92,10 +94,10 @@ const notes = [
     "Web Development Track Prize · Special Mention at Clash of Commits, VIT Chennai.",
   ],
   [
-    "How would this room look in a different light?",
-    "A photo is a useful starting point for trying out a new interior. Sometimes a change in lighting is all you want to explore.",
-    "Depth and segmentation describe the space. Try changing the lighting, style or an individual object, then explore the result in a 3D workspace.",
-    "Three.js · Image generation · Segmentation",
+    "Which colors work in this room?",
+    "Compare a room photo with a reference interior, then take the palette into a 3D workspace.",
+    "Adjust the walls and floor, move furniture and save the layout locally. The live edition uses a sample room and runs without the image generation model.",
+    "React · Three.js · Browser storage",
     "",
   ],
   [
@@ -121,7 +123,7 @@ const flows = [
   ["Traffic frame", "Plate detection", "Character checks"],
   ["Camera frames", "Fish detection", "Track over time"],
   ["Shared canvas", "Offline edits", "Merge changes"],
-  ["Room photo", "Depth & masks", "Redesign"],
+  ["Compare photos", "Choose colors", "Arrange furniture"],
   ["Scrap material", "Local listings", "Find a shop"],
   ["Voice request", "Camera detection", "Spoken directions"],
 ];
@@ -147,9 +149,9 @@ const walkthroughs = [
     "Merge the edits when the connection returns. Each designer can still undo their own changes.",
   ],
   [
-    "Choose a room photo and the part you want to change.",
-    "Estimate depth and isolate objects so changes can target a particular area.",
-    "Explore the new lighting, furniture or layout in the 3D workspace.",
+    "Slide between a photo of your room and a reference interior.",
+    "Edit the palette and choose finishes for the walls and floor.",
+    "Arrange the furniture in a sample room and export the 3D scene.",
   ],
   [
     "Start with the material you want to sell.",
@@ -168,7 +170,7 @@ const architecture = [
   ["FastAPI · OpenCV", "YOLOv8 · OCR", "Plate rules · SQLite"],
   ["OpenCV · video", "YOLO · Fishial", "ByteTrack · CSV"],
   ["React · canvas", "Yjs · IndexedDB", "Node.js · WebSocket"],
-  ["Room image", "Depth · segmentation", "Generation · Three.js"],
+  ["Local photo", "Color controls", "Three.js · GLB"],
   ["JavaScript · form", "Browser storage", "Leaflet · map"],
   ["Web Speech API", "ONNX · YOLOv8n", "Speech synthesis"],
 ];
@@ -190,8 +192,8 @@ const takeaways = [
     "A shared canvas still needs a personal undo history.",
   ],
   [
-    "Changing an object can affect the rest of the room.",
-    "Use depth for the room’s geometry and masks to isolate the part being edited.",
+    "A palette is easier to judge across a whole room.",
+    "Carry the same swatches from the reference photo to the walls, floor and furniture.",
   ],
   [
     "A seller needs a shop that’s both relevant and nearby.",
@@ -259,7 +261,7 @@ const stacks = [
   ["Python", "Yolo", "Opencv"],
   ["Python", "Yolo", "Opencv"],
   ["React", "Tailwindcss", "Nodedotjs", "Docker"],
-  ["Python", "React", "Threedotjs", "Opencv"],
+  ["Javascript", "React", "Threedotjs"],
   ["Javascript"],
   ["Javascript", "Yolo"],
 ];
@@ -585,10 +587,7 @@ function Wheel({ index }: { index: number }) {
       tick();
       return;
     }
-    const clicks = [0, 105, 300].map((delay) =>
-      window.setTimeout(() => tick(), delay),
-    );
-    return () => clicks.forEach(clearTimeout);
+    tick();
   }, [index]);
   function expand() {
     const shot = wheel.current?.querySelector(".active .shot");

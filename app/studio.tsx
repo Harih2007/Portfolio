@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { travel, bookmark } from "./scroll";
+import { travel, bookmark, onScrollFrame, requestPaint } from "./scroll";
 
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 import { sound as tick } from "./foley";
@@ -196,18 +196,13 @@ export function Progress() {
     const nodes = sections.map((s) => document.getElementById(s)!);
     let stops: number[] = [],
       end = 1,
-      last = -1,
-      frame = 0;
-    function update() {
-      frame = 0;
-      const y = Math.max(scrollY, 0),
+      last = -1;
+    function update(scroll: number, _width: number, height: number) {
+      const y = Math.max(scroll, 0),
         fraction = Math.min(1, y / end);
       root.style.setProperty("--read", String(fraction));
       let index = 0;
-      while (
-        index < stops.length - 1 &&
-        stops[index + 1] <= y + innerHeight * 0.39
-      )
+      while (index < stops.length - 1 && stops[index + 1] <= y + height * 0.39)
         index++;
       if (fraction > 0.997) index = links.length - 1;
       if (index !== last) {
@@ -224,20 +219,16 @@ export function Progress() {
     function resize() {
       stops = nodes.map((el) => el.offsetTop);
       end = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      update();
+      requestPaint();
     }
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
     const observer = new ResizeObserver(resize);
     observer.observe(document.body);
     resize();
-    window.addEventListener("scroll", queue, { passive: true });
+    const unsubscribe = onScrollFrame(update);
     return () => {
       observer.disconnect();
       clearTimeout(cue);
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", queue);
+      unsubscribe();
     };
   }, []);
   return (
@@ -285,7 +276,6 @@ export function useStudio() {
     const reduced = matchMedia("(prefers-reduced-motion:reduce)");
     let px = 0,
       py = 0,
-      frame = 0,
       moving = 0,
       last = -1;
     function look() {
@@ -305,11 +295,8 @@ export function useStudio() {
       px = py = 0;
       look();
     }
-    function draw() {
-      frame = 0;
-      const p = reduced.matches
-        ? 0
-        : Math.min(1, Math.max(0, scrollY / innerHeight));
+    function draw(y: number, _width: number, height: number) {
+      const p = reduced.matches ? 0 : Math.min(1, Math.max(0, y / height));
       if (last === p) return;
       last = p;
       intro.style.opacity = note.style.opacity = String(Math.max(0, 1 - p * 6));
@@ -321,12 +308,9 @@ export function useStudio() {
         el.style.rotate = side * p * 10 + "deg";
       });
     }
-    function queue() {
-      if (!frame) frame = requestAnimationFrame(draw);
-    }
     function change() {
       reset();
-      queue();
+      requestPaint();
     }
     const visibility = new IntersectionObserver(
       (entries) => {
@@ -363,18 +347,16 @@ export function useStudio() {
     }
     brand.addEventListener("click", surprise);
     reduced.addEventListener("change", change);
-    window.addEventListener("scroll", queue, { passive: true });
-    draw();
+    const unsubscribe = onScrollFrame(draw);
     return () => {
       cancelAnimationFrame(moving);
-      cancelAnimationFrame(frame);
       visibility.disconnect();
       reduced.removeEventListener("change", change);
       home.removeEventListener("pointermove", point);
       home.removeEventListener("pointerdown", point);
       home.removeEventListener("pointerleave", reset);
       brand.removeEventListener("click", surprise);
-      window.removeEventListener("scroll", queue);
+      unsubscribe();
     };
   }, []);
 }

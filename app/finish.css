@@ -379,11 +379,13 @@
   padding: 4px 6px;
   font-size: 9px;
 }
-.wheel .ticks {
-  transition-duration: 0.63s;
+.wheel {
+  --turn-motion: transform 0.52s cubic-bezier(0.26, 0.04, 0.18, 1);
 }
 .wheel .spoke {
-  transition-duration: 0.63s, 0.34s;
+  transition:
+    var(--turn-motion),
+    opacity 0.3s var(--ease);
 }
 .wheel .spoke.far {
   will-change: auto;
@@ -705,6 +707,328 @@
 }
 .brief-project p {
   width: 100%;
+}
+
+/* Keep the type baseline stable while changing slides and station names. */
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  font-kerning: normal;
+}
+.intro strong,
+.photo em,
+.brief-name strong,
+.poster .autograph {
+  white-space: nowrap;
+  word-spacing: 0.05em;
+}
+.scene h2,
+.hand-title,
+.hobbies h2 {
+  letter-spacing: -0.03em;
+  word-spacing: 0.09em;
+  line-height: 1;
+}
+.scene h2,
+.intro p,
+.finding small,
+.station small,
+.pager,
+.wheel-links {
+  font-variant-numeric: tabular-nums;
+}
+.intro p span {
+  margin-inline: 0.22em;
+}
+.caption h3,
+.station h3,
+.finding h3,
+.road h3 {
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  word-spacing: 0.065em;
+}
+.finding p,
+.station h3,
+.road p,
+.notebook blockquote,
+.hobbies p {
+  text-wrap: balance;
+}
+.notebook p,
+.case-doc p,
+.records p,
+.brief-project p {
+  text-wrap: pretty;
+}
+.case-doc p,
+.records p,
+.brief-project p {
+  line-height: 1.58;
+}
+.hand-title > span:not(:first-child) {
+  margin-inline-start: 0.18em;
+}
+.hobbies strong {
+  word-spacing: 0.055em;
+  line-height: 1.12;
+}
+.hobbies > div {
+  overflow-anchor: none;
+}
+.station h3 {
+  max-width: 92vw;
+}
+.finding small,
+.advisory {
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+.advisory a,
+.advisory button,
+.wheel-links a,
+.mixer button {
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .caption,
+  .finding,
+  .station {
+    animation: detail-in 0.38s 0.04s var(--ease) both;
+  }
+  .research.visible .poster[data-depth="0"] {
+    animation: hang 0.55s var(--ease) both;
+  }
+  .research .poster {
+    transition:
+      transform 0.52s var(--ease),
+      opacity 0.24s ease;
+  }
+  .research .poster[data-depth="-1"] {
+    transition:
+      transform 0.52s cubic-bezier(0.46, 0.04, 0.63, 0.88),
+      opacity 0.28s 0.13s ease;
+  }
+  .wheel .ratchet {
+    animation-duration: 0.15s;
+  }
+  @keyframes detail-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 9px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+#home:not(.in-view) .portrait,
+#home:not(.in-view) .head,
+.rail:not(.in-view) :is(.flock, .crossing, .village, .pines, .cirrus, .windows),
+.research:not(.in-view) .poster,
+#skills:not(.in-view) .planet {
+  will-change: auto;
+}
+.lightweight #skills.in-view .planet :is(img, svg) {
+  animation: none;
+}
+@media (max-width: 760px) {
+  header {
+    gap: clamp(4px, 1.5vw, 10px);
+    padding-inline: max(3.5vw, env(safe-area-inset-left))
+      max(3.5vw, env(safe-area-inset-right));
+  }
+  header .mixer {
+    position: static;
+  }
+  header .mixer .level {
+    top: calc(100% + 6px);
+    right: max(12px, env(safe-area-inset-right));
+    max-width: calc(100vw - 24px);
+  }
+  header .mixer .level input {
+    height: 32px;
+    min-width: 0;
+    flex: 1;
+  }
+  header .mixer .level button {
+    min-height: 42px;
+  }
+  header .sound,
+  header .theme,
+  header .index-trigger {
+    display: grid;
+    place-items: center;
+    width: clamp(36px, 10vw, 44px);
+    height: 42px;
+    flex-shrink: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  header .theme {
+    border-radius: 24px;
+  }
+  header .theme svg {
+    width: 21px;
+    height: 21px;
+  }
+  header .pill {
+    white-space: nowrap;
+    padding-inline: clamp(9px, 2.8vw, 16px);
+    min-height: 40px;
+  }
+  .intro p {
+    font-size: clamp(12px, 3.65vw, 16px);
+    text-wrap: balance;
+  }
+  .intro p span {
+    margin-inline: 0.08em;
+  }
+  .notebook p {
+    line-height: 1.6;
+    letter-spacing: -0.008em;
+  }
+  .notebook blockquote {
+    font-size: clamp(23px, 6.1vw, 34px);
+  }
+  .road h3 {
+    overflow-wrap: break-word;
+  }
+  .road .event-project {
+    min-height: 42px;
+  }
+  .hobbies button[aria-expanded="true"] div {
+    width: calc(100% - 24px);
+    left: 12px;
+  }
+  .hobbies button[aria-expanded="true"] div p {
+    line-height: 1.42;
+  }
+  .hobbies button[aria-expanded="true"] div svg {
+    max-height: 151px;
+  }
+  .skill-note button,
+  .skill-note a {
+    min-height: 36px;
+  }
+  .mail-line {
+    max-width: 100%;
+    gap: 8px;
+  }
+  .mail-line .copy-mail {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+  .mail-line .address {
+    font-size: clamp(13px, 4.15vw, 18px);
+  }
+  .footer-extras button {
+    min-height: 40px;
+  }
+  .brief-filters button,
+  .brief-project a {
+    min-height: 40px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #work .caption {
+    width: min(91vw, 65svh);
+    row-gap: 6px;
+  }
+  #work .caption h3 {
+    font-size: min(7.7cqw, 4.5svh);
+  }
+  #work .caption p {
+    line-height: 1.33;
+    font-size: clamp(13px, 1.9svh, 16px);
+  }
+  #work .wheel-links {
+    --size: clamp(38px, 5.4svh, 44px);
+  }
+  #work .wheel-links .pill {
+    font-size: clamp(12px, 3.65cqw, 15px);
+    padding-inline: 3.4cqw;
+  }
+  #work .wheel-links .source-link {
+    padding: 0;
+  }
+  .scene h2 {
+    top: max(calc(var(--bar) + 12px), 11svh);
+  }
+  #research .finding p {
+    max-width: 35ch;
+    line-height: 1.38;
+  }
+  #research .advisory :is(a, button) {
+    min-height: 36px;
+  }
+  #experience .station h3 {
+    font-size: min(7.2vw, 4.8svh);
+  }
+  #experience .station p {
+    margin-top: 6px;
+    font-size: clamp(14px, 3.9vw, 18px);
+  }
+  #experience .station small {
+    font-size: clamp(11px, 3vw, 14px);
+    margin-bottom: 7px;
+  }
+  .scene .pager,
+  #work .pager {
+    bottom: max(3svh, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 375px) {
+  header .brand {
+    font-size: 13px;
+    gap: 4px;
+  }
+  header .brand .hat {
+    width: 27px;
+  }
+  header .pill svg {
+    display: none;
+  }
+  #work .wheel-links {
+    gap: 4px;
+  }
+  #work .wheel-links .pill {
+    padding-inline: 9px;
+  }
+  #work .wheel-links .source-link {
+    padding: 0;
+  }
+  .finding small {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .hobbies button[aria-expanded="true"] div p {
+    font-size: 14px;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .scene .pager,
+  #work .pager {
+    bottom: 1.7svh;
+    font-size: 11px;
+  }
+  #work .caption {
+    top: calc(var(--top) + var(--diameter) * 0.88);
+  }
+  #work .caption p {
+    font-size: 12px;
+  }
+  #research .research {
+    gap: 3.5svh;
+  }
+  #research .finding p {
+    font-size: 13px;
+  }
+  #research .advisory :is(a, button) {
+    min-height: 30px;
+  }
 }
 @media (max-width: 620px) {
   .command-line {

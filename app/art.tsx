@@ -21,69 +21,135 @@ export function Hat() {
   );
 }
 
-// Spring the control points of each glyph while its baseline stays on the paper.
-function flex(path: SVGPathElement, amount: number) {
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  const start = Number(path.dataset.flex || 0);
-  const velocity = Number(path.dataset.velocity || 0);
-  cancelAnimationFrame(Number(path.dataset.raf));
-  const d = path.dataset.original!;
-  const center = Number(path.dataset.mid);
-  const startTime = performance.now();
-  function frame(now: number) {
-    const t = (now - startTime) / 1000,
-      delta = start - amount;
-    const decay = Math.exp(-10 * t),
-      cos = Math.cos(14 * t),
-      sin = Math.sin(14 * t),
-      b = (velocity + 10 * delta) / 14;
-    const x = t > 0.8 ? amount : amount + decay * (delta * cos + b * sin);
-    path.dataset.flex = String(x);
-    path.dataset.velocity = String(
-      t > 0.8 ? 0 : decay * 14 * (-delta * sin + b * cos) - 10 * (x - amount),
-    );
-    const pull = Number(path.dataset.pull || 0);
-    const point = (px: number, py: number) => [
-      px +
-        pull * x * (1 - py / 300) +
-        (center - px) * 0.065 * x * (1 - py / 300) +
-        x * (Math.cos(py / 100) * 9 + 3),
-      py - x * 26 * (1 - py / 300),
-    ];
-    let px = 0,
-      py = 0,
-      out = "";
-    for (const match of d.matchAll(/([MLHVCZ])([0-9 ]*)/g)) {
-      const coords = match[2].trim().split(" ").map(Number);
-      const cmd = match[1];
-      if (cmd === "Z") {
-        out += "Z";
-        continue;
-      }
-      if (cmd === "H") coords.push(py);
-      if (cmd === "V") coords.unshift(px);
-      if (cmd === "C") {
-        out += "C";
-        for (let i = 0; i < 6; i += 2)
-          out += point(coords[i], coords[i + 1]).join(" ") + " ";
-      } else if (cmd === "M")
-        out += "M" + point(coords[0], coords[1]).join(" ");
-      else {
-        const tx = coords[0],
-          ty = coords[1];
-        out +=
-          "Q" +
-          point((px + tx) / 2, (py + ty) / 2).join(" ") +
-          " " +
-          point(tx, ty).join(" ");
-      }
-      px = coords.at(-2)!;
-      py = coords.at(-1)!;
-    }
-    path.setAttribute("d", x === 0 ? d : out);
-    if (t < 0.8) path.dataset.raf = String(requestAnimationFrame(frame));
+// Parse the lettering once. Each control point keeps its response to the
+// spring and to sideways movement, so a frame only interpolates coordinates.
+const shapes = glyphs.map((d, index) => {
+  const center = [153, 477, 802, 1021][index];
+  const points: {
+    cmd: string;
+    x: number;
+    y: number;
+    bend: number;
+    weight: number;
+  }[] = [];
+  let x = 0,
+    y = 0;
+  function push(cmd: string, px: number, py: number) {
+    const weight = 1 - py / 300;
+    points.push({
+      cmd,
+      x: px,
+      y: py,
+      weight,
+      bend: (center - px) * 0.065 * weight + Math.cos(py / 100) * 9 + 3,
+    });
   }
-  frame(startTime);
+  for (const [, cmd, raw] of d.matchAll(/([MLHVCZ])([0-9 ]*)/g)) {
+    if (cmd === "Z") {
+      points[points.length - 1].cmd += "Z";
+      continue;
+    }
+    const coords = raw.trim().split(" ").map(Number);
+    if (cmd === "H") coords.push(y);
+    if (cmd === "V") coords.unshift(x);
+    if (cmd === "C") {
+      for (let i = 0; i < 6; i += 2)
+        push(i ? " " : "C", coords[i], coords[i + 1]);
+    } else if (cmd === "M") push(cmd, coords[0], coords[1]);
+    else {
+      push("Q", (x + coords[0]) / 2, (y + coords[1]) / 2);
+      push(" ", coords[0], coords[1]);
+    }
+    x = coords.at(-2)!;
+    y = coords.at(-1)!;
+  }
+  return points;
+});
+
+type Spring = {
+  amount: number;
+  speed: number;
+  pull: number;
+  aim: number;
+  target: number;
+  left: number;
+  width: number;
+  frame: number;
+  last: number;
+};
+const springs = new WeakMap<SVGPathElement, Spring>();
+function flex(
+  path: SVGPathElement,
+  index: number,
+  clientX?: number,
+  enter = false,
+) {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  let state = springs.get(path);
+  if (!state) {
+    state = {
+      amount: 0,
+      speed: 0,
+      pull: 0,
+      aim: 0,
+      target: 0,
+      left: 0,
+      width: 1,
+      frame: 0,
+      last: 0,
+    };
+    springs.set(path, state);
+  }
+  const s = state;
+  if (enter) {
+    const bounds = path.getBoundingClientRect();
+    s.left = bounds.left;
+    s.width = Math.max(1, bounds.width);
+  }
+  s.target = clientX === undefined ? 0 : 1;
+  if (clientX !== undefined)
+    s.aim = Math.max(
+      -19,
+      Math.min(19, ((clientX - s.left) / s.width - 0.5) * 38),
+    );
+  if (s.frame) return;
+  s.last = performance.now();
+  function frame(now: number) {
+    s.frame = 0;
+    if (!path.isConnected) return;
+    const dt = Math.min(0.05, Math.max(0, (now - s.last) / 1000));
+    s.last = now;
+    const delta = s.amount - s.target,
+      decay = Math.exp(-10 * dt),
+      c = Math.cos(14 * dt),
+      sin = Math.sin(14 * dt);
+    const b = (s.speed + 10 * delta) / 14;
+    s.amount = s.target + decay * (delta * c + b * sin);
+    s.speed = decay * 14 * (-delta * sin + b * c) - 10 * (s.amount - s.target);
+    s.pull += (s.aim - s.pull) * (1 - Math.exp(-24 * dt));
+    const resting =
+      Math.abs(s.amount - s.target) < 0.001 &&
+      Math.abs(s.speed) < 0.015 &&
+      Math.abs(s.pull - s.aim) < 0.04;
+    if (resting) {
+      s.amount = s.target;
+      s.speed = 0;
+      s.pull = s.aim;
+    }
+    let out = "";
+    if (s.amount)
+      for (const pt of shapes[index]) {
+        out +=
+          pt.cmd[0] +
+          (pt.x + (pt.bend + s.pull * pt.weight) * s.amount).toFixed(2) +
+          " " +
+          (pt.y - 26 * pt.weight * s.amount).toFixed(2) +
+          (pt.cmd.endsWith("Z") ? "Z" : "");
+      }
+    path.setAttribute("d", out || glyphs[index]);
+    if (!resting) s.frame = requestAnimationFrame(frame);
+  }
+  s.frame = requestAnimationFrame(frame);
 }
 export function Word({ interactive = false }) {
   return (
@@ -97,40 +163,28 @@ export function Word({ interactive = false }) {
       {glyphs.map((d, i) => (
         <path
           key={i}
-          data-original={d}
-          data-mid={[153, 477, 802, 1021][i]}
           fillRule="evenodd"
           fill="currentColor"
           d={d}
           onPointerEnter={(e) => {
-            if (interactive && e.pointerType === "mouse") {
-              const rect = e.currentTarget.getBoundingClientRect();
-              e.currentTarget.dataset.pull = String(
-                ((e.clientX - rect.left) / rect.width - 0.5) * 38,
-              );
-              flex(e.currentTarget, 1);
-            }
+            if (interactive && e.pointerType === "mouse")
+              flex(e.currentTarget, i, e.clientX, true);
           }}
           onPointerMove={(e) => {
-            if (!interactive || e.pointerType !== "mouse") return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            const x = ((e.clientX - rect.left) / rect.width - 0.5) * 38;
-            if (Math.abs(x - Number(e.currentTarget.dataset.pull)) < 3) return;
-            e.currentTarget.dataset.pull = String(x);
-            flex(e.currentTarget, 1);
+            if (interactive && e.pointerType === "mouse")
+              flex(e.currentTarget, i, e.clientX);
           }}
           onPointerLeave={(e) => {
-            if (interactive) flex(e.currentTarget, 0);
+            if (interactive) flex(e.currentTarget, i);
+          }}
+          onPointerCancel={(e) => {
+            if (interactive) flex(e.currentTarget, i);
           }}
           onPointerDown={(e) => {
             if (interactive && e.pointerType !== "mouse") {
               const node = e.currentTarget;
-              const rect = node.getBoundingClientRect();
-              node.dataset.pull = String(
-                ((e.clientX - rect.left) / rect.width - 0.5) * 38,
-              );
-              flex(node, 1);
-              setTimeout(() => flex(node, 0), 240);
+              flex(node, i, e.clientX, true);
+              setTimeout(() => flex(node, i), 260);
             }
           }}
         />

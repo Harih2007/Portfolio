@@ -7,11 +7,41 @@ import {
 } from "react";
 import Lenis from "lenis";
 
+// Coalesce scroll and resize notifications. All chapters read the same
+// viewport before any artwork writes styles in this frame.
+type Painter = (y: number, width: number, height: number) => void;
+const painters = new Set<Painter>();
+let paintFrame = 0;
+function paintPage() {
+  paintFrame = 0;
+  const y = scrollY,
+    width = innerWidth,
+    height = innerHeight;
+  for (const paint of painters) paint(y, width, height);
+}
+export function requestPaint() {
+  if (!paintFrame) paintFrame = requestAnimationFrame(paintPage);
+}
+export function onScrollFrame(paint: Painter) {
+  if (!painters.size)
+    window.addEventListener("scroll", requestPaint, { passive: true });
+  painters.add(paint);
+  requestPaint();
+  return () => {
+    painters.delete(paint);
+    if (painters.size) return;
+    window.removeEventListener("scroll", requestPaint);
+    cancelAnimationFrame(paintFrame);
+    paintFrame = 0;
+  };
+}
+
 export const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (t: number) => 1 - (1 - t) ** 4;
+const stepEase = (t: number) => t * t * (3 - 2 * t);
 let engine: Lenis | undefined;
-export function travel(y: number, duration = 0.48) {
-  if (engine) engine.scrollTo(y, { duration, easing: ease });
+export function travel(y: number, duration = 0.5, easing = ease) {
+  if (engine) engine.scrollTo(y, { duration, easing });
   else
     window.scrollTo({
       top: y,
@@ -19,6 +49,9 @@ export function travel(y: number, duration = 0.48) {
         ? "instant"
         : "smooth",
     });
+}
+function stepTo(y: number) {
+  travel(y, 0.5, stepEase);
 }
 function remember() {
   if (history.state?.hariY !== scrollY)
@@ -48,10 +81,7 @@ export function useNavigation() {
     let reverseStops = [...stops].reverse();
     // One set of measurements and one frame for all three pinned chapters.
     const selected = areas.map(() => -1);
-    let frame = 0;
-    function paintStops() {
-      frame = 0;
-      const y = scrollY;
+    function paintStops(y: number) {
       for (let i = 0; i < stops.length; i++) {
         const { start, step, steps } = stops[i];
         const next = Math.round(
@@ -62,13 +92,11 @@ export function useNavigation() {
         areas[i].dispatchEvent(new CustomEvent("hari:step", { detail: next }));
       }
     }
-    function queueStops() {
-      if (!frame) frame = requestAnimationFrame(paintStops);
-    }
+    const unsubscribe = onScrollFrame(paintStops);
     const sizes = new ResizeObserver(() => {
       stops = areas.map(metrics);
       reverseStops = [...stops].reverse();
-      queueStops();
+      requestPaint();
     });
     sizes.observe(document.body);
     areas.forEach((area) => sizes.observe(area));
@@ -85,7 +113,6 @@ export function useNavigation() {
         if (Math.abs(y - to) > 1)
           window.scrollTo({ top: to, behavior: "instant" });
       }
-      queueStops();
       if (Math.abs(y - lastScroll) > 5 || y < 50) {
         header.classList.toggle("away", y > 75 && y > lastScroll);
         header.classList.toggle("raised", y > 20);
@@ -105,7 +132,11 @@ export function useNavigation() {
           if (direction === -1 && y - amount <= end + 2) return end;
           continue;
         }
-        const i = Math.round((y - start) / step);
+        // Reversing a partially completed step should return to its origin.
+        const i =
+          direction > 0
+            ? Math.floor((y - start + 2) / step)
+            : Math.ceil((y - start - 2) / step);
         if (i + direction >= 0 && i + direction <= steps)
           return start + step * (i + direction);
       }
@@ -136,7 +167,7 @@ export function useNavigation() {
       );
       if (next !== undefined) {
         e.preventDefault();
-        if (!e.repeat) travel(next);
+        if (!e.repeat) stepTo(next);
       }
     }
     // Once a phone swipe begins on a stop, consume only that swipe. Outside
@@ -152,7 +183,11 @@ export function useNavigation() {
       usingTool =
         !!(e.target as Element).closest("[data-tool],dialog,.mixer") ||
         !!document.querySelector(".underside.pinned");
-      if (usingTool || document.querySelector("dialog[open]")) {
+      if (
+        usingTool ||
+        e.touches.length !== 1 ||
+        document.querySelector("dialog[open]")
+      ) {
         guard = undefined;
         swiping = false;
         return;
@@ -178,6 +213,7 @@ export function useNavigation() {
       )
         return;
       const dy = startY - e.touches[0].clientY;
+      if (!dy) return;
       if (!swiping) {
         if (!swipeDir) {
           swipeDir = Math.sign(dy);
@@ -189,7 +225,6 @@ export function useNavigation() {
         if (e.cancelable) e.preventDefault();
         return;
       }
-      if (!dy) return;
       // At a chapter's outer edge return control to native scrolling instead of
       // treating the first stop in the next chapter as a neighbouring item.
       const target = destination(Math.sign(dy), 0, touchOrigin);
@@ -206,7 +241,7 @@ export function useNavigation() {
       // original stop's neighbour even if later moves can't be cancelled.
       swipeDir = Math.sign(dy);
       guard = target;
-      if (e.cancelable) travel(target);
+      if (e.cancelable) stepTo(target);
       else update();
     }
     function nativeWheel(event: WheelEvent) {
@@ -227,7 +262,7 @@ export function useNavigation() {
         return;
       lastDirection = direction;
       lockedUntil = performance.now() + 360;
-      travel(next);
+      stepTo(next);
     }
     function init() {
       engine?.destroy();
@@ -237,9 +272,9 @@ export function useNavigation() {
         autoRaf: true,
         lerp: 0.135,
         virtualScroll: ({ event, deltaY }) => {
+          if (event.type !== "wheel" || !deltaY || event.ctrlKey) return true;
           if (document.querySelector("dialog[open],.underside.pinned"))
             return false;
-          if (event.type !== "wheel" || !deltaY || event.ctrlKey) return true;
           const now = performance.now(),
             direction = Math.sign(deltaY),
             elapsed = now - lastTime;
@@ -262,7 +297,7 @@ export function useNavigation() {
           if (delta >= 18) {
             lockedUntil = now + 530;
             delta = 0;
-            travel(next);
+            stepTo(next);
           }
           return false;
         },
@@ -347,7 +382,7 @@ export function useNavigation() {
       window.removeEventListener("pagehide", remember);
       window.removeEventListener("scrollend", remember);
       cancelAnimationFrame(historyFrame);
-      cancelAnimationFrame(frame);
+      unsubscribe();
       sizes.disconnect();
       window.removeEventListener("wheel", nativeWheel);
       window.removeEventListener("scrollend", clearGuard);

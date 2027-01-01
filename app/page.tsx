@@ -2,7 +2,13 @@
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Hat, Word, Ribbon, Stars, Arrow } from "./art";
 import { Skull, Sketch } from "./drawings";
-import { Stage, clamp, useNavigation } from "./scroll";
+import {
+  Stage,
+  clamp,
+  useNavigation,
+  onScrollFrame,
+  requestPaint,
+} from "./scroll";
 import { Journey } from "./rail";
 import Work, { CaseStudy, projects } from "./work";
 import { Walker, Landmark, MapClouds } from "./map";
@@ -337,19 +343,19 @@ const groups = [
 ];
 // Only reference implementations supported by repository data.
 const workLinks: Record<number, number[]> = {
-  0: [1, 2, 4],
+  0: [1, 2],
   1: [6, 3, 5, 1, 2, 0, 4],
   2: [0],
   4: [0, 3, 4],
   5: [3],
-  6: [3, 4],
+  6: [3],
   7: [4],
   8: [1, 2, 6],
   12: [0, 1, 2, 3, 4, 5, 6],
   13: [0],
   15: [0],
   19: [3, 1, 2],
-  22: [1, 2, 4],
+  22: [1, 2],
 };
 function Skills() {
   const [picked, pick] = useState(-1);
@@ -953,6 +959,9 @@ function useScrollArt() {
       road = document.querySelector<HTMLElement>(".road")!,
       ribbon = document.querySelector<SVGSVGElement>(".ribbon")!;
     const planets = Array.from(orbit.querySelectorAll<HTMLElement>(".planet"));
+    const tips = planets.map(
+      (el) => el.lastElementChild!.lastElementChild as HTMLElement,
+    );
     const entries = Array.from(road.querySelectorAll("article"));
     const ink = road.querySelector<SVGPathElement>(".ink")!,
       lead = road.querySelector<SVGGElement>(".traveler")!,
@@ -1063,20 +1072,17 @@ function useScrollArt() {
         "h2,.notebook,.hobbies>div,.end,.ribbon,.intro,.stage,.research,.wheel,.rail",
       )
       .forEach((node) => observer.observe(node));
-    let frame = 0,
-      orbitVisible: boolean | undefined;
-    function draw() {
-      frame = 0;
-      const h = innerHeight,
-        w = innerWidth,
-        a = {
-          top: skillsTop - scrollY,
-          bottom: skillsTop + skillsHeight - scrollY,
+    let orbitVisible: boolean | undefined;
+    let lastProgress = -1;
+    function draw(scroll: number, w: number, h: number) {
+      const a = {
+          top: skillsTop - scroll,
+          bottom: skillsTop + skillsHeight - scroll,
           height: skillsHeight,
         },
         b = {
-          top: roadTop - scrollY,
-          bottom: roadTop + roadHeight - scrollY,
+          top: roadTop - scroll,
+          bottom: roadTop + roadHeight - scroll,
           height: roadHeight,
         };
       const seen = a.bottom > -h * 0.36 && a.top < h * 1.05;
@@ -1092,21 +1098,24 @@ function useScrollArt() {
         const vertical = Math.max(1, Math.min(1.42, (h * 0.83) / size));
         const radians = (spin * Math.PI) / 180;
         const pose = passage.frame(
-          scrollY,
+          scroll,
           reduced.matches,
           radians,
           zoom * stretch,
           zoom * vertical,
         );
+        const cos = Math.cos(radians),
+          sin = Math.sin(radians);
+        const unit = size / 100,
+          radius = unit * zoom;
         planets.forEach((node, i) => {
-          const { angle, r, x, y } = positions[i];
-          const a = angle + radians,
-            radius = ((r * size) / 100) * zoom;
-          const dx = radius * Math.cos(a) * stretch,
-            dy = radius * Math.sin(a) * vertical;
+          const { x, y, r } = positions[i];
+          const rotatedX = x * cos - y * sin;
+          const dx = rotatedX * radius * stretch,
+            dy = (x * sin + y * cos) * radius * vertical;
           const point = pose(i, dx, dy);
-          const left = point.x - (size * x) / 100,
-            top = point.y - (size * y) / 100;
+          const left = point.x - unit * x,
+            top = point.y - unit * y;
           const opacity = point.opacity === 1 ? "" : point.opacity.toFixed(3);
           if (node.style.opacity !== opacity) node.style.opacity = opacity;
           const logo = point.logo.toFixed(3);
@@ -1114,21 +1123,20 @@ function useScrollArt() {
             node.style.setProperty("--logo", logo);
           if (node.inert !== point.logo < 0.9) node.inert = point.logo < 0.9;
           const scale =
-            point.size * zoom * (i < 3 ? 0.94 : 1 + 0.042 * Math.cos(a));
+            point.size * zoom * (i < 3 ? 0.94 : 1 + (0.042 * rotatedX) / r);
           node.style.transform =
             "translate3d(calc(-50% + " +
-            left +
+            left.toFixed(2) +
             "px),calc(-50% + " +
-            top +
+            top.toFixed(2) +
             "px),0) scale(" +
-            scale +
+            scale.toFixed(4) +
             ")";
           if (point.logo < 0.9) return;
           const middle = w / 2 + dx;
           const adjust =
             Math.max(0, 85 - middle) - Math.max(0, middle - w + 85);
-          const tooltip = node.lastElementChild!
-            .lastElementChild as HTMLElement;
+          const tooltip = tips[i];
           if (adjust || tooltip.style.transform)
             tooltip.style.transform = adjust
               ? "translateX(" + adjust / (scale * 1.26) + "px)"
@@ -1143,6 +1151,8 @@ function useScrollArt() {
         const progress = reduced.matches
           ? 1
           : clamp((((h * 0.61 - b.top) / b.height) * 5 - 0.5) / 4);
+        if (progress === lastProgress && prevCount >= 0) return;
+        lastProgress = progress;
         const at = Math.min(255, Math.floor(progress * 256));
         const start = samples[at],
           end = samples[at + 1],
@@ -1183,34 +1193,31 @@ function useScrollArt() {
         );
       }
     }
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(draw);
-    };
     const resize = () => {
       measure();
-      queue();
+      requestPaint();
     };
     function sync() {
       if (reduced.matches || !ribbonVisible || document.hidden)
         ribbon.pauseAnimations();
       else ribbon.unpauseAnimations();
-      queue();
+      requestPaint();
     }
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(document.body);
+    resizeObserver.observe(orbit);
+    resizeObserver.observe(road);
     measure();
-    draw();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", resize);
+    const unsubscribe = onScrollFrame(draw);
+    window.addEventListener("resize", requestPaint);
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     return () => {
       clearTimeout(pause);
       observer.disconnect();
       resizeObserver.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", resize);
+      unsubscribe();
+      window.removeEventListener("resize", requestPaint);
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", sync);
     };

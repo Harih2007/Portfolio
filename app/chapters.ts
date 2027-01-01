@@ -1,4 +1,4 @@
-import { clamp } from "./scroll";
+import { clamp, onScrollFrame } from "./scroll";
 import { box, ease, mix, railOffset, routeEdge, tunnelEnd } from "./passage";
 type Art = HTMLElement | SVGElement;
 const at = <T extends Art = HTMLElement>(selector: string) =>
@@ -48,19 +48,18 @@ export function connectChapters() {
   }));
   const originalWave = wave.getAttribute("d")!,
     originalTrail = trail.getAttribute("d")!;
-  const touched = new Map<Art, Set<string>>();
+  const touched = new Map<Art, Map<string, string>>();
   function set(node: Art, property: string, value: string | number) {
     let keys = touched.get(node);
     if (!keys) {
-      keys = new Set();
+      keys = new Map();
       touched.set(node, keys);
     }
-    keys.add(property);
     const next = typeof value === "number" ? n(value) : value;
-    if (node.style.getPropertyValue(property) !== next)
-      node.style.setProperty(property, next);
+    if (keys.get(property) === next) return;
+    keys.set(property, next);
+    node.style.setProperty(property, next);
   }
-  let frame = 0;
   const clips: {
     from: number;
     to: number;
@@ -70,18 +69,13 @@ export function connectChapters() {
   function clip(from: number, to: number, paint: (p: number) => void) {
     clips.push({ from, to: Math.max(from + 1, to), last: -1, paint });
   }
-  function draw() {
-    frame = 0;
-    const y = scrollY;
+  function draw(y: number) {
     for (const clip of clips) {
       const p = clamp((y - clip.from) / (clip.to - clip.from));
       if (p === clip.last) continue;
       clip.last = p;
       clip.paint(p);
     }
-  }
-  function queue() {
-    if (!frame) frame = requestAnimationFrame(draw);
   }
   function measure() {
     const screen = document.documentElement.clientWidth;
@@ -236,7 +230,11 @@ export function connectChapters() {
         const x = mix(page.cx + spread * page.w * 0.39, target.cx, t);
         const y = mix(page.y + page.h * (0.18 + 0.7 * q) - h, target.cy, t);
         const arc = Math.sin(t * Math.PI);
-        set(speck, "transform", move(x + arc * spread * screen * 0.09, y - arc * h * 0.09));
+        set(
+          speck,
+          "transform",
+          move(x + arc * spread * screen * 0.09, y - arc * h * 0.09),
+        );
       });
       set(deck, "translate", cut === 0 ? "none" : "0 " + px(cut * h * 0.25));
       set(deck, "rotate", cut === 0 ? "none" : n(-cut * 12) + "deg");
@@ -319,7 +317,11 @@ export function connectChapters() {
     // Keep the track in view through the last carriage, using the same
     // vertical offset for the stars that become skill icons.
     clip(skillsTop - h, skillsTop, (p) => {
-      set(trainStage, "transform", p === 0 || p === 1 ? "none" : move(0, railOffset(p) * h));
+      set(
+        trainStage,
+        "transform",
+        p === 0 || p === 1 ? "none" : move(0, railOffset(p) * h),
+      );
       set(journey, "--journey-out", 1 - ease(0, 0.22, p));
       set(journey, "--rail-out", 1 - ease(tunnelEnd + 0.01, 0.62, p));
     });
@@ -460,7 +462,7 @@ export function connectChapters() {
         set(trail, "opacity", ease(0.04, 0.18, p));
       });
     }
-    draw();
+    draw(scrollY);
   }
   let resizeFrame = 0;
   let previousWidth = innerWidth;
@@ -491,19 +493,17 @@ export function connectChapters() {
   ])
     observer.observe(section);
   measure();
-  window.addEventListener("scroll", queue, { passive: true });
+  const unsubscribe = onScrollFrame(draw);
   window.addEventListener("resize", widthChanged);
   return () => {
     observer.disconnect();
     cancelAnimationFrame(resizeFrame);
-    cancelAnimationFrame(frame);
-    window.removeEventListener("scroll", queue);
+    unsubscribe();
     window.removeEventListener("resize", widthChanged);
     for (const [el, keys] of touched)
-      for (const key of keys) el.style.removeProperty(key);
+      for (const key of keys.keys()) el.style.removeProperty(key);
     wave.setAttribute("d", originalWave);
-    for (const el of [track, plane])
-      el.removeAttribute("transform");
+    for (const el of [track, plane]) el.removeAttribute("transform");
     trail.setAttribute("d", originalTrail);
   };
 }

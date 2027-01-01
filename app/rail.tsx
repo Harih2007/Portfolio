@@ -547,11 +547,32 @@ function trainPainter(svg: SVGSVGElement) {
     parts.get(name)!.setAttribute("opacity", String(opacity));
   };
   let lastMorph = -1;
+  let lastPosition = -1;
+  let lastCompact = false;
   return (position: number, compact: boolean) => {
+    if (lastPosition === position && lastCompact === compact) return;
+    const sameScenery =
+      position >= 3 && lastPosition >= 3 && lastCompact === compact;
+    lastPosition = position;
+    lastCompact = compact;
     const value = Math.min(3, position);
     const progress = value / 3,
       night = clamp(value - 2),
       dusk = clamp(value - 1);
+    const zoom = compact ? 1.37 : 1;
+    // Park the nose at the mouth on both layouts. Drive the rear axle
+    // past the near wall before the night scene starts to dissolve.
+    const stopX = 1060 - zoom * 686;
+    const departure = ease(3, 4, position);
+    const x = 32 + progress * (stopX - 32) + departure * (1260 - stopX);
+    const rotation =
+      "rotate(" + ((x - 32 + value * 170) * 180) / (17 * zoom * Math.PI) + ")";
+    axles.forEach((el) => el.setAttribute("transform", rotation));
+    set(
+      ".carriage",
+      "translate(" + x + " 300) scale(" + zoom + ") translate(0 -300)",
+    );
+    if (sameScenery) return;
     fade(".dusk", dusk);
     fade(".midnight", night);
     fade(".starlight", night);
@@ -578,22 +599,13 @@ function trainPainter(svg: SVGSVGElement) {
 
     const f = clamp((value - 0.035) / 0.93),
       t = f * f * (3 - 2 * f);
-    const mix = (a: number, b: number) => a + (b - a) * t;
+    const mix = (a: number, b: number) =>
+      Math.round((a + (b - a) * t) * 1000) / 1000;
     const old = 1 - clamp(t * 3.7),
       modern = clamp((t - 0.16) / 0.32);
-    const zoom = compact ? 1.37 : 1;
-    // Park the nose at the mouth on both layouts. Drive the rear axle
-    // past the near wall before the night scene starts to dissolve.
-    const stopX = 1060 - zoom * 686;
-    const departure = ease(3, 4, position);
-    const x = 32 + progress * (stopX - 32) + departure * (1260 - stopX);
     const portal = "translate(" + 300 * (1 - ease(2.25, 3, value)) + " 0)";
     set(".tunnel", portal);
     set(".tunnel-front", portal);
-    set(
-      ".carriage",
-      "translate(" + x + " 300) scale(" + zoom + ") translate(0 -300)",
-    );
     const boarding = clamp(value * 3.6);
     set(
       ".passenger",
@@ -647,9 +659,6 @@ function trainPainter(svg: SVGSVGElement) {
     parts
       .get(".sleepers")!
       .setAttribute("stroke-dashoffset", String(value * 170));
-    const rotation =
-      "rotate(" + ((x - 32 + value * 170) * 180) / (17 * zoom * Math.PI) + ")";
-    axles.forEach((el) => el.setAttribute("transform", rotation));
     if (t === lastMorph && t === 1) return;
     lastMorph = t;
     set(".fittings", "translate(0 180) scale(1 " + old + ") translate(0 -180)");
@@ -758,10 +767,10 @@ function JourneyArt() {
     function tick(now: number) {
       const dt = Math.min(50, now - last);
       last = now;
-      current += (target - current) * (1 - Math.exp(-dt / 76));
+      current += (target - current) * (1 - Math.exp(-dt / 48));
       if (
         Math.abs(target - current) < 0.002 ||
-        target >= 3 ||
+        target > 3 ||
         current > 3 ||
         reduced.matches ||
         scrollY < start - innerHeight ||

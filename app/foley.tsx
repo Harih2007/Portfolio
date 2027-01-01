@@ -17,19 +17,33 @@ type Effect =
 
 let ctx: AudioContext | undefined, bus: GainNode | undefined;
 // Keep effects comfortable even when the volume slider is at its maximum.
-const outputLevel = (percent: number) => 0.3 * (percent / 100) ** 2;
+const outputLevel = (percent: number) => 0.18 * (percent / 100) ** 1.55;
 const defaultLevel = 35;
 // Soft, repeated textures sit underneath deliberate actions like a stamp.
 const trim: Partial<Record<Effect, number>> = {
-  hover: 0.38,
-  rail: 0.46,
-  pencil: 0.5,
-  whistle: 0.64,
-  wood: 0.72,
-  brake: 0.6,
-  preview: 0.76,
+  hover: 0.32,
+  rail: 0.42,
+  pencil: 0.4,
+  whistle: 0.44,
+  wood: 0.69,
+  brake: 0.52,
+  preview: 0.63,
+  paper: 0.64,
+  flight: 0.56,
+  hit: 0.62,
+  stamp: 0.72,
 };
-const strength = (kind: Effect) => trim[kind] ?? 0.85;
+const strength = (kind: Effect) => trim[kind] ?? 0.72;
+const spacing: Partial<Record<Effect, number>> = {
+  hover: 175,
+  pencil: 210,
+  rail: 310,
+  whistle: 1250,
+  brake: 580,
+  paper: 300,
+  flight: 770,
+  stamp: 370,
+};
 let enabled = false,
   last = 0,
   gain = outputLevel(defaultLevel);
@@ -92,7 +106,7 @@ function playBuffer(kind: Effect) {
   const voice = ctx.createBufferSource();
   voice.buffer = buffer;
   const channel = ctx.createGain();
-  channel.gain.value = strength(kind);
+  channel.gain.value = strength(kind) / Math.sqrt(1 + voices.size);
   voice.connect(channel).connect(bus);
   voices.add(voice);
   voice.onended = () => {
@@ -109,6 +123,7 @@ function stop() {
   for (const voice of voices) voice.stop();
   voices.clear();
   played.clear();
+  last = 0;
 }
 async function playNative(kind: Effect) {
   const player = element(kind);
@@ -134,20 +149,13 @@ async function playNative(kind: Effect) {
 export function sound(kind: Effect = "wood") {
   if (!enabled || document.hidden) return;
   const now = performance.now();
-  const interval =
-    kind === "hover"
-      ? 125
-      : kind === "pencil"
-        ? 140
-        : kind === "whistle"
-          ? 1100
-          : 55;
-  if (
-    (kind === "hover" || kind === "pencil" || kind === "rail") &&
-    (now - last < 105 || voices.size >= 2)
-  )
-    return;
+  const interval = spacing[kind] ?? 95;
+  const ambient = kind === "hover" || kind === "pencil" || kind === "rail";
+  if (now - last < (ambient ? 160 : 70)) return;
   if (now - (played.get(kind) ?? -2000) < interval) return;
+  let active = voices.size;
+  for (const player of media.values()) if (!player.paused) active++;
+  if (active >= (ambient ? 1 : 3)) return;
   played.set(kind, now);
   last = now;
   if (playBuffer(kind)) return;
@@ -163,6 +171,7 @@ export function SoundSwitch() {
     [panel, show] = useState(false),
     [error, fail] = useState(false);
   const timer = useRef(0),
+    feedback = useRef(0),
     attempt = useRef(0);
   function reveal() {
     show(true);
@@ -193,6 +202,8 @@ export function SoundSwitch() {
   }
   async function preview() {
     const id = ++attempt.current;
+    clearTimeout(feedback.current);
+    stop();
     fail(false);
     reveal();
     volume(level);
@@ -226,6 +237,7 @@ export function SoundSwitch() {
       return;
     }
     attempt.current++;
+    clearTimeout(feedback.current);
     stop();
     setOn(false);
     show(false);
@@ -239,6 +251,7 @@ export function SoundSwitch() {
     return () => {
       attempt.current++;
       clearTimeout(timer.current);
+      clearTimeout(feedback.current);
       stop();
       window.removeEventListener("hari:audio-blocked", blocked);
       void ctx?.close();
@@ -289,6 +302,7 @@ export function SoundSwitch() {
     }
     function resume() {
       if (document.hidden) {
+        clearTimeout(feedback.current);
         for (const voice of voices) voice.stop();
         voices.clear();
         for (const player of media.values()) player.pause();
@@ -377,7 +391,11 @@ export function SoundSwitch() {
                   onChange={(e) => {
                     reveal();
                     volume(+e.target.value);
-                    sound();
+                    clearTimeout(feedback.current);
+                    feedback.current = window.setTimeout(
+                      () => sound("wood"),
+                      145,
+                    );
                   }}
                 />
                 {level}%

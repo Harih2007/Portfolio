@@ -243,10 +243,10 @@ function Room() {
         Room photo
       </Label>
       <Label x={300} y={50} step={2}>
-        AI redesign
+        Set palette
       </Label>
       <Label x={475} y={293} step={3}>
-        New layout
+        3D layout
       </Label>
     </>
   );
