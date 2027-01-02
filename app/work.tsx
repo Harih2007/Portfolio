@@ -61,7 +61,7 @@ const tints = [
   "#9ad957",
 ];
 function preview(index: number) {
-  return "/previews/" + projects[index][0].toLowerCase() + ".svg";
+  return "/previews/" + projects[index][0].toLowerCase() + ".webp";
 }
 export const categories = [
   ["AI", "Web"],
@@ -739,11 +739,6 @@ function Wheel({ index }: { index: number }) {
                 }
                 aria-pressed={active ? shown === i : undefined}
               >
-                <span className="device" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
                 <img
                   src={preview(i)}
                   loading={active || near ? "eager" : "lazy"}

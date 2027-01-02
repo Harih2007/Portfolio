@@ -314,42 +314,10 @@
     0 14px 32px -12px #0004;
 }
 .wheel .shot img {
-  height: 94%;
+  height: 100%;
   object-position: center;
   object-fit: cover;
   will-change: auto;
-}
-.device {
-  display: flex;
-  height: 6%;
-  gap: 0.85%;
-  padding-left: 2.2%;
-  align-items: center;
-  background: color-mix(in srgb, var(--paper) 92%, var(--ink));
-}
-.device i {
-  width: 1%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--muted);
-}
-.device i:first-child {
-  background: var(--tint);
-}
-.wheel .phone-shot .device {
-  position: absolute;
-  top: 1.4%;
-  left: 38%;
-  width: 24%;
-  height: 1.6%;
-  border-radius: 100px;
-  background: #000;
-}
-.phone-shot .device i {
-  display: none;
-}
-.wheel .phone-shot .shot img {
-  height: 100%;
 }
 .wheel .phone-shot .shot {
   border: 3px solid #242627;
