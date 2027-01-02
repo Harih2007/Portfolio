@@ -427,7 +427,7 @@ export function Lens({ active, close }: { active: number; close: () => void }) {
       style={{ "--side": active % 2 ? "28%" : "72%" } as CSSProperties}
     >
       <div className="ink-spot" ref={spot} aria-hidden="true">
-        ✧
+        ◎
       </div>
       <div className="ink-note">
         <article key={active}>

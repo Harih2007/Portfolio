@@ -244,7 +244,7 @@ function Posters({ active }: { active: number }) {
             <b>DEAD OR ALIVE</b>
             <h3>{name}</h3>
             <span className="autograph">
-              <i>{["✦", "⚓", "✉"][i]}</i> Hariharan G V
+              <i>{["⚑", "⚓", "✉"][i]}</i> Hariharan G V
             </span>
           </article>
         ))}

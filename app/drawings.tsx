@@ -18,7 +18,7 @@ function Threshold() {
         <path d="M89 130L109 107H134L155 130M99 129L112 108M119 130V108M106 113L135 113M101 120H144M94 126H151" />
         <path
           className="threshold-glint"
-          d="M110 47L112 57L120 59L112 61L110 71L108 61L100 59L108 57ZM92 77V87M87 82H97"
+          d="M96 70L106 52M103 73L116 51M110 74L116 64"
         />
       </g>
       <g className="door-leaf">

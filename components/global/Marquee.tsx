@@ -64,7 +64,7 @@ export default function Marquee() {
         {item}
       </span>
       <span className="text-[clamp(20px,3vw,40px)] text-acid" aria-hidden="true">
-        ✦
+        •
       </span>
     </span>
   ));

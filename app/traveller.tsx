@@ -683,7 +683,7 @@ export function Traveller() {
             className="twinkle"
             stroke="currentColor"
             strokeWidth="1.7"
-            d="M31 -67q1 9 8 9q-7 0 -8 8q-1 -8 -7 -8q6 0 7 -9ZM43 -51v7M40 -48h6"
+            d="M24 -56L28 -65M31 -52L40 -60M35 -46L46 -48"
           />
         </g>
       </svg>

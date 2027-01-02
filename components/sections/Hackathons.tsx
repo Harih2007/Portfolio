@@ -23,7 +23,7 @@ export default function Hackathons() {
             <div className="grid gap-8 p-6 md:grid-cols-[1.15fr_1fr] md:gap-10 md:p-12">
               <div className="flex flex-col">
                 <span className="mono-label text-acid">
-                  ✦ {featuredHackathon.prize.toUpperCase()}
+                  • {featuredHackathon.prize.toUpperCase()}
                 </span>
                 <h3 className="mt-5 font-display text-[clamp(44px,7vw,110px)] font-bold leading-[0.9] tracking-[-0.03em] text-paper">
                   <a

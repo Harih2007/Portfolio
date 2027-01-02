@@ -70,7 +70,7 @@ function ProjectCard({ project }: { project: Project }) {
               ))}
             </ul>
             <div className="mt-auto flex items-center gap-6 pt-8">
-              <span className="mono-label text-acid">✦ {project.stat.toUpperCase()}</span>
+              <span className="mono-label text-acid">• {project.stat.toUpperCase()}</span>
               {project.live && (
                 <a
                   href={project.live}

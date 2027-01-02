@@ -241,7 +241,7 @@ export function Ribbon() {
           lengthAdjust="spacingAndGlyphs"
         >
           {Array(4)
-            .fill("✦　Cybersecurity　✦　Polyglot　✦　AI Builder　")
+            .fill("•　Cybersecurity　•　Polyglot　•　AI Builder　")
             .join("")}
           <animate
             attributeName="startOffset"
@@ -267,7 +267,7 @@ export function Stars() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M35 5Q34 36 6 42Q34 42 35 77Q38 45 63 40Q37 40 35 5ZM76 42Q77 59 61 65Q75 63 78 84Q78 67 93 63Q79 65 76 42Z" />
+      <path d="M15 52Q23 35 28 13M37 61Q51 40 73 21M49 78Q68 68 90 65" />
     </svg>
   );
 }

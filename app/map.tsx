@@ -180,7 +180,7 @@ export function Walker({ props = false }: { props?: boolean }) {
                 <g className="prop wand">
                   <path d="M15 -22L25 -35" />
                   <path
-                    d="M27 -48Q28 -39 38 -38Q28 -36 27 -26Q25 -36 17 -38Q25 -39 27 -48Z"
+                    d="M25 -35L32 -45L41 -43L34 -33Z"
                     fill="#ffcf66"
                   />
                 </g>
