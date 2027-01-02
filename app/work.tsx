@@ -96,7 +96,7 @@ export const editions = [
   ],
   ["Open app", "Listings and receipts are stored in this browser."],
   [
-    "Prototype",
+    "Web app",
     "Object search uses the camera. Voice input also needs microphone access.",
   ],
 ] as const;
@@ -240,6 +240,27 @@ const takeaways = [
     "The useful part of a detection is the next instruction, like “on your left”.",
   ],
 ] as const;
+// Keep the printed UI still. Two offset ink impressions move behind its edges.
+function PrintEdge({ portrait }: { portrait: boolean }) {
+  const contour = portrait
+    ? "M25 -6 Q84 -3 152 -7 C190 -9 187 20 186 46 C180 125 197 252 186 303 Q184 328 158 327 Q92 323 27 327 C-5 328 -9 308 -7 270 C-1 198 -16 99 -6 25 Q-4 -7 25 -6Z"
+    : "M9 -10 C108 2 165 -8 264 -5 S419 -1 488 -9 Q519 -14 560 -7 C585 -5 576 40 580 74 Q589 148 577 228 C572 275 591 334 548 329 C456 316 377 333 273 325 S88 332 11 327 Q-12 326 -8 293 C-1 229 -25 163 -10 77 Q-6 52 -8 15 Q-10 -11 9 -10Z";
+  return (
+    <svg
+      aria-hidden="true"
+      className="print-edge"
+      viewBox={portrait ? "0 0 180 320" : "0 0 569 320"}
+      preserveAspectRatio="none"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path className="print-wash" d={contour} />
+      <path className="print-keyline" d={contour} />
+      <path className="print-streak" d={contour} pathLength="100" />
+    </svg>
+  );
+}
+
 function ProjectLinks({
   index,
   compact = false,
@@ -259,6 +280,22 @@ function ProjectLinks({
           aria-label={editions[index][0] + " · " + name}
         >
           {compact && index === 4 ? "Studio" : editions[index][0]} <Arrow />
+        </a>
+      )}
+      {name === "Mantis" && (
+        <a
+          className="pill apk-link"
+          href="/downloads/Mantis-1.1.apk"
+          download="Mantis-1.1.apk"
+          aria-label="Download Mantis APK for Android"
+          title="Download Mantis APK for Android"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+            strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+          </svg>
+          {compact ? <><span>Download </span>APK</> : "Download APK"}
         </a>
       )}
       <a
@@ -664,6 +701,7 @@ function Wheel({ index }: { index: number }) {
               }
               inert={!active}
             >
+              {active && <PrintEdge portrait={i === 6} />}
               <button
                 className={"shot " + (active && shown === i ? "show" : "")}
                 onPointerDown={(e) => {

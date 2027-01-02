@@ -238,7 +238,7 @@ header.away:not(:focus-within) .level {
 .moving-art .wheel .near .shot {
   opacity: calc(var(--wheel-out, 1) * 0.65);
 }
-.moving-art .wheel .phone-shot.active .shot {
+.moving-art .wheel .phone-shot.active :is(.shot, .print-edge) {
   transform: var(--front, none);
   visibility: var(--front-visible, visible);
   transform-origin: 50% 50%;

@@ -26,8 +26,7 @@ export function connectChapters() {
     type = ribbon.querySelector("text")!;
   const wheel = at(".wheel"),
     dial = at(".wheel .dial"),
-    phone = at(".wheel .phone-shot"),
-    shot = at(".phone-shot .shot");
+    phone = at(".wheel .phone-shot");
   const arc = at<SVGSVGElement>(".wheel .arc");
   const deck = at(".deck"),
     pin = at("#research .stick"),
@@ -209,7 +208,7 @@ export function connectChapters() {
       const turn = 90 * front;
       const lift = Math.sin(u * Math.PI) * h * 0.038;
       set(
-        shot,
+        phone,
         "--front",
         u === 0
           ? "none"
@@ -222,7 +221,7 @@ export function connectChapters() {
               n(mix(1, mid / phoneHeight, front)) +
               ")",
       );
-      set(shot, "--front-visible", u >= 0.5 ? "hidden" : "visible");
+      set(phone, "--front-visible", u >= 0.5 ? "hidden" : "visible");
       set(work, "--wheel-out", 1 - ease(0, 0.36, p));
       set(
         deck,

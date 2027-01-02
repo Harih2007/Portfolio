@@ -240,3 +240,92 @@
     opacity: 0;
   }
 }
+/* Project prints: a moving colour wash under a fine, offset ink line. */
+.wheel .print-edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  opacity: var(--wheel-out, 1);
+}
+.print-edge path {
+  transform-origin: center;
+  vector-effect: non-scaling-stroke;
+}
+.print-wash {
+  fill: var(--tint);
+  fill-opacity: 0.28;
+  stroke: var(--tint);
+  stroke-opacity: 0.36;
+  stroke-width: 4;
+  transform: rotate(-0.65deg);
+}
+.print-keyline {
+  stroke: var(--ink);
+  stroke-opacity: 0.72;
+  stroke-width: 1.25;
+}
+.print-streak {
+  stroke: var(--tint);
+  stroke-width: 3;
+  stroke-dasharray: 8 1 0.4 40.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wheel.in-view .print-wash {
+    animation: ink-shift 4.8s ease-in-out infinite alternate;
+  }
+  .wheel.in-view .print-keyline {
+    animation: ink-shift 5.6s -2s ease-in-out infinite alternate-reverse;
+  }
+  .wheel.in-view .print-streak {
+    animation: ink-shift 5.6s -2s ease-in-out infinite alternate-reverse,
+      ink-run 7s linear infinite;
+  }
+  .wheel.in-view .print-edge {
+    animation: ink-in 0.52s var(--ease) both;
+  }
+  .lightweight .wheel .print-streak {
+    animation: none;
+  }
+}
+@keyframes ink-in {
+  from { scale: 0.91; }
+  to { scale: 1; }
+}
+@keyframes ink-shift {
+  0% { transform: rotate(-0.65deg) scale(1.006, 0.992); }
+  52% { transform: rotate(0.24deg) scale(0.995, 1.012); }
+  100% { transform: rotate(0.65deg) scale(1.009, 1.002); }
+}
+@keyframes ink-run {
+  to { stroke-dashoffset: -50; }
+}
+#work .wheel-links .apk-link {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+#work .wheel-links .apk-link:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+@container (max-width: 470px) {
+  #work .wheel-links .apk-link span {
+    display: none;
+  }
+  #work .wheel-links:has(.apk-link) .pill:not(.source-link) {
+    padding-inline: 2.2cqw;
+    gap: 3px;
+  }
+}
+@container (max-width: 320px) {
+  #work .wheel-links:has(.apk-link) .pill:first-child svg {
+    display: none;
+  }
+  #work .wheel-links:has(.apk-link) {
+    gap: 4px;
+  }
+}
